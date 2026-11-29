@@ -2034,11 +2034,14 @@
    * 现在前端不再持有 token，改为请求同域 /api/stats，由 Cloudflare Worker 代持密钥。
    * 旧实现（本地增量 + 直接写 Upstash）用本地开关放行，方便回滚，验证稳定后删除。
    */
-  // 2026-11-07 统计代理改由 Deno Deploy 托管（rockjesus.cn 是 GitHub Pages，无法自带 /api/stats）。
-  // 本地 hexo s / 静态预览仍走同域（stats-api 的 ALLOWED_ORIGINS 默认只含线上域名）。
+  // 2026-11-29 统计后端迁到 Cloudflare Worker + Durable Object（workers/stats-do）。
+  // 原 Deno Deploy 应用（hot-emu-9529）在 11-21 后因额度用尽被平台暂停，接口 503，前端只能回落静态快照。
+  // Worker 的 *.workers.dev 域名在境内被 DNS 污染（实测多个运营商解析到不同假 IP，TCP 超时），
+  // 因此线上固定走 Netlify 中转站（_redirects 反代到 Worker，见 workers/stats-do/README.md）。
+  // 本地 hexo s / 静态预览仍走同域（ALLOWED_ORIGINS 只含线上域名与本地端口）。
   var STATS_API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
     ? '/api/stats'
-    : 'https://hot-emu-9529.rockjesus.deno.net/api/stats';
+    : 'https://rockjesus-stats.netlify.app/api/stats';
   var USE_LEGACY_UPSTASH = false;
   var UPSTASH_URL = 'https://tight-wren-137459.upstash.io';
   var UPSTASH_TOKEN = '';   // 已移除，勿再写入
