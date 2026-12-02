@@ -92,6 +92,16 @@
     return out;
   }
 
+  // —— 歌单过期判断 ——
+  // 刷新脚本会写 expires（updated + 20h，保守取 vkey 的 22h 寿命）。
+  // 2026-12-02：定时任务整轮没跑，歌单里 754 首直链全部 403，列表满满当当、
+  // 一首也播不出。过期就别把死链端给用户：直接播种子曲并提示，等下一轮刷新。
+  function playlistExpired(data) {
+    if (!data || !data.expires) return false;   // 老版本歌单没这个字段，按「未过期」处理
+    var t = Date.parse(data.expires);
+    return !isNaN(t) && Date.now() > t;
+  }
+
   // —— 可播性判定与查找 ——
   // 列表里同时存在可播/不可播两种曲目，所有切歌入口都必须绕过不可播的，
   // 否则会出现「切到一首空 src 的歌 → 播放器停在静默状态」。
@@ -1553,6 +1563,8 @@
       return fetchPlaylist().then(function (data) {
         var nl = normalize(data && data.tracks);
         if (!nl.length) return;                    // 空数据不动现有列表
+        // 过期的批次不进列表：退回种子曲，等下一次刷新拿到新 vkey 再换回来
+        if (playlistExpired(data)) nl = [SEED];
         if (sigOf(nl) === liveSig) return;         // 没变化
         hotSwap(nl);
       }).catch(function () {});                    // 拉取失败保持现状，下个周期再试
@@ -2718,6 +2730,12 @@
       fetchPlaylist()
         .then(function (data) {
           var list = normalize(data && data.tracks); // 已过滤：只留可播曲目
+          // 过期的批次直接不装机：vkey 失效时 754 首全是 403，装进去只会让用户
+          // 一首首空跳。改为只播种子曲 + 顶部提示，等 6 小时一轮的刷新把新 vkey 拿到。
+          if (playlistExpired(data)) {
+            if (list.length) showTip('歌单直链已过期，先播备用曲，等待定时刷新');
+            list = [];
+          }
           // 兜底：整份歌单一条直链都没有（vkey 全局过期）→ 退回种子曲，播放器不至于是死的
           init(list.length ? list : [SEED]);
           try { document.dispatchEvent(new CustomEvent('rj:player-ready')); } catch (e) {}
