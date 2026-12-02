@@ -516,8 +516,9 @@
 
   /* ---------- 外设 65B 帧族（AW510K / AW410K） ---------- */
 
+  /* OpenRGB 的 65 字节缓冲把 report id 0 放在 [0]，WebHID 的 sendReport 只收 payload，故丢掉首字节 */
   function buf65() { return new Uint8Array(65); }
-  async function write65(buf) { await active.dev.sendReport(0, buf); }
+  async function write65(buf) { await active.dev.sendReport(0, buf.slice(1)); }
 
   async function periInit() {
     var b = buf65();
