@@ -1,9 +1,8 @@
-/* AWCC 灯控台 · WebHID 直连（Alienware 全系：笔记本内置 / 显示器 / 键鼠外设 / 兜底试控）
- * 内置灯（17 R4）：Output Report 0x02 / 12B，AWCC 写会话协议（USBPcap 实抓）
- * 键鼠 65B 族（AW510K 04F2:1830 / AW410K 04F2:1968）：0x05 直色 + 0x0E 初始化 + commit（OpenRGB）
- * 鼠标 0x5A 族（AW558 04CA:00A5）：64B 帧，取自 AlienMAC FXMouseCodec（实机验收）
- * 显示器（AW3423DWF 187C:100E）：192B output + 登录握手（OpenRGB 实现）
- * Legacy（Dell G 系列 LED 控制器 187C:0550/0551）：33B Feature，命令 0x20/0x26/0x27
+/* AWCC 灯控台 · WebHID 直连（Alienware 全系，按 AlienFX-SDK 分族）
+ * APIv3 12B（17 R4）：Output Report 0x02，AWCC 写会话协议（USBPcap 实抓）
+ * APIv2 9B / APIv4 34B / APIv5 64B Feature / APIv6 65B / APIv7 65B / APIv8 65B：命令字、report id、校验掩码取自 T-Troll/alien-tools 的 AlienRGB-SDK
+ * AW558 0x5A 族（04CA:00A5）：64B 帧，取自 AlienMAC FXMouseCodec（实机验收）
+ * AW3423DWF（187C:100E）：APIv9 192B output + 登录握手（OpenRGB 实现）
  */
 (function () {
   'use strict';
@@ -329,7 +328,8 @@
     $('zoneCard').hidden = isMouse || isMon || isSimple;
     $('fxCard').hidden = isMouse || isMon;
     [].forEach.call(document.querySelectorAll('#modes button'), function (b) {
-      b.disabled = (rec.kind !== KIND.BUILTIN && b.dataset.mode !== 'static' && b.dataset.mode !== 'off') || isSimple;
+      var basic = b.dataset.mode === 'static' || b.dataset.mode === 'off';
+      b.disabled = isSimple ? !basic : (rec.kind !== KIND.BUILTIN && !basic);
     });
     setStatus('已连接 · ' + KIND_LABEL[rec.kind], 'busy', 'PID 0x' + rec.pid.toString(16).toUpperCase());
     elWarn.hidden = true;
