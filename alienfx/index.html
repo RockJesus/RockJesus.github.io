@@ -141,12 +141,12 @@
 <body>
 <div class="wrap">
   <div class="kicker">WebHID · AWCC Wire Protocol</div>
-  <h1>在浏览器里点亮这台机器</h1>
+  <h1>在浏览器里点亮整条 Alienware</h1>
   <p class="sub">
-    不装 App、不依赖 AWCC —— 浏览器直接对 HID 接口下发报文：笔记本走
-    <code>VID 0x187C</code> / <code>PID 0x0530</code> / <code>ReportID 0x02</code> / <code>12B</code>；
-    AW558 走 <code>VID 0x04CA</code> / <code>PID 0x00A5</code> 的 <code>0x5A</code> 鼠标族（64B 帧，灯效/亮度/节奏/DPI/回报率/睡眠/开机灯效），
-    其余外设按报告长度分族（<code>65B</code> / <code>34B</code>），连接后先跑各自的启动序列。
+    不装 App、不依赖 AWCC —— 浏览器直接对 HID 接口下发线协议：笔记本内置灯（<code>187C:0530</code> / <code>ReportID 0x02</code> / <code>12B</code>）、
+    显示器（<code>187C:100E</code> / <code>192B</code> 登录握手）、AW558 鼠标（<code>04CA:00A5</code> / <code>0x5A</code> 64B 帧）、
+    AW510K / AW410K 键盘（<code>04F2</code> / <code>65B</code>）、Dell G 系列控制器（<code>187C:0550/0551</code> / <code>34B</code>）；
+    没公开帧格式的台式机、耳机等，在「试控台」里手动指定协议族直接试帧。
   </p>
 
   <div class="statusbar">
@@ -154,7 +154,8 @@
     <span id="statusText">未连接</span>
     <span id="deviceMeta"></span>
     <span class="spacer"></span>
-    <button class="primary" id="btnConnect">连接设备</button>
+    <button class="primary" id="btnConnect">连接 Alienware 设备</button>
+    <button class="ghost" id="btnConnectAll">全部 HID</button>
     <button class="ghost" id="btnReconnect" hidden>重连已授权设备</button>
     <button class="ghost" id="btnInit" disabled>重放初始化</button>
     <button class="ghost" id="btnDisconnect" disabled>断开</button>
@@ -249,6 +250,62 @@
         <div class="row"><button class="mini" id="awDpiApply">下发 DPI</button></div>
       </div>
 
+      <div class="card" id="monCard" hidden>
+        <h2>显示器 · AW3423DWF（187C:100E · 192B 登录握手）</h2>
+        <div class="row" style="margin-top:4px">
+          <span class="val">每次上色前都要 0x40E101 取挑战 → 算 key → 0x40E102 登录 → 0x40C6 上色，单灯 200ms</span>
+        </div>
+        <div id="monZones"></div>
+        <div class="row">
+          <button class="primary" id="monApply">三个灯区一起下发</button>
+          <button class="mini" id="monBlack">全黑</button>
+        </div>
+      </div>
+
+      <div class="card" id="tryCard">
+        <h2>试控台 · 没有公开帧格式的机型</h2>
+        <div class="val" style="line-height:1.7;margin-bottom:4px">
+          台式机（Aurora）、耳机、其它型号键鼠没有已验证的线协议时，在这里手动指定协议族后直接发帧；
+          出结果把日志贴回来就能固化成正式面板。
+        </div>
+
+        <div class="row">
+          <label for="tryForce">按协议族处理</label>
+          <select id="tryForce" class="sel">
+            <option value="none">保持自动识别</option>
+            <option value="builtin">内置灯 12B</option>
+            <option value="mouse5a">鼠标 0x5A</option>
+            <option value="peri65">键鼠 65B</option>
+            <option value="legacy34">Legacy 34B</option>
+            <option value="monitor">显示器 192B</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label for="tryChannel">通道</label>
+          <select id="tryChannel" class="sel"><option value="output">Output</option><option value="feature">Feature</option></select>
+          <label for="tryLen">补齐到</label>
+          <select id="tryLen" class="sel">
+            <option value="0">原样</option>
+            <option value="12">12B</option>
+            <option value="65">65B</option>
+            <option value="192">192B</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <textarea id="tryHex" rows="2" spellcheck="false"
+            style="width:100%;font-family:ui-monospace,monospace;font-size:12px;color:var(--txt);
+                   background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:9px;
+                   padding:8px 10px;resize:vertical">08 01</textarea>
+        </div>
+        <div class="row">
+          <button class="mini" id="trySend">发送原始帧</button>
+          <button class="mini" id="tryRead">读 feature</button>
+        </div>
+        <pre class="probe" id="tryOut"></pre>
+      </div>
+
     </div>
 
     <div>
@@ -267,6 +324,26 @@
         <pre class="probe" id="probeOut"></pre>
       </div>
 
+      <div class="card">
+        <h2>设备覆盖</h2>
+        <div class="devlist">
+          <div class="devitem"><div class="devrow"><b>17 R4 笔记本内置灯</b><span class="tag">实抓</span></div>
+            <div class="devsub">187C:0530 · 12B · 11 灯区</div></div>
+          <div class="devitem"><div class="devrow"><b>AW3423DWF 显示器</b><span class="tag">开源实现</span></div>
+            <div class="devsub">187C:100E · 192B 登录 · Logo/编号/电源键</div></div>
+          <div class="devitem"><div class="devrow"><b>AW558 鼠标</b><span class="tag">实机验收</span></div>
+            <div class="devsub">04CA:00A5 · 0x5A 64B · 灯效/DPI/回报率/睡眠</div></div>
+          <div class="devitem"><div class="devrow"><b>AW510K 键盘</b><span class="tag">开源实现</span></div>
+            <div class="devsub">04F2:1830 · 65B · 直色 + commit</div></div>
+          <div class="devitem"><div class="devrow"><b>AW410K 键盘</b><span class="tag">开源实现</span></div>
+            <div class="devsub">04F2:1968 · 65B · 直色 + commit</div></div>
+          <div class="devitem"><div class="devrow"><b>Dell G 系列 LED 控制器</b><span class="tag">开源实现</span></div>
+            <div class="devsub">187C:0550 / 0551 · 34B Feature</div></div>
+          <div class="devitem"><div class="devrow"><b>台式机 / 耳机 / 其它型号</b><span class="tag">试控</span></div>
+            <div class="devsub">无公开帧格式 → 试控台手动发帧</div></div>
+        </div>
+      </div>
+
       <div class="notes">
         <div class="note">
           <b>浏览器</b>
@@ -282,15 +359,19 @@
         </div>
         <div class="note">
           <b>外设</b>
-          <p>AW558 已按 AlienMAC 实机验证的 <em>0x5A 帧</em>实现（灯控通道 000C/01，64B output，reportID 0）；AW510K / AW410K 一族的 65B 帧也已就位。</p>
+          <p>AW558 的 <em>0x5A 帧</em>取自 AlienMAC 实机记录（灯控通道 000C/01）；键盘 65B 与显示器 192B 取自 OpenRGB，网页侧尚未覆盖全部真机组合。</p>
         </div>
       </div>
     </div>
   </div>
 
   <footer>
-    线协议来源：内置灯 USBPcap 实抓 AWCC 启动序列（2026-11-26），11 区逐条上机核对；外设 65B 族取自 OpenRGB 已实机的 AW510K / AW410K 实现，34B 族取自 Dell LED 控制器命令集。
-    0x5A 鼠标族取自 AlienMAC 的 FXMouseCodec（AW558 04CA:00A5 已实机验收）。Chain = ZoneID，Mask = 1 &lt; &lt; LEDID。本站仅做浏览器侧重放，不替代 AWCC。
+    线协议来源：内置灯 USBPcap 实抓 AWCC 启动序列（2026-11-26），11 区逐条上机核对；
+    0x5A 鼠标族取自 AlienMAC 的 FXMouseCodec（AW558 04CA:00A5 已实机验收）；
+    键鼠 65B 与显示器 192B（含 0x40E101/0x40E102 登录与 OEM 表展开的 key 算法）取自 OpenRGB 的
+    <a href="https://github.com/CalcProgrammer1/OpenRGB/tree/master/Controllers/AlienwareKeyboardController">AlienwareKeyboardController</a> 与
+    <a href="https://github.com/CalcProgrammer1/OpenRGB/tree/master/Controllers/AlienwareMonitorController">AlienwareMonitorController</a>；
+    34B 族取自 Dell LED 控制器命令集。Chain = ZoneID，Mask = 1 &lt;&lt; LEDID。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
 <script src="app.js" defer></script>
