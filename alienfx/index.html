@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWCC 灯控台 · WebHID 直连 Alienware 17 R4</title>
+<meta name="description" content="用浏览器 WebHID 直接向 Alienware 17 R4 的 AlienFX HID 接口下发 AWCC 线协议，控制 11 个灯区。">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#07070b; --txt:#e9e9f2; --dim:#9a9aae; --dim2:#6c6c80;
+    --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+    --violet:#a855f7; --cyan:#22d3ee; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--txt); min-height:100vh; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(900px 480px at 12% -8%, rgba(168,85,247,.20), transparent 62%),
+      radial-gradient(760px 420px at 92% 4%, rgba(34,211,238,.15), transparent 60%),
+      radial-gradient(1200px 700px at 50% 118%, rgba(168,85,247,.10), transparent 65%);
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.32;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 78%);
+    mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 78%);
+  }
+  .wrap{position:relative; z-index:1; max-width:1140px; margin:0 auto; padding:52px 22px 84px}
+  .kicker{font-size:11.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--dim2); margin-bottom:15px}
+  h1{margin:0 0 14px; font-size:clamp(28px,4.4vw,46px); line-height:1.06; letter-spacing:-.02em; font-weight:700;
+     background:linear-gradient(100deg,#e9d5ff 0%,var(--violet) 34%,var(--cyan) 82%);
+     -webkit-background-clip:text; background-clip:text; color:transparent}
+  .sub{color:var(--dim); font-size:14.5px; line-height:1.72; max-width:790px}
+  .sub code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px;
+    color:#c4b5fd; background:rgba(168,85,247,.10); border:1px solid rgba(168,85,247,.22);
+    padding:1px 6px; border-radius:6px; white-space:nowrap}
+  .statusbar{margin-top:24px; display:flex; flex-wrap:wrap; gap:11px; align-items:center;
+    padding:13px 17px; border-radius:16px; border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));
+    backdrop-filter:blur(18px)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--dim2);flex:0 0 auto}
+  .dot.on{background:var(--ok); box-shadow:0 0 12px rgba(74,222,128,.7); animation:br 2.4s ease-in-out infinite}
+  .dot.busy{background:var(--warn); box-shadow:0 0 12px rgba(251,191,36,.6); animation:br 1s ease-in-out infinite}
+  .dot.err{background:var(--bad); box-shadow:0 0 12px rgba(248,113,113,.6)}
+  @keyframes br{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.86)}}
+  #statusText{font-size:13.5px}
+  #deviceMeta{font-size:11.5px; color:var(--dim2); font-family:ui-monospace,monospace}
+  .spacer{flex:1 1 auto}
+  button{font:inherit; font-size:13px; color:var(--txt); cursor:pointer;
+    background:rgba(255,255,255,.06); border:1px solid var(--line2);
+    padding:9px 16px; border-radius:11px; transition:.18s ease; white-space:nowrap}
+  button:hover:not(:disabled){background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.32); transform:translateY(-1px)}
+  button:disabled{opacity:.34; cursor:not-allowed}
+  button.primary{background:linear-gradient(120deg,rgba(168,85,247,.92),rgba(34,211,238,.78));
+    border-color:transparent; font-weight:600; color:#0b0b12;
+    box-shadow:0 8px 26px -10px rgba(168,85,247,.65)}
+  button.primary:hover:not(:disabled){filter:brightness(1.08)}
+  button.ghost{background:transparent}
+  button.mini{padding:6px 11px; font-size:12px; border-radius:9px}
+  .grid{display:grid; grid-template-columns:1.34fr .76fr; gap:22px; margin-top:22px; align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line); border-radius:18px; padding:19px 19px 17px;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));
+    backdrop-filter:blur(20px)}
+  .card + .card{margin-top:18px}
+  .card h2{margin:0 0 13px; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim2); font-weight:600}
+  .modes{display:flex; flex-wrap:wrap; gap:8px}
+  .modes button{padding:8px 14px; border-radius:10px; font-size:12.5px}
+  .modes button[aria-pressed="true"]{background:linear-gradient(120deg,rgba(168,85,247,.24),rgba(34,211,238,.18));
+    border-color:rgba(168,85,247,.55); color:#f3e8ff;
+    box-shadow:inset 0 0 0 1px rgba(168,85,247,.2),0 0 18px -8px rgba(168,85,247,.8)}
+  .row{display:flex; align-items:center; gap:13px; flex-wrap:wrap; margin-top:15px}
+  .row label{font-size:12.5px; color:var(--dim)}
+  input[type=color]{width:42px;height:32px;padding:0;border-radius:9px;border:1px solid var(--line2);background:transparent;cursor:pointer}
+  .swatches{display:flex; gap:7px; flex-wrap:wrap}
+  .sw{width:22px;height:22px;border-radius:7px;border:1px solid rgba(255,255,255,.18);cursor:pointer;transition:.15s}
+  .sw:hover{transform:translateY(-2px) scale(1.07)}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:99px;width:170px;
+    background:linear-gradient(90deg,rgba(168,85,247,.7),rgba(34,211,238,.7));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:#fff;border:2px solid rgba(168,85,247,.9);box-shadow:0 0 10px rgba(168,85,247,.8);cursor:pointer}
+  .val{font-family:ui-monospace,monospace; font-size:11.5px; color:var(--dim)}
+  .zones{display:grid; grid-template-columns:repeat(auto-fill,minmax(146px,1fr)); gap:10px}
+  .zone{position:relative; text-align:left; padding:12px 13px 11px; border-radius:13px;
+    border:1px solid var(--line); background:rgba(255,255,255,.035); cursor:pointer; overflow:hidden; transition:.18s ease}
+  .zone:hover{border-color:var(--line2); transform:translateY(-2px)}
+  .zone.off{opacity:.42}
+  .zlamp{width:11px;height:11px;border-radius:50%;background:var(--zc,#666);
+    box-shadow:0 0 14px 2px var(--zc,rgba(102,102,102,.6));margin-bottom:9px;transition:.25s}
+  .zname{font-size:12.8px; font-weight:600; display:block; margin-bottom:3px}
+  .zaddr{font-size:10.5px; color:var(--dim2); font-family:ui-monospace,monospace}
+  .log{margin-top:10px; height:196px; overflow:auto; border-radius:12px; border:1px solid var(--line);
+    background:rgba(0,0,0,.42); padding:9px 11px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.3px; line-height:1.75; color:#a5b4fc}
+  .log:empty::before{content:"等待连接…"; color:var(--dim2)}
+  .log .t{color:#5b5b70}
+  .log .ok{color:var(--ok)} .log .err{color:var(--bad)} .log .tx{color:#c4b5fd} .log .dim{color:var(--dim2)}
+  .notes{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:11px; margin-top:18px}
+  .note{padding:13px 15px; border-radius:13px; border:1px solid var(--line); background:rgba(255,255,255,.03)}
+  .note b{display:block; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin-bottom:6px}
+  .note p{margin:0; font-size:12.4px; line-height:1.65; color:#b9b9c9}
+  .note p em{color:#e9d5ff; font-style:normal}
+  .warnbox{margin-top:16px; padding:12px 15px; border-radius:12px; font-size:12.5px; line-height:1.65;
+    border:1px solid rgba(248,113,113,.28); background:rgba(248,113,113,.07); color:#fecaca}
+  .prog{height:3px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; margin-top:11px; display:none}
+  .prog.on{display:block}
+  .prog > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--violet),var(--cyan)); transition:width .12s linear}
+  footer{margin-top:40px; padding-top:18px; border-top:1px solid var(--line); font-size:11.8px; color:var(--dim2); line-height:1.85}
+  footer a{color:#c4b5fd; text-decoration:none}
+  footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">WebHID · AWCC Wire Protocol</div>
+  <h1>在浏览器里点亮这台 17 R4</h1>
+  <p class="sub">
+    不装 App、不依赖 AWCC —— 浏览器直接对这个 HID 接口下发 11 字节 Output Report：
+    <code>VID 0x187C</code> / <code>PID 0x0530</code> / <code>ReportID 0x02</code> / <code>Report 12B</code>。
+    连接后先重放 AWCC 的 134 帧启动序列，设备才开始认实时颜色帧。
+  </p>
+
+  <div class="statusbar">
+    <span class="dot" id="dot"></span>
+    <span id="statusText">未连接</span>
+    <span id="deviceMeta"></span>
+    <span class="spacer"></span>
+    <button class="primary" id="btnConnect">连接设备</button>
+    <button class="ghost" id="btnReconnect" hidden>重连已授权设备</button>
+    <button class="ghost" id="btnInit" disabled>重放初始化</button>
+    <button class="ghost" id="btnDisconnect" disabled>断开</button>
+  </div>
+  <div class="prog" id="prog"><i></i></div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>灯效模式</h2>
+        <div class="modes" id="modes">
+          <button data-mode="static" aria-pressed="true">常亮</button>
+          <button data-mode="breathe">呼吸</button>
+          <button data-mode="heartbeat">心跳</button>
+          <button data-mode="rainbow">彩虹流动</button>
+          <button data-mode="wave">双区波</button>
+          <button data-mode="cyber">赛博分色</button>
+          <button data-mode="off">全部熄灭</button>
+        </div>
+
+        <div class="row">
+          <label for="picker">基色</label>
+          <input type="color" id="picker" value="#a855f7">
+          <div class="swatches" id="swatches"></div>
+        </div>
+
+        <div class="row">
+          <label for="brightness">亮度</label>
+          <input type="range" id="brightness" min="20" max="100" step="5" value="100">
+          <span class="val" id="brightVal">100%</span>
+          <span style="flex:1"></span>
+          <label for="gap">帧间隔</label>
+          <input type="range" id="gap" min="0" max="10" step="1" value="3" style="width:104px">
+          <span class="val" id="gapVal">3ms</span>
+        </div>
+
+        <div class="row">
+          <button class="mini" id="btnAllOn">全开</button>
+          <button class="mini" id="btnAllOff">全关</button>
+          <button class="mini" id="btnLogClear">清空日志</button>
+          <span class="val" id="hintSend">已下发 0 次会话</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>灯区 · 11 个可寻址位</h2>
+        <div class="zones" id="zones"></div>
+        <div class="warnbox" id="warnTip" hidden></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>会话日志</h2>
+        <div class="log" id="log"></div>
+      </div>
+
+      <div class="card">
+        <h2>设备</h2>
+        <div class="val" id="devPanel" style="line-height:1.9">未连接。<br>点「连接设备」后会弹出浏览器选择框，选中 <span style="color:#c4b5fd">Alienware</span> 的 HID 设备。</div>
+      </div>
+
+      <div class="notes">
+        <div class="note">
+          <b>浏览器</b>
+          <p>仅 Chromium 系（Chrome / Edge / Opera）支持 WebHID，需 <em>HTTPS</em> 与用户点击。</p>
+        </div>
+        <div class="note">
+          <b>占用</b>
+          <p>Windows 上要<em>先关 AWCC 灯控</em>（结束 AlienFX 相关服务），否则接口被独占，连接会失败。</p>
+        </div>
+        <div class="note">
+          <b>协议</b>
+          <p>颜色帧必须包在写会话里：<em>08 01 → 03 … → 08 01 → 04 00 → 09 00 → 05 00</em>，缺一环灯都不动。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    线协议来源：USBPcap 实抓 AWCC 启动序列（2026-11-26），addressable 11 区逐条上机核对。
+    Chain = ZoneID，Mask = 1 &lt; &lt; LEDID。本站仅做浏览器侧重放，不替代 AWCC。
+  </footer>
+</div>
+<script src="app.js" defer></script>
+</body>
+</html>
