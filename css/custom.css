@@ -7576,338 +7576,7 @@ html #rightside-config-show #mobile-toc-button{
   background: none !important;
 }
 
-/* ============================================================================
-   首页「灯控台」入口 · 首屏第一块控制台面板
-   只出现在首页（index.pug 顶部 include），整块是一个 <a>。
-   底色固定为碳黑，不跟明暗主题走 —— 它是一块「屏幕」，不是一张纸。
-   ========================================================================== */
-.rj-afx-entry {
-  --afx-p: #a855f7;
-  --afx-c: #22d3ee;
-  --afx-mx: 50%;
-  --afx-my: 50%;
-  position: relative;
-  display: block;
-  overflow: hidden;
-  isolation: isolate;
-  margin: 0 0 20px;
-  padding: 20px 20px 18px;
-  border-radius: 18px;
-  border: 1px solid rgba(168, 85, 247, 0.38);
-  background:
-    linear-gradient(180deg, #0c0a16 0%, #08070f 62%, #06050c 100%);
-  box-shadow:
-    0 18px 44px rgba(3, 2, 10, 0.55),
-    0 0 34px rgba(168, 85, 247, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 72px rgba(3, 2, 10, 0.52);
-  text-decoration: none !important;
-  transition:
-    transform var(--rj-dur-base) var(--rj-ease-out),
-    border-color var(--rj-dur-base) var(--rj-ease-out),
-    box-shadow var(--rj-dur-base) var(--rj-ease-out);
-}
-/* HUD 角标：左上青、右下紫，两个缺口让面板像一块仪表 */
-.rj-afx-entry::before,
-.rj-afx-entry::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-  opacity: 0.75;
-}
-.rj-afx-entry::before {
-  left: 6px;
-  top: 6px;
-  border-left: 1px solid rgba(34, 211, 238, 0.62);
-  border-top: 1px solid rgba(34, 211, 238, 0.62);
-  border-top-left-radius: 5px;
-}
-.rj-afx-entry::after {
-  right: 6px;
-  bottom: 6px;
-  border-right: 1px solid rgba(168, 85, 247, 0.66);
-  border-bottom: 1px solid rgba(168, 85, 247, 0.66);
-  border-bottom-right-radius: 5px;
-}
-.rj-afx-entry:focus-visible {
-  outline: 2px solid var(--afx-c);
-  outline-offset: 3px;
-}
-
-/* 极光：三团紫青雾，慢速漂移 */
-.rj-afx-atmos {
-  position: absolute;
-  inset: -20% -12%;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.62;
-  background:
-    radial-gradient(34% 58% at 3% 48%, rgba(168, 85, 247, 0.52), transparent 72%),
-    radial-gradient(34% 56% at 98% 98%, rgba(34, 211, 238, 0.40), transparent 74%),
-    radial-gradient(46% 62% at 54% 132%, rgba(139, 92, 246, 0.30), transparent 78%);
-  filter: blur(6px) saturate(1.1);
-  -webkit-mask-image: radial-gradient(88% 118% at 50% 50%, #000 34%, transparent 88%);
-  mask-image: radial-gradient(88% 118% at 50% 50%, #000 34%, transparent 88%);
-  animation: rj-afx-drift 18s ease-in-out infinite alternate;
-}
-@keyframes rj-afx-drift {
-  0%   { transform: translate3d(-2%, -1%, 0) scale(1); }
-  100% { transform: translate3d(3%, 2%, 0) scale(1.08); }
-}
-
-/* 网格：32px 方格，四周渐隐，像仪表盘的刻线层 */
-.rj-afx-grid {
-  position: absolute;
-  inset: 9px;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.55;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 32px 32px;
-  -webkit-mask-image: radial-gradient(120% 130% at 50% 40%, #000 26%, transparent 76%);
-  mask-image: radial-gradient(120% 130% at 50% 40%, #000 26%, transparent 76%);
-}
-
-/* 扫描线：一条青光自上而下扫过，7s 一轮 */
-/* 扫描线：一条 2px 亮线自上而下，带一段很短的拖尾 */
-.rj-afx-scan {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  top: 0;
-  height: 2px;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  border-radius: 2px;
-  background: linear-gradient(90deg,
-    transparent,
-    rgba(34, 211, 238, 0.55) 18%,
-    rgba(196, 181, 253, 0.85) 50%,
-    rgba(34, 211, 238, 0.55) 82%,
-    transparent);
-  box-shadow: 0 0 14px 1px rgba(34, 211, 238, 0.42), 0 0 42px 6px rgba(168, 85, 247, 0.18);
-  animation: rj-afx-scan 8.5s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-}
-@keyframes rj-afx-scan {
-  0%   { top: 24%; opacity: 0; }
-  10%  { opacity: 0.85; }
-  86%  { opacity: 0.5; }
-  100% { top: 96%; opacity: 0; }
-}
-
-/* 指针跟随光斑 */
-.rj-afx-spot {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.75;
-  background: radial-gradient(280px 200px at var(--afx-mx) var(--afx-my), rgba(34, 211, 238, 0.16), transparent 68%);
-  transition: opacity var(--rj-dur-base) var(--rj-ease-out);
-}
-
-.rj-afx-inner {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
-}
-
-/* 徽标：两道反向旋转的虚线环 + Alienware 头形 */
-.rj-afx-emblem {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-}
-.rj-afx-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(34, 211, 238, 0.28);
-}
-.rj-afx-ring--a {
-  animation: rj-afx-spin 16s linear infinite;
-}
-.rj-afx-ring--b {
-  inset: 7px;
-  border-style: dashed;
-  border-color: rgba(168, 85, 247, 0.34);
-  animation: rj-afx-spin 11s linear infinite reverse;
-}
-@keyframes rj-afx-spin {
-  to { transform: rotate(360deg); }
-}
-.rj-afx-emblem::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.30), rgba(34, 211, 238, 0.10) 55%, transparent 72%);
-}
-.rj-afx-glyph {
-  position: relative;
-  z-index: 1;
-  font-size: 34px;
-  line-height: 1;
-  background: linear-gradient(140deg, #e9d5ff 0%, var(--afx-p) 46%, var(--afx-c) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.55));
-  animation: rj-afx-breath 3.6s ease-in-out infinite;
-}
-@keyframes rj-afx-breath {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.55)); }
-  50%      { opacity: 0.82; filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.65)); }
-}
-
-.rj-afx-copy {
-  flex: 1;
-  min-width: 0;
-}
-.rj-afx-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--rj-font-mono);
-  font-size: 10px;
-  letter-spacing: 0.26em;
-  color: rgba(196, 181, 253, 0.72);
-}
-.rj-afx-live {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 9px rgba(74, 222, 128, 0.9);
-  animation: rj-afx-live 2.2s ease-in-out infinite;
-}
-@keyframes rj-afx-live {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.45; transform: scale(0.78); }
-}
-.rj-afx-title {
-  margin: 7px 0 6px;
-  font-size: 25px;
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  background: linear-gradient(96deg, #e9d5ff 0%, #a855f7 40%, #22d3ee 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.rj-afx-desc {
-  margin: 0;
-  max-width: 46em;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: rgba(207, 211, 232, 0.72);
-}
-.rj-afx-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 11px;
-}
-.rj-afx-chip {
-  padding: 2px 7px;
-  border-radius: 6px;
-  border: 1px solid rgba(148, 163, 255, 0.22);
-  background: rgba(255, 255, 255, 0.04);
-  font-family: var(--rj-font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: rgba(199, 210, 254, 0.78);
-}
-.rj-afx-chip--hot {
-  border-color: rgba(34, 211, 238, 0.45);
-  background: rgba(34, 211, 238, 0.10);
-  color: #a5f3fc;
-}
-
-/* CTA：右侧一组电平柱 + 文案 + 箭头 */
-.rj-afx-cta {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px 10px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(34, 211, 238, 0.30);
-  background: linear-gradient(120deg, rgba(168, 85, 247, 0.20), rgba(34, 211, 238, 0.14));
-  color: #eaf6ff;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  transition:
-    border-color var(--rj-dur-base) var(--rj-ease-out),
-    background var(--rj-dur-base) var(--rj-ease-out),
-    box-shadow var(--rj-dur-base) var(--rj-ease-out);
-}
-.rj-afx-arrow {
-  width: 15px;
-  height: 15px;
-  transition: transform var(--rj-dur-base) var(--rj-ease-out);
-}
-.rj-afx-eq {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 16px;
-}
-.rj-afx-eq span {
-  width: 2px;
-  height: var(--h);
-  border-radius: 1px;
-  background: linear-gradient(180deg, #67e8f9, #a855f7);
-  opacity: 0.85;
-  animation: rj-afx-eq 1.6s ease-in-out infinite alternate;
-}
-.rj-afx-eq span:nth-child(2) { animation-delay: -0.9s; }
-.rj-afx-eq span:nth-child(3) { animation-delay: -0.45s; }
-.rj-afx-eq span:nth-child(4) { animation-delay: -1.2s; }
-.rj-afx-eq span:nth-child(5) { animation-delay: -0.2s; }
-.rj-afx-eq span:nth-child(6) { animation-delay: -1.05s; }
-.rj-afx-eq span:nth-child(7) { animation-delay: -0.65s; }
-.rj-afx-eq span:nth-child(8) { animation-delay: -1.35s; }
-@keyframes rj-afx-eq {
-  from { transform: scaleY(0.42); opacity: 0.5; }
-  to   { transform: scaleY(1);    opacity: 1; }
-}
-
-/* 悬停：边缘转青、光晕加倍、箭头前推 */
-.rj-afx-entry:hover {
-  transform: translateY(-2px);
-  border-color: rgba(34, 211, 238, 0.62);
-  box-shadow:
-    0 26px 54px rgba(3, 2, 10, 0.6),
-    0 0 48px rgba(34, 211, 238, 0.22),
-    0 0 22px rgba(168, 85, 247, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-.rj-afx-entry:hover .rj-afx-cta {
-  border-color: rgba(34, 211, 238, 0.6);
-  background: linear-gradient(120deg, rgba(168, 85, 247, 0.34), rgba(34, 211, 238, 0.26));
-  box-shadow: 0 0 22px rgba(34, 211, 238, 0.30);
-}
-.rj-afx-entry:hover .rj-afx-arrow {
-  transform: translateX(4px);
-}
-
-/* 导航里的「灯控」：灯泡亮一点，和首页那块面板呼应 */
+/* 导航里的「灯控」：灯泡亮一点，和灯控台呼应 */
 #menus .menus_item > a[href="/alienfx/"] i.fa-lightbulb,
 #sidebar-menus .menus_item > a[href="/alienfx/"] i.fa-lightbulb {
   color: var(--rj-accent-2);
@@ -7919,66 +7588,426 @@ html #rightside-config-show #mobile-toc-button{
   50%      { filter: drop-shadow(0 0 11px rgba(168, 85, 247, 0.75)); }
 }
 
-@media (max-width: 768px) {
-  .rj-afx-entry {
-    padding: 17px 16px 16px;
-  }
-  .rj-afx-inner {
-    grid-template-columns: 58px minmax(0, 1fr);
-    gap: 12px 14px;
-    align-items: start;
-  }
-  .rj-afx-emblem {
-    grid-column: 1;
-    grid-row: 1;
-    width: 58px;
-    height: 58px;
-    margin-top: 4px;
-  }
-  .rj-afx-glyph {
-    font-size: 23px;
-  }
-  .rj-afx-copy {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .rj-afx-cta {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    justify-content: center;
-    margin-top: 4px;
-  }
-  .rj-afx-title {
-    font-size: 21px;
-  }
-  .rj-afx-desc {
-    font-size: 12px;
-  }
-  .rj-afx-chips {
-    /* 9 个协议恰好排成 3×3，像一块小键盘，比 8+1 的断行整齐 */
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
-    margin-top: 9px;
-  }
-  .rj-afx-chip {
-    padding: 1px 5px;
-    font-size: 9px;
-    text-align: center;
-    border-radius: 5px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .rj-afx-atmos,
-  .rj-afx-scan,
-  .rj-afx-ring,
-  .rj-afx-glyph,
-  .rj-afx-live,
-  .rj-afx-eq span,
   #menus .menus_item > a[href="/alienfx/"] i.fa-lightbulb,
   #sidebar-menus .menus_item > a[href="/alienfx/"] i.fa-lightbulb {
     animation: none !important;
   }
 }
+
+/* ============================================================================
+   AlienFX 灯控台 · 文章页首屏「舞台」
+   整块是一张深空底板：粒子星尘（canvas）+ 极光 + 透视地网 + 斜向扫光 + HUD 角标，
+   正中是 ALIENFX 大字标与一枚进入按钮。只在文章正文里出现，不影响站点其它页面。
+   ========================================================================== */
+.rj-deck {
+  position: relative;
+  display: block;
+  margin: 10px 0 34px;
+  min-height: 512px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #04060b;
+  border: 1px solid rgba(110, 170, 255, 0.16);
+  box-shadow:
+    0 40px 90px -60px rgba(0, 240, 255, 0.55),
+    0 0 0 1px rgba(139, 92, 246, 0.10),
+    inset 0 0 120px rgba(2, 5, 12, 0.92);
+  isolation: isolate;
+}
+.rj-deck::before,
+.rj-deck::after {
+  /* HUD 角标 */
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.75;
+}
+.rj-deck::before {
+  top: 14px; left: 14px;
+  border-top: 1px solid rgba(34, 211, 238, 0.7);
+  border-left: 1px solid rgba(139, 92, 246, 0.7);
+  border-top-left-radius: 10px;
+}
+.rj-deck::after {
+  right: 14px; bottom: 14px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.7);
+  border-right: 1px solid rgba(34, 211, 238, 0.7);
+  border-bottom-right-radius: 10px;
+}
+
+.rj-deck-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.rj-deck-glow {
+  position: absolute;
+  inset: -40% -10% -30%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(36% 40% at 16% 18%, rgba(139, 92, 246, 0.55), transparent 68%),
+    radial-gradient(32% 38% at 86% 14%, rgba(34, 211, 238, 0.45), transparent 70%),
+    radial-gradient(50% 34% at 50% 96%, rgba(0, 240, 255, 0.30), transparent 72%),
+    radial-gradient(28% 28% at 50% 40%, rgba(168, 85, 247, 0.22), transparent 70%);
+  animation: rj-deck-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes rj-deck-breathe {
+  from { opacity: 0.78; transform: scale(1); }
+  to   { opacity: 1;    transform: scale(1.06); }
+}
+
+.rj-deck-floor {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -34%;
+  height: 66%;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.30) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.22) 1px, transparent 1px);
+  background-size: 52px 52px, 52px 52px;
+  transform: perspective(560px) rotateX(66deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000 6%, rgba(0, 0, 0, 0.5) 46%, transparent 84%);
+  -webkit-mask-image: linear-gradient(to top, #000 6%, rgba(0, 0, 0, 0.5) 46%, transparent 84%);
+  opacity: 0.55;
+  animation: rj-deck-flow 14s linear infinite;
+}
+@keyframes rj-deck-flow {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 0 52px, 0 52px; }
+}
+
+.rj-deck-sweep {
+  position: absolute;
+  top: -60%;
+  left: -40%;
+  width: 62%;
+  height: 220%;
+  z-index: 2;
+  pointer-events: none;
+  transform: rotate(14deg);
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(34, 211, 238, 0.06) 34%,
+    rgba(168, 85, 247, 0.14) 50%,
+    rgba(34, 211, 238, 0.06) 66%,
+    transparent);
+  mix-blend-mode: screen;
+  animation: rj-deck-sweep 8.5s cubic-bezier(0.55, 0, 0.45, 1) infinite;
+}
+@keyframes rj-deck-sweep {
+  0%   { left: -50%; opacity: 0; }
+  12%  { opacity: 1; }
+  78%  { opacity: 1; }
+  100% { left: 108%; opacity: 0; }
+}
+
+.rj-deck-body {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 512px;
+  padding: 46px 30px 34px;
+  text-align: center;
+}
+
+.rj-deck-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--rj-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(186, 230, 253, 0.72);
+}
+.rj-deck-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #39ff88;
+  box-shadow: 0 0 10px #39ff88;
+  animation: rj-deck-pulse 2.4s ease-in-out infinite;
+}
+@keyframes rj-deck-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50%      { opacity: 1;    transform: scale(1.15); }
+}
+.rj-deck-sep {
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.6), transparent);
+}
+
+.rj-deck-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 26px 0 14px;
+}
+.rj-deck-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(34, 211, 238, 0.45);
+  animation: rj-deck-spin 22s linear infinite;
+}
+.rj-deck-ring-2 {
+  inset: 12px;
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  animation: rj-deck-spin 14s linear infinite reverse;
+}
+@keyframes rj-deck-spin { to { transform: rotate(360deg); } }
+.rj-deck-glyph {
+  font-size: 34px;
+  color: #e9d5ff;
+  filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.85));
+  animation: rj-deck-glyph 3.6s ease-in-out infinite;
+}
+@keyframes rj-deck-glyph {
+  0%, 100% { transform: scale(1);    opacity: 0.9; }
+  50%      { transform: scale(1.08); opacity: 1; }
+}
+
+.rj-deck-word {
+  margin: 0;
+  font-family: var(--rj-font-mono, ui-monospace, monospace);
+  font-weight: 800;
+  font-size: clamp(40px, 7.2vw, 78px);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 6%, #cfc2ff 38%, #7c5cff 68%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 22px rgba(124, 92, 255, 0.55)) drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+}
+.rj-deck-word-wrap {
+  position: relative;
+  display: block;
+  padding-bottom: 4px;
+}
+/* 字标脚下的地面反光：比字更暗、更散，只做氛围，不复制字形 */
+.rj-deck-word-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 78%;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(34, 211, 238, 0.45), rgba(124, 92, 255, 0.18) 48%, transparent 76%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.rj-deck-tag {
+  margin: 22px 0 0;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: rgba(203, 232, 255, 0.78);
+}
+.rj-deck-tag b { color: #e9d5ff; font-weight: 600; }
+
+.rj-deck-roles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.rj-deck-roles span {
+  padding: 3px 11px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border-radius: 999px;
+  color: rgba(214, 238, 255, 0.86);
+  border: 1px solid rgba(110, 170, 255, 0.22);
+  background: rgba(8, 14, 26, 0.6);
+}
+.rj-deck-roles span:last-child {
+  color: #9ff9ff;
+  border-color: rgba(34, 211, 238, 0.5);
+  background: rgba(34, 211, 238, 0.10);
+}
+
+.rj-deck-rail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 20px;
+}
+.rj-deck-proto {
+  min-width: 44px;
+  padding: 2px 8px;
+  font-family: var(--rj-font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: rgba(180, 214, 240, 0.7);
+  border-radius: 5px;
+  border: 1px solid rgba(120, 160, 220, 0.18);
+  background: rgba(255, 255, 255, 0.02);
+}
+.rj-deck-proto.is-hot {
+  color: #a5ffff;
+  border-color: rgba(34, 211, 238, 0.55);
+  background: rgba(34, 211, 238, 0.10);
+  box-shadow: 0 0 16px -4px rgba(34, 211, 238, 0.65);
+}
+
+.rj-deck-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 34px;
+  padding: 15px 30px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: #f2f7ff;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.30), rgba(34, 211, 238, 0.26));
+  border: 1px solid rgba(34, 211, 238, 0.6);
+  text-decoration: none !important;
+  border-bottom: 1px solid rgba(34, 211, 238, 0.6) !important;
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.28) inset,
+    0 18px 40px -22px rgba(0, 240, 255, 0.9),
+    0 0 46px -18px rgba(139, 92, 246, 0.9);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.rj-deck-cta:hover {
+  transform: translateY(-3px);
+  border-color: rgba(168, 85, 247, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.45) inset,
+    0 24px 54px -22px rgba(0, 240, 255, 1),
+    0 0 60px -14px rgba(168, 85, 247, 1);
+}
+.rj-deck-cta:hover .rj-deck-arrow { transform: translateX(5px); }
+.rj-deck-cta span.rj-deck-cta-t {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.rj-deck-arrow {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.25s ease;
+  stroke: #a5ffff;
+  stroke-width: 2;
+  fill: none;
+}
+.rj-deck-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+}
+.rj-deck-eq span {
+  display: block;
+  width: 2px;
+  height: var(--h, 60%);
+  border-radius: 1px;
+  background: linear-gradient(180deg, #22d3ee, #a855f7);
+  animation: rj-deck-eq 1.5s ease-in-out infinite alternate;
+}
+.rj-deck-eq span:nth-child(2) { animation-delay: -0.85s; }
+.rj-deck-eq span:nth-child(3) { animation-delay: -0.4s;  }
+.rj-deck-eq span:nth-child(4) { animation-delay: -1.1s;  }
+.rj-deck-eq span:nth-child(5) { animation-delay: -0.15s; }
+.rj-deck-eq span:nth-child(6) { animation-delay: -0.95s; }
+.rj-deck-eq span:nth-child(7) { animation-delay: -0.6s;  }
+.rj-deck-eq span:nth-child(8) { animation-delay: -1.25s; }
+@keyframes rj-deck-eq {
+  from { transform: scaleY(0.45); opacity: 0.65; }
+  to   { transform: scaleY(1);    opacity: 1; }
+}
+
+.rj-deck-note {
+  margin: 16px 0 0;
+  font-family: var(--rj-font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(150, 180, 210, 0.5);
+}
+
+@media (max-width: 768px) {
+  .rj-deck { min-height: 0; border-radius: 18px; }
+  .rj-deck-body { min-height: 0; padding: 40px 18px 34px; }
+  .rj-deck-mark { width: 74px; height: 74px; margin: 18px 0 10px; }
+  .rj-deck-glyph { font-size: 26px; }
+  .rj-deck-word { font-size: 38px; letter-spacing: 0.1em; text-indent: 0.1em; }
+  .rj-deck-word-wrap::after { font-size: 38px; letter-spacing: 0.1em; text-indent: 0.1em; }
+  .rj-deck-tag { font-size: 12px; }
+  .rj-deck-eyebrow { font-size: 9px; letter-spacing: 0.16em; }
+  .rj-deck-eyebrow-x { display: none; }
+  .rj-deck-roles { gap: 6px; }
+  .rj-deck-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    max-width: 240px;
+  }
+  .rj-deck-proto { min-width: 0; font-size: 9px; padding: 3px 0; }
+  .rj-deck-cta { width: 100%; justify-content: center; padding: 14px 18px; margin-top: 26px; }
+  .rj-deck-floor { background-size: 40px 40px, 40px 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rj-deck-glow,
+  .rj-deck-floor,
+  .rj-deck-sweep,
+  .rj-deck-ring,
+  .rj-deck-glyph,
+  .rj-deck-pulse,
+  .rj-deck-eq span {
+    animation: none !important;
+  }
+}
+
+.rj-deck-word-wrap::after {
+  /* 字标下方的一道舞台灯线 */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(74%, 520px);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55) 22%, rgba(168, 85, 247, 0.75) 50%, rgba(34, 211, 238, 0.55) 78%, transparent);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+  pointer-events: none;
+}
+
+/* 正文末尾的补充按钮 / 正文里 img、表格与舞台的间距 */
+.rj-deck-cta-line {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 10px;
+}
+.rj-deck-cta--inline { margin-top: 0; }
