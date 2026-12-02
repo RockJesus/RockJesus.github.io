@@ -143,10 +143,11 @@
   <div class="kicker">WebHID · AWCC Wire Protocol</div>
   <h1>在浏览器里点亮整条 Alienware</h1>
   <p class="sub">
-    不装 App、不依赖 AWCC —— 浏览器直接对 HID 接口下发线协议：笔记本内置灯（<code>187C:0530</code> / <code>ReportID 0x02</code> / <code>12B</code>）、
-    显示器（<code>187C:100E</code> / <code>192B</code> 登录握手）、AW558 鼠标（<code>04CA:00A5</code> / <code>0x5A</code> 64B 帧）、
-    AW510K / AW410K 键盘（<code>04F2</code> / <code>65B</code>）、Dell G 系列控制器（<code>187C:0550/0551</code> / <code>34B</code>）；
-    没公开帧格式的台式机、耳机等，在「试控台」里手动指定协议族直接试帧。
+    不装 App、不依赖 AWCC —— 浏览器直接对 HID 接口下发线协议，按 AlienFX-SDK 的判定规则自动分辨 7 族：
+    内置灯 / 键盘 <code>APIv3</code>（12B）、老款笔记本 <code>APIv2</code>（9B）、m·x 系与 Aurora 台式机 <code>APIv4</code>（34B）、
+    逐键键盘 <code>APIv5</code>（64B Feature）、显示器 <code>APIv6</code>（65B）、
+    鼠标 <code>APIv7</code>（65B）、<code>APIv8</code>（65B 键盘）、AW558 <code>0x5A</code>、AW3423DWF <code>APIv9</code>（192B 登录握手）。
+    Aurora R7 的 ACPI 灯控浏览器拿不到，只能交给 AlienFX-tools。
   </p>
 
   <div class="statusbar">
@@ -273,11 +274,15 @@
           <label for="tryForce">按协议族处理</label>
           <select id="tryForce" class="sel">
             <option value="none">保持自动识别</option>
-            <option value="builtin">内置灯 12B</option>
-            <option value="mouse5a">鼠标 0x5A</option>
-            <option value="peri65">键鼠 65B</option>
-            <option value="legacy34">Legacy 34B</option>
-            <option value="monitor">显示器 192B</option>
+            <option value="builtin">APIv3 · 12B</option>
+            <option value="v2">APIv2 · 9B</option>
+            <option value="legacy34">APIv4 · 34B</option>
+            <option value="v5">APIv5 · 64B Feature</option>
+            <option value="v6">APIv6 · 65B</option>
+            <option value="v7">APIv7 · 65B 鼠标</option>
+            <option value="peri65">APIv8 · 65B 键盘</option>
+            <option value="mouse5a">AW558 · 0x5A</option>
+            <option value="monitor">APIv9 · 192B</option>
           </select>
         </div>
 
@@ -306,6 +311,33 @@
         <pre class="probe" id="tryOut"></pre>
       </div>
 
+      <div class="card" id="protoCard">
+        <h2>协议谱系 · 已按版本落地</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:12.4px;line-height:1.5">
+          <thead>
+            <tr style="color:var(--dim2);text-align:left">
+              <th style="padding:6px 8px;border-bottom:1px solid var(--line)">版本</th>
+              <th style="padding:6px 8px;border-bottom:1px solid var(--line)">接口 / 长度</th>
+              <th style="padding:6px 8px;border-bottom:1px solid var(--line)">典型机型</th>
+              <th style="padding:6px 8px;border-bottom:1px solid var(--line)">网页</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:6px 8px">v0</td><td>ACPI · 4B</td><td>Aurora R7</td><td>不支持（无 ACPI 通道）</td></tr>
+            <tr><td style="padding:6px 8px">v1</td><td>HID 8B</td><td>M14x 等老款</td><td>未启用（官方已弃用）</td></tr>
+            <tr><td style="padding:6px 8px">v2</td><td>HID 9B</td><td>13R2 / 15R2 / M11x</td><td><b>已接</b> · 4bit 色 + 掩码</td></tr>
+            <tr><td style="padding:6px 8px">v3</td><td>HID 12B</td><td>17 R4 / 17R5</td><td><b>已接</b> · 写会话</td></tr>
+            <tr><td style="padding:6px 8px">v4</td><td>HID 34B</td><td>m/x 系 · Aurora R10+ · Dell G</td><td><b>已接</b> · 0x27 直色</td></tr>
+            <tr><td style="padding:6px 8px">v5</td><td>Feature 64B</td><td>逐键 RGB 键盘（Darfon）</td><td><b>已接</b> · 0x8C 写块</td></tr>
+            <tr><td style="padding:6px 8px">v6</td><td>Interrupt 65B</td><td>AW3420DW / AW3423DW</td><td><b>已接</b> · 0x92/0x37</td></tr>
+            <tr><td style="padding:6px 8px">v7</td><td>Interrupt 65B</td><td>AW610M 鼠标</td><td><b>已接</b> · 0x40/0x10</td></tr>
+            <tr><td style="padding:6px 8px">v8</td><td>Feature 65B</td><td>AW768 / AW410K</td><td><b>已接</b></td></tr>
+            <tr><td style="padding:6px 8px">v9</td><td>Interrupt 192B</td><td>AW3423DWF</td><td><b>已接</b> · 登录握手</td></tr>
+          </tbody>
+        </table>
+        <div class="val" style="margin-top:8px">判定顺序照 SDK：先看 VID（187C / 0D62 / 0424 / 0461 / 04F2），187C 再按输出报告总长 9 / 12 / 34 / 65 分族。</div>
+      </div>
+
     </div>
 
     <div>
@@ -328,19 +360,27 @@
         <h2>设备覆盖</h2>
         <div class="devlist">
           <div class="devitem"><div class="devrow"><b>17 R4 笔记本内置灯</b><span class="tag">实抓</span></div>
-            <div class="devsub">187C:0530 · 12B · 11 灯区</div></div>
+            <div class="devsub">187C:0530 · APIv3 12B · 11 灯区</div></div>
+          <div class="devitem"><div class="devrow"><b>m15 / m17 / x15 / x17 / Area51m</b><span class="tag">SDK 判定</span></div>
+            <div class="devsub">187C · APIv4 34B · 整机直色（含 Aurora R10–R14）</div></div>
+          <div class="devitem"><div class="devrow"><b>13R2 / 15R2 / M14x 老款</b><span class="tag">SDK 判定</span></div>
+            <div class="devsub">187C · APIv2 9B / APIv1 已弃用</div></div>
+          <div class="devitem"><div class="devrow"><b>AW3420DW / AW3423DW 显示器</b><span class="tag">SDK 判定</span></div>
+            <div class="devsub">APIv6 65B Interrupt · 0x92/0x37 直色</div></div>
           <div class="devitem"><div class="devrow"><b>AW3423DWF 显示器</b><span class="tag">开源实现</span></div>
-            <div class="devsub">187C:100E · 192B 登录 · Logo/编号/电源键</div></div>
+            <div class="devsub">187C:100E · APIv9 192B 登录 · Logo/编号/电源键</div></div>
           <div class="devitem"><div class="devrow"><b>AW558 鼠标</b><span class="tag">实机验收</span></div>
             <div class="devsub">04CA:00A5 · 0x5A 64B · 灯效/DPI/回报率/睡眠</div></div>
-          <div class="devitem"><div class="devrow"><b>AW510K 键盘</b><span class="tag">开源实现</span></div>
-            <div class="devsub">04F2:1830 · 65B · 直色 + commit</div></div>
-          <div class="devitem"><div class="devrow"><b>AW410K 键盘</b><span class="tag">开源实现</span></div>
-            <div class="devsub">04F2:1968 · 65B · 直色 + commit</div></div>
+          <div class="devitem"><div class="devrow"><b>AW610M 鼠标</b><span class="tag">SDK 判定</span></div>
+            <div class="devsub">0461 · APIv7 65B · 0x40/0x10/0x0C 直色</div></div>
+          <div class="devitem"><div class="devrow"><b>AW510K / AW410K / AW768 键盘</b><span class="tag">开源实现</span></div>
+            <div class="devsub">04F2 · APIv8 65B · 直色 + commit</div></div>
+          <div class="devitem"><div class="devrow"><b>Dell / Darfon 逐键键盘</b><span class="tag">SDK 判定</span></div>
+            <div class="devsub">0D62 · APIv5 64B Feature · 0x8C 写块 + 提交</div></div>
           <div class="devitem"><div class="devrow"><b>Dell G 系列 LED 控制器</b><span class="tag">开源实现</span></div>
-            <div class="devsub">187C:0550 / 0551 · 34B Feature</div></div>
-          <div class="devitem"><div class="devrow"><b>台式机 / 耳机 / 其它型号</b><span class="tag">试控</span></div>
-            <div class="devsub">无公开帧格式 → 试控台手动发帧</div></div>
+            <div class="devsub">187C:0550 / 0551 · APIv4 34B Feature</div></div>
+          <div class="devitem"><div class="devrow"><b>Aurora R7 / 耳机 / 其它型号</b><span class="tag">试控</span></div>
+            <div class="devsub">ACPI 或帧未知 → 试控台手动发帧</div></div>
         </div>
       </div>
 
@@ -359,7 +399,7 @@
         </div>
         <div class="note">
           <b>外设</b>
-          <p>AW558 的 <em>0x5A 帧</em>取自 AlienMAC 实机记录（灯控通道 000C/01）；键盘 65B 与显示器 192B 取自 OpenRGB，网页侧尚未覆盖全部真机组合。</p>
+          <p>AW558 的 <em>0x5A 帧</em>取自 AlienMAC 实机记录（灯控通道 000C/01）；其余 7 族帧取自 <em>AlienFX-SDK</em>（T-Troll/alien-tools）与 OpenRGB，网页侧尚未覆盖全部真机组合。</p>
         </div>
       </div>
     </div>
@@ -368,10 +408,12 @@
   <footer>
     线协议来源：内置灯 USBPcap 实抓 AWCC 启动序列（2026-11-26），11 区逐条上机核对；
     0x5A 鼠标族取自 AlienMAC 的 FXMouseCodec（AW558 04CA:00A5 已实机验收）；
-    键鼠 65B 与显示器 192B（含 0x40E101/0x40E102 登录与 OEM 表展开的 key 算法）取自 OpenRGB 的
-    <a href="https://github.com/CalcProgrammer1/OpenRGB/tree/master/Controllers/AlienwareKeyboardController">AlienwareKeyboardController</a> 与
+    APIv2/v3/v4/v5/v6/v7/v8 的命令字、report id 与长度判定取自
+    <a href="https://github.com/T-Troll/alien-tools/tree/master/AlienRGB-SDK">AlienRGB-SDK</a> 与
+    <a href="https://github.com/T-Troll/alien-tools/wiki/Supported-and-tested-devices-list">设备支持表</a>；
+    显示器 192B（含 0x40E101/0x40E102 登录与 OEM 表展开的 key 算法）取自 OpenRGB 的
     <a href="https://github.com/CalcProgrammer1/OpenRGB/tree/master/Controllers/AlienwareMonitorController">AlienwareMonitorController</a>；
-    34B 族取自 Dell LED 控制器命令集。Chain = ZoneID，Mask = 1 &lt;&lt; LEDID。本站仅做浏览器侧重放，不替代 AWCC。
+    34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
 <script src="app.js" defer></script>

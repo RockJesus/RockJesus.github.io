@@ -37,13 +37,17 @@
     return null;
   }
 
-  var KIND = { BUILTIN: 'builtin', MOUSE5A: 'mouse5a', PERI65: 'peri65', LEGACY34: 'legacy34', MONITOR: 'monitor', UNKNOWN: 'unknown' };
+  var KIND = { BUILTIN: 'builtin', V2: 'v2', MOUSE5A: 'mouse5a', PERI65: 'peri65', LEGACY34: 'legacy34', V5: 'v5', V6: 'v6', V7: 'v7', MONITOR: 'monitor', UNKNOWN: 'unknown' };
   var KIND_LABEL = {
-    builtin: '内置灯 · 12B Output',
+    builtin: 'APIv3 · 12B Output',
+    v2: 'APIv2 · 9B Output',
     mouse5a: 'AW558 · 0x5A 鼠标族',
-    peri65: '外设 · 65B Report',
-    legacy34: '外设 · 34B Feature',
-    monitor: '显示器 · 192B 登录握手',
+    peri65: 'APIv8 · 65B Report',
+    legacy34: 'APIv4 · 34B Feature',
+    v5: 'APIv5 · 64B Feature（Darfon）',
+    v6: 'APIv6 · 65B Interrupt（显示器 / 187C 65B）',
+    v7: 'APIv7 · 65B Interrupt（AW610M 鼠标）',
+    monitor: 'APIv9 · 192B 登录握手（AW3423DWF）',
     unknown: '协议未识别'
   };
 
@@ -196,16 +200,36 @@
     return hit;
   }
 
+  /* 协议判定：照 AlienFX-SDK 的 AlienFXProbeDevice —— 先看 VID，再按「输出报告总长（含 report id）」
+   * 0x187C：9→APIv2 / 12→APIv3 / 34→APIv4 / 65→APIv6
+   * 0x0D62（Darfon）→ APIv5；0x0424（Microchip，除 274C）→ APIv6；0x0461（Primax）→ APIv7；0x04F2（Chicony）→ APIv8
+   */
+  function totalLens(d, type) {
+    return reportSizes(d, type).map(function (r) { return r.bytes + 1; });
+  }
+
   function detectKind(d) {
     var prof = profileOf(d);
     if (prof) return prof.kind;
-    var outs = reportSizes(d, 'outputReports').map(function (r) { return r.bytes + 1; });
-    var feats = reportSizes(d, 'featureReports').map(function (r) { return r.bytes + 1; });
-    if (d.productId === PID_R4) return KIND.BUILTIN;
+    var outs = totalLens(d, 'outputReports');
+    var feats = totalLens(d, 'featureReports');
+    if (d.vendorId === 0x0d62) return KIND.V5;
+    if (d.vendorId === 0x187c) {
+      if (d.productId === PID_R4) return KIND.BUILTIN;
+      if (d.productId === MON_PID) return KIND.MONITOR;
+      if (outs.indexOf(9) >= 0) return KIND.V2;
+      if (outs.indexOf(12) >= 0) return KIND.BUILTIN;
+      if (outs.indexOf(34) >= 0) return KIND.LEGACY34;
+      if (outs.indexOf(65) >= 0) return KIND.V6;
+      if (outs.indexOf(193) >= 0 || feats.indexOf(193) >= 0) return KIND.MONITOR;
+    }
+    if (d.vendorId === 0x0424 && d.productId !== 0x274c) return KIND.V6;
+    if (d.vendorId === 0x0461) return KIND.V7;
+    if (d.vendorId === 0x04f2) return KIND.PERI65;
     if (d.vendorId === AW_VID && d.productId === AW_PID) return KIND.MOUSE5A;
-    if (d.productId === MON_PID) return KIND.MONITOR;
     if (collectionStats(d).consumer64) return KIND.MOUSE5A;
     if (feats.indexOf(34) >= 0) return KIND.LEGACY34;
+    if (feats.indexOf(64) >= 0) return KIND.V5;
     if (outs.indexOf(65) >= 0 || feats.indexOf(65) >= 0) return KIND.PERI65;
     if (outs.indexOf(193) >= 0 || feats.indexOf(193) >= 0) return KIND.MONITOR;
     if (outs.indexOf(12) >= 0) return KIND.BUILTIN;
@@ -224,11 +248,15 @@
 
   function kindHint(kind) {
     switch (kind) {
-      case KIND.BUILTIN: return '内置灯协议：12 字节 Output Report，走 AWCC 写会话。';
+      case KIND.BUILTIN: return 'APIv3 · 12 字节 Output Report：AWCC 写会话协议（17 R4 实抓，17R5 / 13R2 同族）。';
+      case KIND.V2: return 'APIv2 · 9 字节 Output Report（ReportID 2）：4bit 色 + 逐灯掩码，M11x / M14x / M15x / 13R2 / 15R2。';
       case KIND.MOUSE5A: return 'AW558 鼠标族：64 字节帧 [LEN][5A][CMD][SUB]…[A5]，灯控落在消费控制接口 000C/01。';
-      case KIND.PERI65: return '键鼠 65 字节 Report：按 AW510K / AW410K 同族帧（0x05 直色 + 0x0E 初始化 + commit）。';
-      case KIND.LEGACY34: return '外设 34 字节 Feature：按 Dell LED 控制器命令族（0x20 读配置 / 0x26 亮度 / 0x27 直色）。';
-      case KIND.MONITOR: return '显示器 192 字节 output：先 0x40E101 取挑战、算 key 再 0x40E102 登录，最后 0x40C6 逐灯区上色。';
+      case KIND.PERI65: return 'APIv8 · 65 字节 Report：AW768 / AW410K 外接键盘（直色 + commit）。';
+      case KIND.LEGACY34: return 'APIv4 · 34 字节 Feature：m/x 系列笔记本、Aurora R10–R14 台式机、Dell G 系列（0x26 亮度 / 0x27 直色）。';
+      case KIND.V5: return 'APIv5 · 64 字节 Feature（ReportID 0xCC）：Darfon 逐键 RGB 键盘，0x8C/0x02 写块 + 0x8C/0x13 提交。';
+      case KIND.V6: return 'APIv6 · 65 字节 Interrupt：0x92/0x37 + 0x87 直色，AW3420DW / AW3423DW 显示器与 187C 65B 设备。';
+      case KIND.V7: return 'APIv7 · 65 字节 Interrupt：0x40/0x10/0x0C 控制字 + 直色，AW610M 鼠标族。';
+      case KIND.MONITOR: return 'APIv9 · 192 字节 output：先 0x40E101 取挑战、算 key 再 0x40E102 登录，最后 0x40C6 逐灯区上色。';
       default: return '没识别出已知报告长度：可在「试控台」手动指定协议族，或用原始帧自行试探。';
     }
   }
@@ -289,17 +317,19 @@
     elHint.textContent = '已下发 0 次会话';
     btnInit.disabled = rec.kind !== KIND.BUILTIN;
     btnProbe.disabled = false;
-    btnScan.disabled = rec.kind === KIND.BUILTIN || rec.kind === KIND.MONITOR;
+    btnScan.disabled = rec.kind === KIND.BUILTIN || rec.kind === KIND.MONITOR ||
+      rec.kind === KIND.V2 || rec.kind === KIND.V5 || rec.kind === KIND.V6 || rec.kind === KIND.V7;
     renderDevList();
     renderZones();
     var isMouse = rec.kind === KIND.MOUSE5A;
     var isMon = rec.kind === KIND.MONITOR;
+    var isSimple = rec.kind === KIND.V2 || rec.kind === KIND.V5 || rec.kind === KIND.V6 || rec.kind === KIND.V7;
     $('awCard').hidden = !isMouse;
     $('monCard').hidden = !isMon;
-    $('zoneCard').hidden = isMouse || isMon;
+    $('zoneCard').hidden = isMouse || isMon || isSimple;
     $('fxCard').hidden = isMouse || isMon;
     [].forEach.call(document.querySelectorAll('#modes button'), function (b) {
-      b.disabled = rec.kind !== KIND.BUILTIN && b.dataset.mode !== 'static' && b.dataset.mode !== 'off';
+      b.disabled = (rec.kind !== KIND.BUILTIN && b.dataset.mode !== 'static' && b.dataset.mode !== 'off') || isSimple;
     });
     setStatus('已连接 · ' + KIND_LABEL[rec.kind], 'busy', 'PID 0x' + rec.pid.toString(16).toUpperCase());
     elWarn.hidden = true;
@@ -312,9 +342,13 @@
       } else {
         ready = true;
         if (rec.kind === KIND.PERI65) { await periInit(); await periStatic(baseRgb); }
-        else if (rec.kind === KIND.LEGACY34) { await legProbe(); }
+        else if (rec.kind === KIND.LEGACY34) { await legProbe(); await legColor(baseRgb); }
         else if (rec.kind === KIND.MOUSE5A) { await awApply(); }
         else if (rec.kind === KIND.MONITOR) { await monApply(); }
+        else if (rec.kind === KIND.V2) { await v2Color(baseRgb); }
+        else if (rec.kind === KIND.V5) { await v5Color(baseRgb); }
+        else if (rec.kind === KIND.V6) { await v6Color(baseRgb); }
+        else if (rec.kind === KIND.V7) { await v7Color(baseRgb); }
         setStatus('就绪 · ' + KIND_LABEL[rec.kind], 'on');
       }
     } catch (e) { fail(e); }
@@ -606,6 +640,106 @@
     bump();
   }
 
+  /* ---------- APIv2：9B Output（ReportID 2，4bit 色，AlienFX-SDK 调用链） ---------- */
+
+  var v2chain = 1;
+
+  async function v2Cmd(payload) {
+    await active.dev.sendReport(0x02, payload);
+    await sleep(20);
+  }
+
+  async function v2Color(c) {
+    var n = pz.count > 8 ? 8 : pz.count;
+    for (var i = 0; i < n; i++) {
+      var mask = 1 << i;
+      var b = new Uint8Array(8);
+      b[0] = 0x03; b[1] = v2chain;
+      b[2] = (mask >> 16) & 0xff; b[3] = (mask >> 8) & 0xff; b[4] = mask & 0xff;
+      b[5] = (c[0] & 0xf0) | ((c[1] & 0xf0) >> 4);
+      b[6] = (c[2] & 0xf0);
+      await v2Cmd(b);
+    }
+    await v2Cmd(new Uint8Array([0x04]));
+    v2chain = v2chain >= 0xff ? 1 : v2chain + 1;
+    log('APIv2 直色 · ' + rgb2hex(c) + ' · ' + n + ' 灯', 'tx');
+    bump();
+  }
+
+  async function v2Dim(percent) {
+    var b = new Uint8Array([0x1c, Math.round(percent * 0.64), 0x01]);  // 0..64 刻度
+    await v2Cmd(b);
+    log('APIv2 亮度 · ' + percent + '%', 'tx');
+  }
+
+  /* ---------- APIv5：64B Feature（ReportID 0xCC，Darfon 逐键键盘） ---------- */
+
+  async function v5Cmd(payload) {
+    await active.dev.sendFeatureReport(0xcc, payload);
+    await sleep(20);
+  }
+
+  async function v5Color(c) {
+    var n = pz.count > 12 ? 12 : pz.count;
+    var pos = 0;
+    while (pos < n) {
+      var b = new Uint8Array(63);
+      b[0] = 0x8c; b[1] = 0x02;
+      for (var slot = 3; slot < 63 && pos < n; slot += 4) {
+        b[slot] = pos + 1; b[slot + 1] = c[0]; b[slot + 2] = c[1]; b[slot + 3] = c[2];
+        pos++;
+      }
+      await v5Cmd(b);
+    }
+    await v5Cmd(new Uint8Array([0x8c, 0x13]));
+    log('APIv5 直色 · ' + rgb2hex(c), 'tx');
+    bump();
+  }
+
+  /* ---------- APIv6：65B Interrupt（187C 65B / Microchip 显示器） ---------- */
+
+  var v6bright = 0x64;   // SDK 用 0..64 刻度
+
+  async function v6Color(c, only) {
+    var ids = only ? [only] : [];
+    if (!only) for (var i = 0; i < pz.count; i++) ids.push(i);
+    for (var k = 0; k < ids.length; k++) {
+      var id = ids[k];
+      var b = new Uint8Array(64);
+      b.fill(0xff);
+      b[0] = 0x92; b[1] = 0x37; b[2] = 0x0a;
+      b[5] = 0x87; b[7] = 0x04;               // 0x87 直色 / TCode 4
+      b[8] = id; b[9] = c[0]; b[10] = c[1]; b[11] = c[2];
+      b[12] = v6bright;
+      b[13] = (c[0] ^ c[1] ^ c[2] ^ id ^ 0x08) & 0xff;   // SDK 的校验掩码
+      await active.dev.sendReport(0, b);
+      await sleep(20);
+    }
+    log('APIv6 直色 · ' + rgb2hex(c) + ' · ' + ids.length + ' 灯', 'tx');
+    bump();
+  }
+
+  /* ---------- APIv7：65B Interrupt（Primax / AW610M 鼠标） ---------- */
+
+  async function v7Color(c) {
+    var n = pz.count > 4 ? 4 : pz.count;
+    for (var i = 1; i <= n; i++) {
+      var b = new Uint8Array(64);
+      b[0] = 0x40; b[1] = 0x10; b[2] = 0x0c; b[3] = 0x00;
+      b[4] = 0x01;                            // 直色
+      b[5] = 0x64;                            // 亮度 0..100
+      b[6] = i; b[7] = c[0]; b[8] = c[1]; b[9] = c[2];
+      await active.dev.sendReport(0, b);
+      await sleep(20);
+    }
+    var u = new Uint8Array(64);
+    u[0] = 0x40; u[1] = 0x60; u[2] = 0x07; u[3] = 0x00;
+    u[4] = 0xc0; u[5] = 0x4e; u[6] = 0x00; u[7] = 0x01;
+    await active.dev.sendReport(0, u);
+    log('APIv7 直色 · ' + rgb2hex(c), 'tx');
+    bump();
+  }
+
   /* ---------- 显示器：AW3423DWF（187C:100E，OpenRGB 协议） ---------- */
 
   var MON_ZONES = [
@@ -832,6 +966,14 @@
         await legColor(mode === 'off' ? [0, 0, 0] : baseRgb);
       } else if (active.kind === KIND.MOUSE5A) {
         if (mode === 'off') await awBlackout(); else await awApply();
+      } else if (active.kind === KIND.V2) {
+        await v2Color(mode === 'off' ? [0, 0, 0] : baseRgb);
+      } else if (active.kind === KIND.V5) {
+        await v5Color(mode === 'off' ? [0, 0, 0] : baseRgb);
+      } else if (active.kind === KIND.V6) {
+        await v6Color(mode === 'off' ? [0, 0, 0] : baseRgb);
+      } else if (active.kind === KIND.V7) {
+        await v7Color(mode === 'off' ? [0, 0, 0] : baseRgb);
       }
     } catch (e) { fail(e); }
     finally { busy = false; }
@@ -862,6 +1004,7 @@
   function renderZones() {
     elZones.innerHTML = '';
     if (active && active.kind === KIND.MOUSE5A) return;
+    if (active && (active.kind === KIND.V2 || active.kind === KIND.V5 || active.kind === KIND.V6 || active.kind === KIND.V7)) return;
     if (!active || active.kind === KIND.BUILTIN) {
       elZoneTitle.textContent = '灯区 · 11 个可寻址位';
       ZONES.forEach(function (z, i) {
@@ -1056,7 +1199,8 @@
     for (var j = 0; j < pz.count; j++) pz.on[j] = false;
     renderZones();
     if (active && active.kind !== KIND.BUILTIN) {
-      periStatic([0, 0, 0]).catch(fail);
+      if (active.kind === KIND.PERI65) periStatic([0, 0, 0]).catch(fail);
+      else applyOnce();
     } else { applyOnce(); }
   });
   $('btnLogClear').addEventListener('click', function () { elLog.innerHTML = ''; });
@@ -1068,6 +1212,8 @@
     busy = true;
     var job = active.kind === KIND.BUILTIN ? sendOut([0x1c, v, 0x01])
             : active.kind === KIND.LEGACY34 ? legDim(v)
+            : active.kind === KIND.V2 ? v2Dim(v)
+            : active.kind === KIND.V6 ? (v6bright = Math.round(v * 0.64), v6Color(baseRgb))
             : Promise.resolve();
     job.then(function () { busy = false; })
        .catch(function (err) { busy = false; fail(err); });
@@ -1128,7 +1274,7 @@
 
   /* ---------- 试控台 ---------- */
 
-  var TRY_KIND = { none: null, builtin: KIND.BUILTIN, mouse5a: KIND.MOUSE5A, peri65: KIND.PERI65, legacy34: KIND.LEGACY34, monitor: KIND.MONITOR };
+  var TRY_KIND = { none: null, builtin: KIND.BUILTIN, v2: KIND.V2, mouse5a: KIND.MOUSE5A, peri65: KIND.PERI65, legacy34: KIND.LEGACY34, v5: KIND.V5, v6: KIND.V6, v7: KIND.V7, monitor: KIND.MONITOR };
 
   $('tryForce').addEventListener('change', async function (e) {
     if (!active) { log('先连一台设备再指定协议族', 'err'); return; }
@@ -1198,5 +1344,5 @@
     elWarn.textContent = 'WebHID 只在 Chromium 内核浏览器可用（Chrome / Edge / Opera 桌面版），并且页面必须是 HTTPS。';
   }
 
-  log('协议就绪 · 内置灯 12B / AW558 0x5A / 键鼠 65B / Legacy 34B / 显示器 192B', 'dim');
+  log('协议就绪 · v2 9B / v3 12B / v4 34B / v5 64B / v6 65B / v7 65B / v8 65B / AW558 0x5A / v9 192B', 'dim');
 })();
