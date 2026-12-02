@@ -270,6 +270,23 @@
            rec.feat.some(function (r) { return r.bytes + 1 >= need; });
   }
 
+  /* macOS 对 0x0001/0x02（鼠标）、0x0001/0x06（键盘）这两个顶层集合是系统独占的，
+   * IOKit 直接返回 kIOReturnNotPermitted，浏览器侧就表现为 Failed to open the device. */
+  function systemOwned(d) {
+    try {
+      var c = (d.collections || [])[0];
+      if (!c) return false;
+      return c.usagePage === 0x01 && (c.usage === 0x02 || c.usage === 0x06);
+    } catch (e) { return false; }
+  }
+
+  /* 枚举过滤器：AW558 只把可写的 000C/01 放进选择框，避免勾到系统独占的鼠标/键盘集合 */
+  function enumFilters() {
+    var f = [{ vendorId: AW_VID, productId: AW_PID, usagePage: 0x0c, usage: 0x01 }];
+    AW_VIDS.forEach(function (v) { if (v !== AW_VID) f.push({ vendorId: v }); });
+    return f;
+  }
+
   function pickBest(recs) {
     if (!recs.length) return null;
     return recs.slice().sort(function (a, b) {
@@ -1097,9 +1114,10 @@
     if (!elProbe || !rows.length) return;
     var lines = ['接口体检 · ' + source + ' · ' + rows.length + ' 个入口'];
     rows.forEach(function (r) {
+      var tail = r.ok ? (r.writable ? ' · 可写' : ' · 只读（不带长报告）')
+                      : (r.sys ? ' · 系统独占集合（macOS 不允许打开，正常）' : ' · ' + r.err);
       lines.push((r.ok ? '✔ ' : '✘ ') + r.name + ' · ' + r.usage +
-                 ' · out ' + r.out + ' · feat ' + r.feat +
-                 (r.ok ? (r.writable ? ' · 可写' : ' · 只读（不带长报告）') : ' · ' + r.err));
+                 ' · out ' + r.out + ' · feat ' + r.feat + tail);
     });
     elProbe.textContent = lines.join('\n');
   }
@@ -1114,7 +1132,7 @@
         usage: usageLabel(d),
         out: sizesSummary(reportSizes(d, 'outputReports')),
         feat: sizesSummary(reportSizes(d, 'featureReports')),
-        ok: false, writable: false, err: ''
+        ok: false, writable: false, sys: systemOwned(d), err: ''
       };
       try {
         if (!d.opened) {
@@ -1156,7 +1174,7 @@
       } else if (mode === 'all') {
         list = await navigator.hid.requestDevice({ filters: [] });
       } else {
-        list = await navigator.hid.requestDevice({ filters: AW_VIDS.map(function (v) { return { vendorId: v }; }) });
+        list = await navigator.hid.requestDevice({ filters: enumFilters() });
       }
       if (!list || !list.length) { setStatus('未选择设备'); return; }
       var source = mode === 'resume' ? '已授权接口' : (mode === 'all' ? '全部 HID' : '厂商过滤');
@@ -1167,9 +1185,10 @@
         setStatus('接口全部打不开', 'err');
         elWarn.hidden = false;
         elWarn.innerHTML = '选中的 ' + list.length + ' 个入口都没能打开。同一只鼠标/键盘在系统里会枚举成多个 HID 接口，' +
-          '能下发灯效的通常只有「厂商自定义 0xFF00 / 消费控制 0x000C」那一个：<br>' +
-          '① 点「全部 HID」把条目一次性全勾上再连，体检表会标出哪条可写；<br>' +
-          '② 若全部是 Failed to open the device，说明设备被别的进程独占 —— macOS 退出 AlienMAC、Windows 关掉 AWCC 的 AlienFX 服务，拔插一次再连。';
+          '灯控只有「消费控制 0x000C/0x01」或「厂商自定义 0xFF00」那一条可写；' +
+          '0x0001/0x02（鼠标）与 0x0001/0x06（键盘）在 macOS 上被系统独占，打不开是正常的。<br>' +
+          '① 点「全部 HID」把条目一次性全勾上，体检表会标出哪条可写；<br>' +
+          '② 若可写那条也失败，才是被别的进程占用 —— macOS 退出 AlienMAC、Windows 关掉 AWCC 的 AlienFX 服务，拔插一次再连。';
         return;
       }
       await activate(best);

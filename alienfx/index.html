@@ -104,6 +104,7 @@
   .devrow .tag{font-size:10px; letter-spacing:.06em; padding:1px 6px; border-radius:6px;
     border:1px solid rgba(34,211,238,.4); color:#a5f3fc; background:rgba(34,211,238,.10)}
   .devrow .tag.warn{border-color:rgba(251,191,36,.45); color:#fcd34d; background:rgba(251,191,36,.10)}
+  .card .hint{margin:-2px 0 10px; font-size:12px; line-height:1.55; color:var(--dim)}
   .devsub{font-size:10.8px; color:var(--dim2); font-family:ui-monospace,monospace}
   .probe{margin:11px 0 0; padding:9px 11px; border-radius:11px; border:1px solid var(--line);
     background:rgba(0,0,0,.42); font-size:10.8px; line-height:1.7; color:#a5b4fc;
@@ -210,6 +211,7 @@
 
       <div class="card" id="awCard" hidden>
         <h2>AW558 · 0x5A 鼠标族（04CA:00A5）</h2>
+        <p class="hint">唯一可写接口是 <code>0x000C/0x01</code>（64B 输出报告）；同一只鼠标的 <code>0x0001/0x02</code>、<code>0x0001/0x06</code> 在 macOS 上被系统独占，浏览器打不开属正常。</p>
         <div class="modes" id="awEffects"></div>
 
         <div class="row">
@@ -371,7 +373,7 @@
           <div class="devitem"><div class="devrow"><b>AW3423DWF 显示器</b><span class="tag">开源实现</span></div>
             <div class="devsub">187C:100E · APIv9 192B 登录 · Logo/编号/电源键</div></div>
           <div class="devitem"><div class="devrow"><b>AW558 鼠标</b><span class="tag">实机验收</span></div>
-            <div class="devsub">04CA:00A5 · 0x5A 64B · 灯效/DPI/回报率/睡眠</div></div>
+            <div class="devsub">04CA:00A5 · 灯控走 000C:01 · 0x5A 64B · 灯效/DPI/回报率/睡眠</div></div>
           <div class="devitem"><div class="devrow"><b>AW610M 鼠标</b><span class="tag">SDK 判定</span></div>
             <div class="devsub">0461 · APIv7 65B · 0x40/0x10/0x0C 直色</div></div>
           <div class="devitem"><div class="devrow"><b>AW510K / AW410K / AW768 键盘</b><span class="tag">开源实现</span></div>
@@ -417,6 +419,6 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=2.4.0" defer></script>
+<script src="app.js?v=2.4.1" defer></script>
 </body>
 </html>
