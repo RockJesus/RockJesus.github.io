@@ -346,7 +346,16 @@
 
   async function legCmd(buf) {
     await active.dev.sendFeatureReport(0, buf);
-    await sleep(30);
+    await sleep(60);   // 控制器不接受密集连发，实测 60ms
+  }
+
+  async function legDim(percent) {
+    var b = new Uint8Array(33);
+    b[0] = 0x03; b[1] = 0x26; b[2] = percent;
+    b[3] = 0; b[4] = pz.count;
+    for (var i = 0; i < pz.count; i++) b[5 + i] = i;
+    await legCmd(b);
+    log('Legacy 亮度 · ' + percent + '%', 'tx');
   }
 
   async function legProbe() {
@@ -634,10 +643,13 @@
   $('brightness').addEventListener('input', function (e) {
     var v = parseInt(e.target.value, 10);
     $('brightVal').textContent = v + '%';
-    if (!active || active.kind !== KIND.BUILTIN || !ready || busy) return;
+    if (!active || !ready || busy) return;
     busy = true;
-    sendOut([0x1c, v, 0x01]).then(function () { busy = false; })
-      .catch(function (err) { busy = false; fail(err); });
+    var job = active.kind === KIND.BUILTIN ? sendOut([0x1c, v, 0x01])
+            : active.kind === KIND.LEGACY34 ? legDim(v)
+            : Promise.resolve();
+    job.then(function () { busy = false; })
+       .catch(function (err) { busy = false; fail(err); });
   });
   $('gap').addEventListener('input', function (e) { $('gapVal').textContent = e.target.value + 'ms'; });
 
