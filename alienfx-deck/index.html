@@ -238,12 +238,12 @@
 <p>另外单独适配了 <strong>AW3423DWF</strong>：它走 <code>0xFFDA</code> usage page，一帧 192 字节，灯区按 zone id 寻址，和通用 v6 帧不是一套。</p>
 <h3 id="怎么用"><a href="#怎么用" class="headerlink" title="怎么用"></a>怎么用</h3><ol>
 <li>用 Chrome 或 Edge 打开 <a href="https://rockjesus.cn/alienfx/">https://rockjesus.cn/alienfx/</a></li>
-<li>点「连接设备」，在浏览器弹窗里勾选你的 Alienware 硬件，授予 HID 权限</li>
+<li>点「连接设备」，在浏览器弹窗里勾选你的 Alienware 硬件，授予 HID 权限（AW558 只会列出可写的 <code>0x000C/0x01</code> 一条；若列表里仍有打不开的条目，点「全部 HID」一次勾上，右上「接口体检」会标出哪条可写）</li>
 <li>页面识别出协议族后，直接在灯区条上拖颜色、调亮度</li>
 <li>想换机器：断开重连即可，同一页面可以依次连接多台设备</li>
 </ol>
 <h3 id="验证到哪一步了（说实话）"><a href="#验证到哪一步了（说实话）" class="headerlink" title="验证到哪一步了（说实话）"></a>验证到哪一步了（说实话）</h3><ul>
-<li><strong>真机跑通</strong>：17 R4 的 11 个灯区、AW558 鼠标，逐区上色与亮度都实测过</li>
+<li><strong>真机跑通</strong>：17 R4 的 11 个灯区、AW558 鼠标，逐区上色与亮度都实测过；AW558 在 macOS 上经 IOKit 复核，<code>000C/01</code> 可打开并接受 64B 报告，<code>0001/02</code>、<code>0001/06</code> 被系统独占（<code>kIOReturnNotPermitted</code>）</li>
 <li><strong>按 SDK 抄写、等真机</strong>：v2 &#x2F; v4 &#x2F; v5 &#x2F; v6 &#x2F; v7 &#x2F; v8 的帧结构来自 AlienFX-SDK 与 alien-tools 的实现，逻辑一致但没有对应机器复测</li>
 <li><strong>浏览器到不了的地方</strong>：Aurora R7 那代走 ACPI（v0）、v1 已被官方弃用；纯耳机类设备本身没有灯区</li>
 </ul>
