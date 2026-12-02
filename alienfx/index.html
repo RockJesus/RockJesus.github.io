@@ -88,6 +88,13 @@
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
     background:#fff;border:2px solid rgba(168,85,247,.9);box-shadow:0 0 10px rgba(168,85,247,.8);cursor:pointer}
   .val{font-family:ui-monospace,monospace; font-size:11.5px; color:var(--dim)}
+  select.sel{font:inherit; font-size:12.3px; color:var(--txt); background:rgba(255,255,255,.06);
+    border:1px solid var(--line2); border-radius:9px; padding:6px 9px; outline:none}
+  select.sel option{background:#14141c}
+  .dpiCell{display:flex; flex-direction:column; gap:4px; align-items:flex-start}
+  .dpiCell span{font-size:10.5px; color:var(--dim2)}
+  input.dpiIn{width:74px; font:inherit; font-size:12px; color:var(--txt); background:rgba(255,255,255,.06);
+    border:1px solid var(--line2); border-radius:8px; padding:5px 8px}
   .devlist{font-size:12.3px; line-height:1.85; color:#b9b9c9}
   .devitem{padding:10px 12px; border-radius:11px; border:1px solid var(--line); background:rgba(255,255,255,.03);
     margin-bottom:8px; cursor:pointer; transition:.16s ease}
@@ -138,7 +145,8 @@
   <p class="sub">
     不装 App、不依赖 AWCC —— 浏览器直接对 HID 接口下发报文：笔记本走
     <code>VID 0x187C</code> / <code>PID 0x0530</code> / <code>ReportID 0x02</code> / <code>12B</code>；
-    外设按报告长度自动分族（<code>65B</code> 外设族 / <code>34B</code> Feature 族），连接后先跑各自的启动序列。
+    AW558 走 <code>VID 0x04CA</code> / <code>PID 0x00A5</code> 的 <code>0x5A</code> 鼠标族（64B 帧，灯效/亮度/节奏/DPI/回报率/睡眠/开机灯效），
+    其余外设按报告长度分族（<code>65B</code> / <code>34B</code>），连接后先跑各自的启动序列。
   </p>
 
   <div class="statusbar">
@@ -155,7 +163,7 @@
 
   <div class="grid">
     <div>
-      <div class="card">
+      <div class="card" id="fxCard">
         <h2>灯效模式</h2>
         <div class="modes" id="modes">
           <button data-mode="static" aria-pressed="true">常亮</button>
@@ -191,11 +199,56 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="zoneCard">
         <h2><span id="zoneTitle">灯区 · 11 个可寻址位</span></h2>
         <div class="zones" id="zones"></div>
         <div class="warnbox" id="warnTip" hidden></div>
       </div>
+
+      <div class="card" id="awCard" hidden>
+        <h2>AW558 · 0x5A 鼠标族（04CA:00A5）</h2>
+        <div class="modes" id="awEffects"></div>
+
+        <div class="row">
+          <label for="awC1">色 1</label>
+          <input type="color" id="awC1" value="#00f0f0">
+          <label for="awC2">色 2</label>
+          <input type="color" id="awC2" value="#f000f0">
+        </div>
+
+        <div class="row">
+          <label for="awBri">亮度</label>
+          <input type="range" id="awBri" min="0" max="100" step="10" value="100">
+          <span class="val" id="awBriVal">100%</span>
+          <label for="awTempo">节奏</label>
+          <select id="awTempo" class="sel"><option value="0">慢</option><option value="1" selected>中</option><option value="2">快</option></select>
+        </div>
+
+        <div class="row">
+          <button class="primary" id="awApply">下发灯效</button>
+          <button class="mini" id="awBlack">关灯</button>
+          <button class="mini" id="awReset">恢复默认</button>
+          <span class="val">亮度按 RGB 等比缩放，无独立亮度字节</span>
+        </div>
+
+        <h2 style="margin-top:20px">性能</h2>
+        <div class="row">
+          <label for="awRate">回报率</label>
+          <select id="awRate" class="sel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+          <label for="awSleep">睡眠</label>
+          <select id="awSleep" class="sel"><option value="0">关</option><option value="1">10 分</option><option value="2">15 分</option><option value="3">30 分</option><option value="4">45 分</option><option value="5">60 分</option><option value="6">90 分</option></select>
+          <label><input type="checkbox" id="awBreath" checked> 呼吸</label>
+          <label for="awWelcome">开机灯效</label>
+          <select id="awWelcome" class="sel"><option value="0">光谱</option><option value="1">关闭</option></select>
+          <button class="mini" id="awPerf">下发</button>
+        </div>
+
+        <h2 style="margin-top:20px">DPI · 五档</h2>
+        <div class="row" id="awDpiRow"></div>
+        <div class="val" style="margin-top:6px">官方码表 200–5000（每 100 一档），超出按表末 5000 下发</div>
+        <div class="row"><button class="mini" id="awDpiApply">下发 DPI</button></div>
+      </div>
+
     </div>
 
     <div>
@@ -229,7 +282,7 @@
         </div>
         <div class="note">
           <b>外设</b>
-          <p>AW510K / AW410K 一族的 65B 帧已按实机实现；<em>AW558 无公开灯控实现</em>，本页靠报告长度自动分族后试帧，用「逐区扫描」看哪个编号对应哪个发光件。</p>
+          <p>AW558 已按 AlienMAC 实机验证的 <em>0x5A 帧</em>实现（灯控通道 000C/01，64B output，reportID 0）；AW510K / AW410K 一族的 65B 帧也已就位。</p>
         </div>
       </div>
     </div>
@@ -237,7 +290,7 @@
 
   <footer>
     线协议来源：内置灯 USBPcap 实抓 AWCC 启动序列（2026-11-26），11 区逐条上机核对；外设 65B 族取自 OpenRGB 已实机的 AW510K / AW410K 实现，34B 族取自 Dell LED 控制器命令集。
-    Chain = ZoneID，Mask = 1 &lt; &lt; LEDID。AW558 属未验证机型，本站仅做浏览器侧重放，不替代 AWCC。
+    0x5A 鼠标族取自 AlienMAC 的 FXMouseCodec（AW558 04CA:00A5 已实机验收）。Chain = ZoneID，Mask = 1 &lt; &lt; LEDID。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
 <script src="app.js" defer></script>

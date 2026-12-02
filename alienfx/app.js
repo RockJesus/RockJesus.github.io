@@ -11,9 +11,11 @@
   var REPORT_ID = 0x02;
   var DATA_ID = 0x01;
 
-  var KIND = { BUILTIN: 'builtin', PERI65: 'peri65', LEGACY34: 'legacy34', UNKNOWN: 'unknown' };
+  var AW_VID = 0x04ca, AW_PID = 0x00a5;   // AW558
+  var KIND = { BUILTIN: 'builtin', MOUSE5A: 'mouse5a', PERI65: 'peri65', LEGACY34: 'legacy34', UNKNOWN: 'unknown' };
   var KIND_LABEL = {
     builtin: '内置灯 · 12B Output',
+    mouse5a: 'AW558 · 0x5A 鼠标族',
     peri65: '外设 · 65B Report',
     legacy34: '外设 · 34B Feature',
     unknown: '协议未识别'
@@ -149,19 +151,48 @@
     return list.map(function (r) { return (r.id || 0) + ':' + (r.bytes + 1) + 'B'; }).join(' ');
   }
 
+  function collectionStats(d) {
+    var hit = { consumer64: false };
+    (d.collections || []).forEach(function (col) {
+      var outs = (col.outputReports || []).map(function (r) {
+        var bits = 0; (r.items || []).forEach(function (it) { bits += it.reportCount || 0; });
+        return Math.round(bits / 8) + 1;
+      });
+      var ins = (col.inputReports || []).map(function (r) {
+        var bits = 0; (r.items || []).forEach(function (it) { bits += it.reportCount || 0; });
+        return Math.round(bits / 8) + 1;
+      });
+      var big = outs.concat(ins).some(function (n) { return n >= 64; });
+      if ((col.usagePage === 0x0c && col.usage === 0x01 && big) ||
+          (col.usagePage === 0xff00 && big)) hit.consumer64 = true;
+    });
+    return hit;
+  }
+
   function detectKind(d) {
     var outs = reportSizes(d, 'outputReports').map(function (r) { return r.bytes + 1; });
     var feats = reportSizes(d, 'featureReports').map(function (r) { return r.bytes + 1; });
     if (d.productId === PID_R4) return KIND.BUILTIN;
+    if (d.vendorId === AW_VID && d.productId === AW_PID) return KIND.MOUSE5A;
+    if (collectionStats(d).consumer64) return KIND.MOUSE5A;
     if (feats.indexOf(34) >= 0) return KIND.LEGACY34;
     if (outs.indexOf(65) >= 0 || feats.indexOf(65) >= 0) return KIND.PERI65;
     if (outs.indexOf(12) >= 0) return KIND.BUILTIN;
     return KIND.UNKNOWN;
   }
 
+  function scoreDev(rec) {
+    var s = 0;
+    if (collectionStats(rec.dev).consumer64) s += 50;
+    if (rec.kind === KIND.MOUSE5A) s += 30;
+    if (rec.out.some(function (r) { return r.bytes + 1 >= 64; })) s += 20;
+    return s;
+  }
+
   function kindHint(kind) {
     switch (kind) {
       case KIND.BUILTIN: return '内置灯协议：12 字节 Output Report，走 AWCC 写会话。';
+      case KIND.MOUSE5A: return 'AW558 鼠标族：64 字节帧 [LEN][5A][CMD][SUB]…[A5]，灯控落在消费控制接口 000C/01。';
       case KIND.PERI65: return '外设 65 字节 Report：按 AW510K / AW410K 同族帧尝试（0x05 直色 + 0x0E 初始化 + commit）。';
       case KIND.LEGACY34: return '外设 34 字节 Feature：按 Dell LED 控制器命令族（0x20 读配置 / 0x26 亮度 / 0x27 直色）。';
       default: return '没识别出已知报告长度，先点「探测接口」把描述符导出来。';
@@ -181,7 +212,8 @@
       row.className = 'devitem' + (active === r ? ' active' : '');
       row.innerHTML =
         '<div class="devrow"><b>' + (r.name || 'HID 设备') + '</b>' +
-        (r.pid === PID_R4 ? '<span class="tag">17 R4</span>' : '') + '</div>' +
+        (r.pid === PID_R4 ? '<span class="tag">17 R4</span>' :
+          r.kind === KIND.MOUSE5A ? '<span class="tag">AW558</span>' : '') + '</div>' +
         '<div class="devsub">PID 0x' + r.pid.toString(16).toUpperCase() + ' · ' + KIND_LABEL[r.kind] + '</div>' +
         '<div class="devsub">out ' + sizesSummary(r.out) + ' · feat ' + sizesSummary(r.feat) + '</div>';
       row.addEventListener('click', function () { activate(r).catch(fail); });
@@ -222,6 +254,12 @@
     btnScan.disabled = rec.kind === KIND.BUILTIN;
     renderDevList();
     renderZones();
+    $('awCard').hidden = rec.kind !== KIND.MOUSE5A;
+    $('zoneCard').hidden = rec.kind === KIND.MOUSE5A;
+    $('fxCard').hidden = rec.kind === KIND.MOUSE5A;
+    [].forEach.call(document.querySelectorAll('#modes button'), function (b) {
+      b.disabled = rec.kind !== KIND.BUILTIN && b.dataset.mode !== 'static' && b.dataset.mode !== 'off';
+    });
     setStatus('已连接 · ' + KIND_LABEL[rec.kind], 'busy', 'PID 0x' + rec.pid.toString(16).toUpperCase());
     elWarn.hidden = true;
     try {
@@ -234,6 +272,7 @@
         ready = true;
         if (rec.kind === KIND.PERI65) { await periInit(); await periStatic(baseRgb); }
         else if (rec.kind === KIND.LEGACY34) { await legProbe(); }
+        else if (rec.kind === KIND.MOUSE5A) { await awApply(); }
         setStatus('就绪 · ' + KIND_LABEL[rec.kind], 'on');
       }
     } catch (e) { fail(e); }
@@ -296,6 +335,141 @@
       if (g) await sleep(g);
     }
     bump();
+  }
+
+  /* ---------- AW558 鼠标族（0x5A 帧，AlienMAC 已实机验证） ---------- */
+
+  var AW_EFFECTS = [
+    { id: 1,  name: '渐变 Morph',   mode: 3, color: 2 },
+    { id: 2,  name: '脉冲 Pulse',   mode: 1, color: 1 },
+    { id: 4,  name: '常亮 Color',   mode: 9, color: 1 },
+    { id: 7,  name: '呼吸 Breathing', mode: 2, color: 1 },
+    { id: 8,  name: '光谱 Spectrum', mode: 4, color: 3 },
+    { id: 14, name: '烟花 Fireworks', mode: 6, color: 1 },
+    { id: 19, name: '官方蓝 Static', mode: 9, color: 1 },
+    { id: 27, name: '旋转 Rotary',  mode: 5, color: 0 }
+  ];
+
+  var AW_RAINBOW = [[255, 0, 0], [255, 128, 0], [255, 255, 0], [0, 255, 0],
+                    [0, 200, 255], [0, 0, 255], [160, 0, 255]];
+
+  var DPI_CODES = [4, 6, 8, 11, 13, 15, 18, 20, 22, 25,
+                   27, 29, 32, 34, 36, 39, 41, 43, 46, 48,
+                   50, 52, 55, 57, 59, 62, 64, 66, 69, 71,
+                   73, 76, 78, 80, 83, 85, 87, 90, 92, 94,
+                   97, 99, 101, 104, 106, 108, 111, 113, 115];
+
+  var aw = { effect: 4, c1: [0, 240, 240], c2: [240, 0, 240], bri: 100, tempo: 1 };
+
+  function dpiCode(v) {
+    var step = Math.floor(v / 100) - 2;
+    if (step < 0) return 4;
+    if (step >= DPI_CODES.length) return 115;
+    return DPI_CODES[step];
+  }
+
+  /// 组帧：[LEN][5A][CMD][SUB]…[A5]，补 0 到 64 字节
+  function mouseFrame(body) {
+    var out = [body.length + 1].concat(body, [0xa5]);
+    while (out.length < 64) out.push(0);
+    return new Uint8Array(out.slice(0, 64));
+  }
+
+  function awRgb(c, bri) {
+    var k = Math.min(Math.max(bri === undefined ? aw.bri : bri, 0), 100) / 100;
+    return c.map(function (v) {
+      return Math.min(255, Math.max(0, Math.round(Math.min(255, Math.max(0, v)) * k)));
+    });
+  }
+
+  function mSingle(c, bri) { var p = awRgb(c, bri); return mouseFrame([0x5a, 0x03, 0x01].concat(p)); }
+  function mDual(a, b, bri) { return mouseFrame([0x5a, 0x03, 0x02].concat(awRgb(a, bri), awRgb(b, bri))); }
+  function mSeven(list, bri) {
+    var body = [0x5a, 0x03, 0x03];
+    for (var i = 0; i < 7; i++) body = body.concat(awRgb(list[i] || list[list.length - 1], bri));
+    return mouseFrame(body);
+  }
+  function mModes(effect, tempo) {
+    // 官方 BacklitTempo：0 快 / 1 中 / 2 慢；界面 0 慢 / 1 中 / 2 快
+    var t = [2, 1, 0][tempo] === undefined ? 1 : [2, 1, 0][tempo];
+    return mouseFrame([0x5a, 0x03, 0x04, effect.mode, 0x00, effect.color, t, 0x00, 0x01]);
+  }
+  function mBoot(option) { return mouseFrame([0x5a, 0x01, 0x00, option]); }
+  function mSleep(index, breathing) { return mouseFrame([0x5a, 0x02, 0x00, index, breathing ? 1 : 0]); }
+  function mRate(index) { return mouseFrame([0x5a, 0x11, 0x00, index]); }
+  function mDpi(index, x, y) { return mouseFrame([0x5a, 0x12, 0x00, index, x, y]); }
+  function mDpiEnable(flags) { return mouseFrame([0x5a, 0x12, 0x02].concat(flags)); }
+  function mReset() { return mouseFrame([0x5a, 0x10, 0x00].concat(Array.from('Reset').map(function (ch) { return ch.charCodeAt(0); }))); }
+  function mFuncCodes(codes) { return mouseFrame([0x5a, 0x15, 0x00, 0x00].concat(codes.slice(0, 13))); }
+
+  /// 外设写：先 Output，被拒再 Feature；两条都拒才抛错
+  async function mouseSend(payload) {
+    try {
+      await active.dev.sendReport(0, payload);
+      return 'output';
+    } catch (e1) {
+      try {
+        await active.dev.sendFeatureReport(0, payload);
+        return 'feature';
+      } catch (e2) {
+        throw new Error('Output / Feature 都被拒（' + (e1.message || e1) + ' ; ' + (e2.message || e2) + '）');
+      }
+    }
+  }
+
+  async function mouseApply(frames, label) {
+    for (var i = 0; i < frames.length; i++) {
+      var via = await mouseSend(frames[i]);
+      log('AW558 ' + (label || '') + ' · 帧' + (i + 1) + ' 走 ' + via + ' · ' + hexStr(frames[i].slice(0, 12)), 'tx');
+      await sleep(24);
+    }
+    bump();
+  }
+
+  async function awApply() {
+    if (!ready || !active || active.kind !== KIND.MOUSE5A) return;
+    var eff = AW_EFFECTS.filter(function (e) { return e.id === aw.effect; })[0] || AW_EFFECTS[2];
+    var frames = [];
+    if (eff.id === 1) frames.push(mDual(aw.c1, aw.c2));
+    else if (eff.id === 8) frames.push(mSeven(AW_RAINBOW));
+    else if (eff.id === 19) frames.push(mSingle([0, 240, 240]));
+    else if (eff.id === 27) { /* 设备自走，不下发颜色 */ }
+    else frames.push(mSingle(aw.c1));
+    frames.push(mModes(eff, aw.tempo));
+    try { await mouseApply(frames, eff.name); setStatus('已下发 · ' + eff.name, 'on', 'AW558'); }
+    catch (e) { fail(e); }
+  }
+
+  async function awBlackout() {
+    try { await mouseApply([mSingle([0, 0, 0], 0)], '关灯'); log('AW558 关灯（固件是否真熄灭以肉眼为准）', 'dim'); }
+    catch (e) { fail(e); }
+  }
+
+  async function awPerf() {
+    var rate = parseInt($('awRate').value, 10) - 1;
+    var sleepIdx = parseInt($('awSleep').value, 10);
+    var breath = $('awBreath').checked;
+    var welcome = parseInt($('awWelcome').value, 10);
+    try {
+      await mouseApply([mRate(rate), mSleep(sleepIdx, breath), mBoot(welcome)], '性能');
+    } catch (e) { fail(e); }
+  }
+
+  async function awDpi() {
+    var inputs = document.querySelectorAll('.dpiIn');
+    var flags = document.querySelectorAll('.dpiEn');
+    var frames = [];
+    for (var i = 0; i < 5; i++) {
+      var v = parseInt(inputs[i].value, 10) || 800;
+      frames.push(mDpi(i, dpiCode(v), dpiCode(v)));
+    }
+    frames.push(mDpiEnable([].map.call(flags, function (c) { return c.checked ? 1 : 0; })));
+    try { await mouseApply(frames, 'DPI'); } catch (e) { fail(e); }
+  }
+
+  async function awReset() {
+    try { await mouseApply([mReset()], '恢复默认'); log('恢复默认未在 AlienMAC 侧验证（verifiedReset=false），以灯效与按键是否回出厂为准', 'dim'); }
+    catch (e) { fail(e); }
   }
 
   /* ---------- 外设 65B 帧族（AW510K / AW410K） ---------- */
@@ -434,6 +608,8 @@
         await periStatic(mode === 'off' ? [0, 0, 0] : baseRgb);
       } else if (active.kind === KIND.LEGACY34) {
         await legColor(mode === 'off' ? [0, 0, 0] : baseRgb);
+      } else if (active.kind === KIND.MOUSE5A) {
+        if (mode === 'off') await awBlackout(); else await awApply();
       }
     } catch (e) { fail(e); }
     finally { busy = false; }
@@ -463,6 +639,7 @@
 
   function renderZones() {
     elZones.innerHTML = '';
+    if (active && active.kind === KIND.MOUSE5A) return;
     if (!active || active.kind === KIND.BUILTIN) {
       elZoneTitle.textContent = '灯区 · 11 个可寻址位';
       ZONES.forEach(function (z, i) {
@@ -510,10 +687,11 @@
       return;
     }
     try {
-      var list = await navigator.hid.requestDevice({ filters: [{ vendorId: VID }] });
+      var list = await navigator.hid.requestDevice({ filters: [{ vendorId: VID }, { vendorId: AW_VID }] });
       if (!list || !list.length) { setStatus('未选择设备'); return; }
-      var last = null;
-      for (var i = 0; i < list.length; i++) last = await adopt(list[i]);
+      var recs = [];
+      for (var i = 0; i < list.length; i++) recs.push(await adopt(list[i]));
+      var last = recs.sort(function (a, b) { return scoreDev(b) - scoreDev(a); })[0];
       btnConnect.disabled = true;
       btnReconnect.hidden = true;
       if (last) await activate(last);
@@ -522,10 +700,11 @@
 
   btnReconnect.addEventListener('click', async function () {
     try {
-      var granted = await navigator.hid.getDevices();
+      var granted = (await navigator.hid.getDevices()).filter(function (d) { return d.vendorId === VID || d.vendorId === AW_VID; });
       if (!granted.length) { btnReconnect.hidden = true; setStatus('没有已授权设备', 'err'); return; }
-      var last = null;
-      for (var i = 0; i < granted.length; i++) last = await adopt(granted[i]);
+      var recs = [];
+      for (var i = 0; i < granted.length; i++) recs.push(await adopt(granted[i]));
+      var last = recs.sort(function (a, b) { return scoreDev(b) - scoreDev(a); })[0];
       if (last) await activate(last);
     } catch (e) { fail(e); }
   });
@@ -542,6 +721,9 @@
     btnProbe.disabled = true;
     btnScan.disabled = true;
     btnConnect.disabled = false;
+    $('awCard').hidden = true;
+    $('fxCard').hidden = false;
+    [].forEach.call(document.querySelectorAll('#modes button'), function (b) { b.disabled = false; });
     setStatus('未连接');
     renderDevList();
     renderZones();
@@ -653,6 +835,48 @@
   });
   $('gap').addEventListener('input', function (e) { $('gapVal').textContent = e.target.value + 'ms'; });
 
+  /* ---------- AW558 面板 ---------- */
+
+  (function buildAwPanel() {
+    var box = $('awEffects');
+    AW_EFFECTS.forEach(function (eff) {
+      var b = document.createElement('button');
+      b.textContent = eff.name;
+      b.dataset.eff = eff.id;
+      b.setAttribute('aria-pressed', eff.id === aw.effect ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        aw.effect = eff.id;
+        [].forEach.call(box.children, function (o) { o.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        awApply();
+      });
+      box.appendChild(b);
+    });
+
+    var row = $('awDpiRow');
+    [800, 1600, 3200, 9000, 12000].forEach(function (v, i) {
+      var cell = document.createElement('div');
+      cell.className = 'dpiCell';
+      cell.innerHTML = '<span>DPI ' + (i + 1) + '</span>' +
+        '<input class="dpiIn" type="number" min="200" max="12000" step="100" value="' + v + '">' +
+        '<label style="font-size:10.5px;color:var(--dim2)"><input type="checkbox" class="dpiEn" checked> 启用</label>';
+      row.appendChild(cell);
+    });
+
+    $('awC1').addEventListener('input', function (e) { aw.c1 = hex2rgb(e.target.value); });
+    $('awC2').addEventListener('input', function (e) { aw.c2 = hex2rgb(e.target.value); });
+    $('awBri').addEventListener('input', function (e) {
+      aw.bri = parseInt(e.target.value, 10);
+      $('awBriVal').textContent = aw.bri + '%';
+    });
+    $('awTempo').addEventListener('change', function (e) { aw.tempo = parseInt(e.target.value, 10); });
+    $('awApply').addEventListener('click', function () { awApply(); });
+    $('awBlack').addEventListener('click', function () { awBlackout(); });
+    $('awReset').addEventListener('click', function () { awReset(); });
+    $('awPerf').addEventListener('click', function () { awPerf(); });
+    $('awDpiApply').addEventListener('click', function () { awDpi(); });
+  })();
+
   /* ---------- 启动 ---------- */
 
   for (var i = 0; i < ZONES.length; i++) { state.on[i] = true; state.rgb[i] = baseRgb.slice(); }
@@ -687,5 +911,5 @@
     elWarn.textContent = 'WebHID 只在 Chromium 内核浏览器可用（Chrome / Edge / Opera 桌面版），并且页面必须是 HTTPS。';
   }
 
-  log('协议就绪 · 内置灯 12B / 外设 65B / Legacy 34B', 'dim');
+  log('协议就绪 · 内置灯 12B / AW558 0x5A / 外设 65B / Legacy 34B', 'dim');
 })();
