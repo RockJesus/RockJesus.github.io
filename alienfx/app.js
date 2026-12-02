@@ -245,6 +245,40 @@
     return s;
   }
 
+  /* 顶层集合的 usage page / usage：同一只设备会枚举成多个 HID 接口，
+   * 只有其中一个带可写的长报告（AW558 是 000C/01），其余多为只读或受保护集合。 */
+  function usageLabel(d) {
+    try {
+      var c = (d.collections || [])[0];
+      if (c) {
+        return '0x' + (c.usagePage || 0).toString(16).toUpperCase().padStart(4, '0') +
+               '/0x' + (c.usage || 0).toString(16).toUpperCase().padStart(2, '0');
+      }
+    } catch (e) { /* ignore */ }
+    return '—';
+  }
+
+  function needLen(kind) {
+    if (kind === KIND.BUILTIN) return 12;
+    if (kind === KIND.MONITOR) return 192;
+    return 64;
+  }
+
+  function writable(rec) {
+    var need = needLen(rec.kind);
+    return rec.out.some(function (r) { return r.bytes + 1 >= need; }) ||
+           rec.feat.some(function (r) { return r.bytes + 1 >= need; });
+  }
+
+  function pickBest(recs) {
+    if (!recs.length) return null;
+    return recs.slice().sort(function (a, b) {
+      var wa = writable(a) ? 1 : 0, wb = writable(b) ? 1 : 0;
+      if (wa !== wb) return wb - wa;
+      return scoreDev(b) - scoreDev(a);
+    })[0];
+  }
+
   function kindHint(kind) {
     switch (kind) {
       case KIND.BUILTIN: return 'APIv3 · 12 字节 Output Report：AWCC 写会话协议（17 R4 实抓，17R5 / 13R2 同族）。';
@@ -274,8 +308,9 @@
       row.innerHTML =
         '<div class="devrow"><b>' + (r.name || 'HID 设备') + '</b>' +
         (r.profile ? '<span class="tag">' + r.profile.tag + '</span>' : '') +
-        (r.vendorId !== VID ? '<span class="tag">0x' + r.vendorId.toString(16).toUpperCase() + '</span>' : '') + '</div>' +
-        '<div class="devsub">PID 0x' + r.pid.toString(16).toUpperCase() + ' · ' + KIND_LABEL[r.kind] + '</div>' +
+        (r.vendorId !== VID ? '<span class="tag">0x' + r.vendorId.toString(16).toUpperCase() + '</span>' : '') +
+        (r.writable === false ? '<span class="tag warn">只读</span>' : '') + '</div>' +
+        '<div class="devsub">PID 0x' + r.pid.toString(16).toUpperCase() + ' · ' + (r.usage || '—') + ' · ' + KIND_LABEL[r.kind] + '</div>' +
         '<div class="devsub">out ' + sizesSummary(r.out) + ' · feat ' + sizesSummary(r.feat) + '</div>';
       row.addEventListener('click', function () { activate(r).catch(fail); });
       elPanel.appendChild(row);
@@ -291,19 +326,24 @@
       vendorId: d.vendorId,
       profile: prof,
       name: (prof && prof.name) || d.productName || 'HID 设备',
+      usage: usageLabel(d),
       kind: detectKind(d),
       out: reportSizes(d, 'outputReports'),
       feat: reportSizes(d, 'featureReports')
     };
+    rec.writable = writable(rec);
     var idx = devs.findIndex(function (x) { return x.dev === d; });
     if (idx >= 0) devs[idx] = rec; else devs.push(rec);
-    d.addEventListener('inputreport', function (ev) {
-      var v = ev.data, parts = [];
-      for (var i = 0; i < Math.min(v.byteLength, 24); i++) parts.push(v.getUint8(i));
-      log('RX ' + ev.reportId + ': ' + hexStr(parts), 'dim');
-      if (pendingInput) { var f = pendingInput; pendingInput = null; f(ev); }
-    });
-    log('打开 ' + rec.name + ' · ' + KIND_LABEL[rec.kind], 'ok');
+    if (!rec._wired) {
+      rec._wired = true;
+      d.addEventListener('inputreport', function (ev) {
+        var v = ev.data, parts = [];
+        for (var i = 0; i < Math.min(v.byteLength, 24); i++) parts.push(v.getUint8(i));
+        log('RX ' + ev.reportId + ': ' + hexStr(parts), 'dim');
+        if (pendingInput) { var f = pendingInput; pendingInput = null; f(ev); }
+      });
+    }
+    log('打开 ' + rec.name + ' · ' + rec.usage + ' · ' + KIND_LABEL[rec.kind] + (rec.writable ? '' : ' · 只读接口'), 'ok');
     return rec;
   }
 
@@ -311,7 +351,12 @@
     loopOff();
     ready = false;
     busy = false;
+    if (!rec.dev.opened) {
+      try { await rec.dev.open(); rec.writable = writable(rec); }
+      catch (e) { fail(e); return; }
+    }
     active = rec;
+    btnDisconnect.disabled = false;
     sessions = 0;
     elHint.textContent = '已下发 0 次会话';
     btnInit.disabled = rec.kind !== KIND.BUILTIN;
@@ -333,6 +378,14 @@
     });
     setStatus('已连接 · ' + KIND_LABEL[rec.kind], 'busy', 'PID 0x' + rec.pid.toString(16).toUpperCase());
     elWarn.hidden = true;
+    if (rec.writable === false) {
+      elWarn.hidden = false;
+      elWarn.innerHTML = '这条接口（' + rec.usage + '）不带长输出报告，只能读不能写。点「全部 HID」把这只设备的所有接口一起授权，' +
+        '体检表里标「可写」的那条才是灯控通道。';
+      setStatus('该接口只读', 'err', 'PID 0x' + rec.pid.toString(16).toUpperCase());
+      log('只读接口 · ' + rec.usage + '，换可写接口再试', 'err');
+      return;
+    }
     try {
       if (rec.kind === KIND.BUILTIN) {
         await replayInit();
@@ -1038,13 +1091,57 @@
 
   /* ---------- 连接 ---------- */
 
-  async function adopt(d) {
-    var rec = await register(d);
-    renderDevList();
-    return rec;
+  /* 逐个接口独立打开：同一只设备会枚举成多个 HID 接口，
+   * 其中能写的只有一个，其余打不开是常态，不能因此整轮连接失败。 */
+  function renderDiag(rows, source) {
+    if (!elProbe || !rows.length) return;
+    var lines = ['接口体检 · ' + source + ' · ' + rows.length + ' 个入口'];
+    rows.forEach(function (r) {
+      lines.push((r.ok ? '✔ ' : '✘ ') + r.name + ' · ' + r.usage +
+                 ' · out ' + r.out + ' · feat ' + r.feat +
+                 (r.ok ? (r.writable ? ' · 可写' : ' · 只读（不带长报告）') : ' · ' + r.err));
+    });
+    elProbe.textContent = lines.join('\n');
   }
 
-  btnConnect.addEventListener('click', async function () {
+  async function adoptAll(list, source) {
+    var recs = [], rows = [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      var prof = profileOf(d);
+      var row = {
+        name: (prof && prof.name) || d.productName || 'HID 设备',
+        usage: usageLabel(d),
+        out: sizesSummary(reportSizes(d, 'outputReports')),
+        feat: sizesSummary(reportSizes(d, 'featureReports')),
+        ok: false, writable: false, err: ''
+      };
+      try {
+        if (!d.opened) {
+          try { await d.open(); }
+          catch (e1) {
+            /* macOS 上刚唤醒/刚枚举完的接口会瞬时返回独占，隔一拍重试一次 */
+            await sleep(320);
+            try { await d.open(); }
+            catch (e2) { throw e2; }
+          }
+        }
+        var rec = await register(d);
+        row.ok = true;
+        row.writable = rec.writable;
+        recs.push(rec);
+      } catch (e) {
+        row.err = (e && e.message) ? e.message : String(e);
+        log('接口未打开 · ' + row.usage + ' · ' + row.err, 'err');
+      }
+      rows.push(row);
+    }
+    renderDiag(rows, source);
+    renderDevList();
+    return recs;
+  }
+
+  async function connectFlow(mode) {
     if (!('hid' in navigator)) {
       setStatus('当前浏览器不支持 WebHID', 'err');
       elWarn.hidden = false;
@@ -1052,43 +1149,39 @@
       return;
     }
     try {
-      var filters = AW_VIDS.map(function (v) { return { vendorId: v }; });
-      var list = await navigator.hid.requestDevice({ filters: filters });
+      var list;
+      if (mode === 'resume') {
+        list = await navigator.hid.getDevices();
+        if (!list || !list.length) { btnReconnect.hidden = true; setStatus('没有已授权设备', 'err'); return; }
+      } else if (mode === 'all') {
+        list = await navigator.hid.requestDevice({ filters: [] });
+      } else {
+        list = await navigator.hid.requestDevice({ filters: AW_VIDS.map(function (v) { return { vendorId: v }; }) });
+      }
       if (!list || !list.length) { setStatus('未选择设备'); return; }
-      var recs = [];
-      for (var i = 0; i < list.length; i++) recs.push(await adopt(list[i]));
-      var last = recs.sort(function (a, b) { return scoreDev(b) - scoreDev(a); })[0];
-      btnConnect.disabled = true;
-      btnReconnect.hidden = true;
-      if (last) await activate(last);
+      var source = mode === 'resume' ? '已授权接口' : (mode === 'all' ? '全部 HID' : '厂商过滤');
+      var recs = await adoptAll(list, source);
+      var best = pickBest(recs);
+      btnReconnect.hidden = !(await navigator.hid.getDevices()).length;
+      if (!best) {
+        setStatus('接口全部打不开', 'err');
+        elWarn.hidden = false;
+        elWarn.innerHTML = '选中的 ' + list.length + ' 个入口都没能打开。同一只鼠标/键盘在系统里会枚举成多个 HID 接口，' +
+          '能下发灯效的通常只有「厂商自定义 0xFF00 / 消费控制 0x000C」那一个：<br>' +
+          '① 点「全部 HID」把条目一次性全勾上再连，体检表会标出哪条可写；<br>' +
+          '② 若全部是 Failed to open the device，说明设备被别的进程独占 —— macOS 退出 AlienMAC、Windows 关掉 AWCC 的 AlienFX 服务，拔插一次再连。';
+        return;
+      }
+      await activate(best);
     } catch (e) { fail(e); }
-  });
+  }
+
+  btnConnect.addEventListener('click', function () { connectFlow('vendor'); });
 
   var btnConnectAll = $('btnConnectAll');
-  if (btnConnectAll) btnConnectAll.addEventListener('click', async function () {
-    if (!('hid' in navigator)) { setStatus('当前浏览器不支持 WebHID', 'err'); return; }
-    try {
-      var list = await navigator.hid.requestDevice({ filters: [] });
-      if (!list || !list.length) { setStatus('未选择设备'); return; }
-      var recs = [];
-      for (var i = 0; i < list.length; i++) recs.push(await adopt(list[i]));
-      var last = recs.sort(function (a, b) { return scoreDev(b) - scoreDev(a); })[0];
-      btnConnect.disabled = true;
-      btnReconnect.hidden = true;
-      if (last) await activate(last);
-    } catch (e) { fail(e); }
-  });
+  if (btnConnectAll) btnConnectAll.addEventListener('click', function () { connectFlow('all'); });
 
-  btnReconnect.addEventListener('click', async function () {
-    try {
-      var granted = await navigator.hid.getDevices();
-      if (!granted.length) { btnReconnect.hidden = true; setStatus('没有已授权设备', 'err'); return; }
-      var recs = [];
-      for (var i = 0; i < granted.length; i++) recs.push(await adopt(granted[i]));
-      var last = recs.sort(function (a, b) { return scoreDev(b) - scoreDev(a); })[0];
-      if (last) await activate(last);
-    } catch (e) { fail(e); }
-  });
+  btnReconnect.addEventListener('click', function () { connectFlow('resume'); });
 
   btnDisconnect.addEventListener('click', async function () {
     loopOff();
@@ -1101,7 +1194,8 @@
     btnInit.disabled = true;
     btnProbe.disabled = true;
     btnScan.disabled = true;
-    btnConnect.disabled = false;
+    btnDisconnect.disabled = true;
+    elProbe.textContent = '';
     $('awCard').hidden = true;
     $('monCard').hidden = true;
     $('fxCard').hidden = false;
@@ -1318,25 +1412,31 @@
       if (active && active.dev === ev.device) {
         loopOff(); ready = false; active = null;
         btnInit.disabled = true; btnProbe.disabled = true; btnScan.disabled = true;
-        btnConnect.disabled = false;
+        btnDisconnect.disabled = true;
         setStatus('设备已拔出', 'err');
         log('设备断开', 'err');
       }
       renderDevList(); renderZones();
     });
+
+    navigator.hid.addEventListener('connect', function (ev) {
+      var prof = profileOf(ev.device);
+      var nm = (prof && prof.name) || ev.device.productName || 'HID 设备';
+      log('设备接入 · ' + nm + ' · ' + usageLabel(ev.device) + '，点「重连已授权设备」接上', 'dim');
+      btnReconnect.hidden = false;
+    });
+
+    /* 已授权过的接口直接在页面加载时打开并接续，不再让用户每次重新点选择框 */
     navigator.hid.getDevices().then(function (list) {
-      if (list && list.length) {
-        list.forEach(function (d) {
-          var prof = profileOf(d);
-          devs.push({ dev: d, pid: d.productId, vendorId: d.vendorId, profile: prof,
-            name: (prof && prof.name) || d.productName || 'HID 设备',
-            kind: detectKind(d), out: reportSizes(d, 'outputReports'), feat: reportSizes(d, 'featureReports') });
-        });
-        renderDevList();
-        btnReconnect.hidden = false;
-        btnConnect.disabled = true;
-        log('发现 ' + list.length + ' 个已授权接口，点设备卡即可使用', 'dim');
-      }
+      if (!list || !list.length) return;
+      btnReconnect.hidden = false;
+      log('发现 ' + list.length + ' 个已授权接口，自动接续…', 'dim');
+      return adoptAll(list, '已授权接口（自动接续）').then(function (recs) {
+        var best = pickBest(recs);
+        if (!best) { setStatus('已授权接口打不开', 'err'); return; }
+        log('自动接续 · ' + best.name + ' · ' + best.usage, 'ok');
+        return activate(best);
+      });
     }).catch(function () {});
   } else {
     setStatus('当前浏览器不支持 WebHID', 'err');
