@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AWCC 灯控台 · WebHID 直连 Alienware 内置灯与外设</title>
 <meta name="description" content="用浏览器 WebHID 直接向 Alienware 的 AlienFX HID 接口下发线协议，控制 17 R4 内置 11 灯区，并尝试控制 AW558 等外设。">
+<script>if (/(?:^|[?&])embed=1(?:&|$)/.test(location.search)) document.documentElement.className += " embed";</script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
   :root{
@@ -138,6 +139,13 @@
   footer{margin-top:40px; padding-top:18px; border-top:1px solid var(--line); font-size:11.8px; color:var(--dim2); line-height:1.85}
   footer a{color:#c4b5fd; text-decoration:none}
   footer a:hover{text-decoration:underline}
+
+  /* 嵌入模式（?embed=1）：去掉标题与页脚，只留控制台本体，供文章页 iframe 内嵌 */
+  html.embed body{min-height:0}
+  html.embed .kicker, html.embed h1, html.embed .sub, html.embed footer{display:none}
+  html.embed .wrap{max-width:none; padding:16px 15px 22px}
+  html.embed .grid{margin-top:14px}
+  html.embed body::after{opacity:.18}
 </style>
 </head>
 <body>
@@ -419,6 +427,28 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=2.4.1" defer></script>
+<script src="app.js?v=2.4.2" defer></script>
+<script>
+/* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
+(function () {
+  if (!/(?:^|[?&])embed=1(?:&|$)/.test(location.search)) return;
+  var wrap = document.querySelector('.wrap');
+  if (!wrap || window.parent === window) return;
+  var last = 0;
+  function report() {
+    var h = Math.ceil(wrap.getBoundingClientRect().height) + 2;
+    if (Math.abs(h - last) < 4) return;
+    last = h;
+    window.parent.postMessage({ rjAfxHeight: h }, '*');
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(report).observe(wrap);
+  } else {
+    setInterval(report, 800);
+  }
+  window.addEventListener('load', report);
+  report();
+})();
+</script>
 </body>
 </html>
