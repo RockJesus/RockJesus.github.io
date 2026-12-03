@@ -629,11 +629,39 @@
    * 0x03/0x00 只回空 ACK，0x12/00 读 DPI 也回 0xE0（2026-12-03 逐条实测）。
    * 唯一会带数据回包的是 0x17/00 按键状态，所以「回读」= 刷新面板里的下发状态 + 发一条 0x17/00 握手，
    * 用真实 RX 证明链路活着，而不是假装能读回固件里的灯效。 */
-  async function awRead() {
+  var awLastRx = null;
+
+  /// 解析 0x5A 回包：[LEN][5A][CMD][SUB][状态]…[A5]，LEN = 帧总长 - 1（与下发方向同构）
+  function awParseRx(arr) {
+    var total = Math.min(arr[0] + 1, arr.length);
+    return {
+      len: arr[0],
+      total: total,
+      cmd: arr[2],
+      sub: arr[3],
+      st: arr[4],
+      payload: arr.slice(5, total > 5 ? total - 1 : 5),
+      raw: arr.slice(0, total)
+    };
+  }
+
+  function awStName(st) {
+    if (st === undefined) return '无状态字节';
+    if (st === 0x41) return 'ACK 0x41';
+    if (st === 0xe0) return '不支持 0xE0';
+    return '状态 0x' + st.toString(16).toUpperCase();
+  }
+
+  function awBytesHex(b) {
+    return b < 16 ? '0' + b.toString(16).toUpperCase() : b.toString(16).toUpperCase();
+  }
+
+  async function awRead(label) {
     awStateLine();
     var out = $('awReadOut');
+    var pre = label ? (label + ' · ') : '';
     if (!ready || !active || active.kind !== KIND.MOUSE5A) {
-      if (out) out.textContent = '回读：先连接 AW558';
+      if (out) out.textContent = pre + '回读：先连接 AW558';
       return;
     }
     try {
@@ -641,18 +669,27 @@
       await mouseSend(mouseFrame([0x5a, 0x17, 0x00]));
       var ev = await task;
       if (!ev) {
-        if (out) out.textContent = '回读：设备 500ms 无输入报告';
+        if (out) out.textContent = pre + '回读：设备 500ms 无输入报告';
         log('AW558 回读 · 0x17/00 无回应', 'dim');
         return;
       }
       var arr = [], v = ev.data;
       for (var i = 0; i < Math.min(v.byteLength, 16); i++) arr.push(v.getUint8(i));
-      var st = arr[4];
-      var stTxt = st === 0x41 ? 'ACK 0x41' : ('状态 0x' + (st === undefined ? '--' : st.toString(16).toUpperCase()));
-      if (out) out.textContent = '回读：' + hexStr(arr) + ' · ' + stTxt;
-      log('AW558 回读 · 0x17/00 回应 ' + hexStr(arr) + ' · ' + stTxt, st === 0x41 ? 'ok' : 'dim');
+      var r = awParseRx(arr);
+      var p = r.payload.length ? hexStr(r.payload) : '空';
+      var diff = '';
+      if (awLastRx && r.payload.length) {
+        diff = awLastRx.join(',') === r.payload.join(',') ? ' · 负载与上次相同' : ' · 负载与上次不同';
+      }
+      if (r.payload.length) awLastRx = r.payload.slice();
+      var txt = pre + '回读：LEN 0x' + awBytesHex(r.len)
+        + ' · CMD 0x' + awBytesHex(r.cmd) + '/0x' + awBytesHex(r.sub)
+        + ' · ' + awStName(r.st)
+        + ' · 负载 ' + p + diff;
+      if (out) out.textContent = txt;
+      log('AW558 回读 · 0x17/00 回应 ' + hexStr(r.raw) + ' · ' + awStName(r.st) + diff, r.st === 0x41 ? 'ok' : 'dim');
     } catch (e) {
-      if (out) out.textContent = '回读失败：' + (e.message || e);
+      if (out) out.textContent = pre + '回读失败：' + (e.message || e);
     }
   }
 
@@ -684,8 +721,12 @@
   }
 
   async function awReset() {
-    try { await mouseApply([mReset()], '恢复默认'); log('恢复默认未在 AlienMAC 侧验证（verifiedReset=false），以灯效与按键是否回出厂为准', 'dim'); }
-    catch (e) { fail(e); }
+    try {
+      await mouseApply([mReset()], '恢复默认');
+      log('恢复默认未在 AlienMAC 侧验证（verifiedReset=false），以灯效与按键是否回出厂为准', 'dim');
+      await sleep(400);
+      await awRead('复位后');
+    } catch (e) { fail(e); }
   }
 
   /* ---------- 外设 65B 帧族（AW510K / AW410K） ---------- */
