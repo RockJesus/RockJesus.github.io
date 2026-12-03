@@ -264,12 +264,23 @@
     return 64;
   }
 
+  function inCollection(cols, page, usage) {
+    for (var i = 0; i < (cols || []).length; i++) {
+      var c = cols[i];
+      if (c.usagePage === page && c.usage === usage) return true;
+      if (c.children && inCollection(c.children, page, usage)) return true;
+    }
+    return false;
+  }
+
   /* Chrome 对 AW558 的 0x000C/0x01 只按 HID 描述符报 9B 输出报告，但这条接口实际接受 64B 长报告：
-   * IOKit 侧 maxOut=64、IOHIDDeviceOpen 与 64B 写都返回 success，网页把 0x5A 帧补到 64B 下发也都收到 0x41 ACK
-   * （关灯 / 恢复默认 / 性能 / DPI 均在 2026-12-03 实机验过）。所以 0x5A 族不看描述符长度，
-   * 只要这条集合有 output 或 feature 报告就按可写处理，真正能不能写交给 sendReport 的返回值判定。 */
+   * IOKit 侧 maxOut=64，网页把 0x5A 帧补到 64B 下发也都收到 0x41 ACK（关灯 / 恢复默认 / 性能 / DPI
+   * 均在 2026-12-03 实机验过）。所以 0x5A 族不看描述符长度，只看有没有输出报告。
+   * 但可写接口必须精确收敛到 0x000C/0x01：v2.4.3 放宽成「带 output/feature 就判可写」的副作用是
+   * Windows 上 0x0001/0x02（鼠标）、0x0001/0x06（键盘）也被判可写，从这两条下发会静默无 ACK；
+   * 同一只鼠标还有一条从属的 0x000C/0x01（MI_02 Col02）根本没有输出报告，同样只读（2026-12-03 实测）。 */
   function writable(rec) {
-    if (rec.kind === KIND.MOUSE5A) return rec.out.length > 0 || rec.feat.length > 0;
+    if (rec.kind === KIND.MOUSE5A) return rec.out.length > 0 && inCollection(rec.dev.collections, 0x0c, 0x01);
     var need = needLen(rec.kind);
     return rec.out.some(function (r) { return r.bytes + 1 >= need; }) ||
            rec.feat.some(function (r) { return r.bytes + 1 >= need; });
@@ -517,6 +528,26 @@
 
   var aw = { effect: 4, c1: [0, 240, 240], c2: [240, 0, 240], bri: 100, tempo: 1 };
 
+  /* 官方蓝 #0000F0 不是独立灯效：它和常亮（mode 9）完全同帧，所以只作为常亮下的预设色 */
+  var AW_OFFICIAL_BLUE = [0, 0, 240];
+
+  function awEff() {
+    return AW_EFFECTS.filter(function (e) { return e.id === aw.effect; })[0] || AW_EFFECTS[2];
+  }
+
+  function rgbHex(c) {
+    return '#' + c.map(function (v) { return ('0' + Math.round(Math.min(255, Math.max(0, v))).toString(16)).slice(-2); }).join('').toUpperCase();
+  }
+
+  function awStateLine() {
+    var eff = awEff();
+    var s = eff.name + ' · ' + rgbHex(aw.c1);
+    if (eff.id === 1) s += ' / ' + rgbHex(aw.c2);
+    s += ' · 亮度 ' + aw.bri + '% · 节奏 ' + ['慢', '中', '快'][aw.tempo];
+    var el = $('awState');
+    if (el) el.textContent = '当前：' + s;
+  }
+
   function dpiCode(v) {
     var step = Math.floor(v / 100) - 2;
     if (step < 0) return 4;
@@ -584,14 +615,45 @@
 
   async function awApply() {
     if (!ready || !active || active.kind !== KIND.MOUSE5A) return;
-    var eff = AW_EFFECTS.filter(function (e) { return e.id === aw.effect; })[0] || AW_EFFECTS[2];
+    var eff = awEff();
     var frames = [];
     if (eff.id === 1) frames.push(mDual(aw.c1, aw.c2));
     else if (eff.id === 8) frames.push(mSeven(AW_RAINBOW));
     else frames.push(mSingle(aw.c1));
     frames.push(mModes(eff, aw.tempo));
-    try { await mouseApply(frames, eff.name); setStatus('已下发 · ' + eff.name, 'on', 'AW558'); }
+    try { await mouseApply(frames, eff.name); setStatus('已下发 · ' + eff.name, 'on', 'AW558'); awStateLine(); }
     catch (e) { fail(e); }
+  }
+
+  /* 回读：AW558 固件不提供灯效/亮度读命令 —— 0x03/0x05…0x0F 全回 0xE0（不支持），
+   * 0x03/0x00 只回空 ACK，0x12/00 读 DPI 也回 0xE0（2026-12-03 逐条实测）。
+   * 唯一会带数据回包的是 0x17/00 按键状态，所以「回读」= 刷新面板里的下发状态 + 发一条 0x17/00 握手，
+   * 用真实 RX 证明链路活着，而不是假装能读回固件里的灯效。 */
+  async function awRead() {
+    awStateLine();
+    var out = $('awReadOut');
+    if (!ready || !active || active.kind !== KIND.MOUSE5A) {
+      if (out) out.textContent = '回读：先连接 AW558';
+      return;
+    }
+    try {
+      var task = waitInput(500);
+      await mouseSend(mouseFrame([0x5a, 0x17, 0x00]));
+      var ev = await task;
+      if (!ev) {
+        if (out) out.textContent = '回读：设备 500ms 无输入报告';
+        log('AW558 回读 · 0x17/00 无回应', 'dim');
+        return;
+      }
+      var arr = [], v = ev.data;
+      for (var i = 0; i < Math.min(v.byteLength, 16); i++) arr.push(v.getUint8(i));
+      var st = arr[4];
+      var stTxt = st === 0x41 ? 'ACK 0x41' : ('状态 0x' + (st === undefined ? '--' : st.toString(16).toUpperCase()));
+      if (out) out.textContent = '回读：' + hexStr(arr) + ' · ' + stTxt;
+      log('AW558 回读 · 0x17/00 回应 ' + hexStr(arr) + ' · ' + stTxt, st === 0x41 ? 'ok' : 'dim');
+    } catch (e) {
+      if (out) out.textContent = '回读失败：' + (e.message || e);
+    }
   }
 
   async function awBlackout() {
@@ -1372,14 +1434,32 @@
       row.appendChild(cell);
     });
 
-    $('awC1').addEventListener('input', function (e) { aw.c1 = hex2rgb(e.target.value); });
-    $('awC2').addEventListener('input', function (e) { aw.c2 = hex2rgb(e.target.value); });
+    function markEffect() {
+      [].forEach.call(box.children, function (o) {
+        o.setAttribute('aria-pressed', String(parseInt(o.dataset.eff, 10) === aw.effect));
+      });
+    }
+
+    $('awC1').addEventListener('input', function (e) { aw.c1 = hex2rgb(e.target.value); awStateLine(); });
+    $('awC2').addEventListener('input', function (e) { aw.c2 = hex2rgb(e.target.value); awStateLine(); });
     $('awBri').addEventListener('input', function (e) {
       aw.bri = parseInt(e.target.value, 10);
       $('awBriVal').textContent = aw.bri + '%';
+      awStateLine();
     });
-    $('awTempo').addEventListener('change', function (e) { aw.tempo = parseInt(e.target.value, 10); });
+    $('awTempo').addEventListener('change', function (e) { aw.tempo = parseInt(e.target.value, 10); awStateLine(); });
     $('awApply').addEventListener('click', function () { awApply(); });
+    /* 官方蓝 = 常亮 + #0000F0：点一下等于把「常亮」预设成出厂蓝并立即下发 */
+    $('awOfficialBlue').addEventListener('click', function () {
+      aw.effect = 4;
+      aw.c1 = AW_OFFICIAL_BLUE.slice();
+      $('awC1').value = '#0000f0';
+      markEffect();
+      awStateLine();
+      awApply();
+    });
+    $('awRead').addEventListener('click', function () { awRead(); });
+    awStateLine();
     $('awBlack').addEventListener('click', function () { awBlackout(); });
     $('awReset').addEventListener('click', function () { awReset(); });
     $('awPerf').addEventListener('click', function () { awPerf(); });

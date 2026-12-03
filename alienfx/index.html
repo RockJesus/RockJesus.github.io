@@ -219,16 +219,19 @@
 
       <div class="card" id="awCard" hidden>
         <h2>AW558 · 0x5A 鼠标族（04CA:00A5）</h2>
-        <p class="hint">唯一可写接口是 <code>0x000C/0x01</code>（64B 输出报告）；同一只鼠标的 <code>0x0001/0x02</code>、<code>0x0001/0x06</code> 在 macOS 上被系统独占，浏览器打不开属正常。</p>
+        <p class="hint">唯一可写接口是 <code>0x000C/0x01</code>（64B 输出报告）。同一只鼠标的 <code>0x0001/0x02</code>、<code>0x0001/0x06</code> 在 <strong>macOS</strong> 上被 IOKit 独占、浏览器打不开；在 <strong>Windows</strong> 上这两个集合能打开，但只读，写进去静默无 ACK（2026-12-03 实测）。</p>
         <div class="modes" id="awEffects"></div>
-        <p class="hint">AW558 固件只认这 6 种灯效。官方蓝与常亮完全同帧（同 mode 9、同配色），旋转（mode 5）在本机型是空模式、下发即熄灯，两者已合并 / 下线。</p>
+        <p class="hint">AW558 固件只认这 6 种灯效。官方蓝不是独立灯效，而是常亮（mode 9）下的预设色 <code>#0000F0</code>：点「官方蓝」= 常亮 + 出厂蓝。旋转（mode 5）在本机型是空模式、下发即熄灯，已下线。</p>
+        <p class="hint">固件没有灯效/亮度回读命令（<code>0x03</code> 族查询全回 <code>0xE0</code>、<code>0x12/00</code> 读 DPI 亦回 <code>0xE0</code>）；「回读」刷新的是面板里的下发状态，并发一条 <code>0x17/00</code> 按键状态查询，用真实 RX 验证链路。</p>
 
         <div class="row">
           <label for="awC1">色 1</label>
           <input type="color" id="awC1" value="#00f0f0">
           <label for="awC2">色 2</label>
           <input type="color" id="awC2" value="#f000f0">
+          <button class="mini" id="awOfficialBlue" title="常亮 + #0000F0">官方蓝</button>
         </div>
+        <div class="val" id="awState">当前：常亮 Color · #00F0F0 · 亮度 100% · 节奏 中</div>
 
         <div class="row">
           <label for="awBri">亮度</label>
@@ -240,10 +243,12 @@
 
         <div class="row">
           <button class="primary" id="awApply">下发灯效</button>
+          <button class="mini" id="awRead">回读</button>
           <button class="mini" id="awBlack">关灯</button>
           <button class="mini" id="awReset">恢复默认</button>
           <span class="val">亮度按 RGB 等比缩放，无独立亮度字节</span>
         </div>
+        <div class="val" id="awReadOut">回读：未连接</div>
 
         <h2 style="margin-top:20px">性能</h2>
         <div class="row">
@@ -428,7 +433,7 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=2.4.5" defer></script>
+<script src="app.js?v=2.4.6" defer></script>
 <script>
 /* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
 (function () {
