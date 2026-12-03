@@ -229,6 +229,18 @@
           <button class="mini" id="btnLogClear">清空日志</button>
           <span class="val" id="hintSend">已下发 0 次会话</span>
         </div>
+
+        <div class="row">
+          <button class="mini" id="btnCfgCopy">复制配置</button>
+          <button class="mini" id="btnCfgPaste">从框内导入</button>
+          <span style="flex:1"></span>
+          <button class="mini" id="btnMacro">宏键试探</button>
+          <span class="val">mask <code>0x000001</code> · chain 0–15</span>
+        </div>
+        <div class="row" id="cfgRow" hidden>
+          <textarea id="cfgBox" spellcheck="false" placeholder="当前配置的 JSON 会填在这里。换台机器时，把那边的 JSON 贴进来，点「从框内导入」即可复刻模式 / 基色 / 亮度 / 节奏 / 灯区。"
+                    style="flex:1;min-height:46px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.5"></textarea>
+        </div>
       </div>
 
       <div class="card" id="zoneCard">
@@ -472,7 +484,7 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=2.8.0" defer></script>
+<script src="app.js?v=2.9.0" defer></script>
 <script>
 /* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
 (function () {

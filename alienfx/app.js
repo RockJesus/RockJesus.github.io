@@ -88,53 +88,87 @@
 
   /* ---------- 偏好持久化：模式 / 基色 / 亮度 / 节奏 / 帧间隔 / 灯区，存在浏览器本地 ---------- */
   var PREFS_KEY = 'alienfx.prefs.v1';
-  function rgb2hex(c) {
-    return '#' + c.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join('');
+  /// 当前配置对象：localStorage、剪贴板导出、框内导入三处共用同一份结构，避免字段漂移
+  function prefsObj() {
+    return {
+      mode: mode,
+      base: rgb2hex(baseRgb),
+      bright: parseInt($('brightness').value, 10) || 100,
+      gap: parseInt($('gap').value, 10) || 0,
+      tempo: builtinTempo,
+      zones: state.on.slice()
+    };
   }
   function savePrefs() {
-    try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({
-        mode: mode,
-        base: rgb2hex(baseRgb),
-        bright: parseInt($('brightness').value, 10) || 100,
-        gap: parseInt($('gap').value, 10) || 0,
-        tempo: builtinTempo,
-        zones: state.on.slice()
-      }));
-    } catch (e) { /* 无痕模式 localStorage 可能不可写，忽略即可 */ }
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefsObj())); }
+    catch (e) { /* 无痕模式 localStorage 可能不可写，忽略即可 */ }
   }
-  function applyPrefs() {
-    var p = null;
-    try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null'); } catch (e) { p = null; }
-    if (!p || typeof p !== 'object') return false;
+
+  /// 把一份配置对象套到界面上，返回生效摘要；applyPrefs（本地）与「从框内导入」（跨机）共用
+  function applyPrefsObj(p) {
+    if (!p || typeof p !== 'object') return null;
+    var got = [];
     if (typeof p.base === 'string' && /^#[0-9a-f]{6}$/i.test(p.base)) {
       baseRgb = hex2rgb(p.base);
       $('picker').value = p.base.toLowerCase();
+      got.push('基色 ' + p.base.toLowerCase());
     }
     if (typeof p.bright === 'number') {
       var bv = Math.max(BRIGHT_MIN, Math.min(100, p.bright));
       $('brightness').value = String(bv);
       $('brightVal').textContent = bv + '%';
+      got.push('亮度 ' + bv + '%');
     }
     if (typeof p.gap === 'number') {
       $('gap').value = String(p.gap);
       $('gapVal').textContent = p.gap + 'ms';
+      got.push('帧间隔 ' + p.gap + 'ms');
     }
     if (typeof p.tempo === 'number' && $('btempo').querySelector('option[value="' + p.tempo + '"]')) {
       builtinTempo = p.tempo;
       $('btempo').value = String(p.tempo);
       $('btempoVal').textContent = builtinTempo + ' ms';
+      got.push('节奏 ' + builtinTempo + 'ms');
     }
     if (p.mode && document.querySelector('#modes button[data-mode="' + p.mode + '"]')) {
       mode = p.mode;
       document.querySelectorAll('#modes button').forEach(function (b) {
         b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
       });
+      got.push(mode);
     }
+    // 灯区数组长度必须与当前 ZONES 一致，否则旧配置会逐位错配（以后增删灯区时靠这条兜住）
     if (Array.isArray(p.zones)) {
-      for (var i = 0; i < ZONES.length; i++) if (typeof p.zones[i] === 'boolean') state.on[i] = p.zones[i];
+      if (p.zones.length === ZONES.length) {
+        for (var i = 0; i < ZONES.length; i++) if (typeof p.zones[i] === 'boolean') state.on[i] = p.zones[i];
+        got.push('灯区 ' + p.zones.filter(function (v) { return v === true; }).length + '/' + ZONES.length);
+      } else {
+        log('配置里的灯区位数（' + p.zones.length + '）与当前机型（' + ZONES.length + '）不一致，按全开处理', 'err');
+      }
     }
-    return true;
+    return got.length ? got.join(' · ') : '';
+  }
+
+  function applyPrefs() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null'); } catch (e) { p = null; }
+    return !!applyPrefsObj(p);
+  }
+
+  /// 写剪贴板：navigator.clipboard 在非 https / 无授权时会抛，退回 textarea + execCommand
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* 走兜底 */ }
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.setAttribute('readonly', 'readonly');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
   }
   var btnConnect = $('btnConnect'), btnReconnect = $('btnReconnect');
   var btnInit = $('btnInit'), btnDisconnect = $('btnDisconnect');
@@ -581,6 +615,42 @@
       else if (g) await sleep(g);
     }
     bump();
+  }
+
+  /// 第 12 个灯区「1x5 Macro Keys」在 AWCC 表里是 mask 0x00000001 且 brightnessOnly，
+  /// 但全表没有给 chain，页面因此一直只放 11 区。这里逐档 chain 0–15 只点亮 lsb 那一位，
+  /// 谁把宏键点亮，谁就是它的 chain（结论记进 LIGHT.md，下一版固定下来）。
+  var macroBusy = false;
+  async function macroProbe() {
+    if (!active || active.kind !== KIND.BUILTIN) { log('宏键试探只对内置灯（17 R4）有意义', 'err'); return; }
+    if (macroBusy) return;
+    macroBusy = true;
+    var keepMode = mode, keepLoop = !!timer;
+    loopOff();
+    while (busy) await sleep(20);
+    busy = true;
+    var cyan = [0, 200, 255];
+    log('宏键试探开始 · chain 0–15 逐档 1.2s · 请盯 1x5 宏键那一排', 'tx');
+    try {
+      for (var ch = 0; ch < 16; ch++) {
+        var one = [{ chain: ch, mask: 0x000001 }];
+        var seq = [[0x08, DATA_ID], tempoFrame()].concat(one.map(function (z) { return colorFrame(z, cyan); }),
+                  [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
+        for (var i = 0; i < seq.length; i++) { await sendOut(seq[i]); await sleep(gapMs() || 1); }
+        bump();
+        setStatus('宏键试探 · chain ' + ch + ' / 15', 'busy');
+        log('宏键试探 · chain ' + ch + ' · mask 0x000001', 'dim');
+        await sleep(1200);
+      }
+      log('宏键试探结束 · 记住点亮宏键的 chain，写进 LIGHT.md 后下一版固定', 'ok');
+    } catch (e) { fail(e); }
+    finally {
+      busy = false;
+      mode = keepMode;
+      macroBusy = false;
+      if (active) setStatus('就绪 · ' + KIND_LABEL[active.kind], 'on');
+      if (keepLoop) loopOn(); else applyOnce();
+    }
   }
 
   /* ---------- AW558 鼠标族（0x5A 帧，AlienMAC 已实机验证） ---------- */
@@ -1570,7 +1640,7 @@
     });
     if (active.kind === KIND.BUILTIN) {
       lines.push('AWCC 档案 · Alienware 17 R4 · 亮度 ' + BRIGHT_MIN + '–100% · 节奏 100–1000（默认 200）' +
-                 ' · 12 灯区（1×5 宏键仅跟随亮度）');
+                 ' · 12 灯区（第 12 区 1×5 宏键 mask 0x000001 仅跟随亮度，chain 待「宏键试探」确定）');
     }
     elProbe.textContent = lines.join('\n');
     log('接口探测 · ' + active.name, 'dim');
@@ -1768,6 +1838,36 @@
     monApply().then(function () { mon.rgb = keep; });
   });
 
+  /* ---------- 配置导出 / 导入（跨机器复刻同一套灯效） ---------- */
+
+  $('btnCfgCopy').addEventListener('click', async function () {
+    var t = JSON.stringify(prefsObj());
+    $('cfgBox').value = t;
+    $('cfgRow').hidden = false;
+    var ok = await copyText(t);
+    if (ok) log('配置已复制到剪贴板 · ' + t.length + ' 字符', 'ok');
+    else {
+      log('剪贴板不可用 · 配置已填进下方框，手动全选复制', 'err');
+      $('cfgBox').focus();
+      $('cfgBox').select();
+    }
+  });
+
+  $('btnCfgPaste').addEventListener('click', function () {
+    var raw = ($('cfgBox').value || '').trim();
+    if (!raw) { log('先在框里粘贴一段配置 JSON', 'err'); $('cfgBox').focus(); return; }
+    var p;
+    try { p = JSON.parse(raw); } catch (e) { log('配置 JSON 解析失败：' + (e.message || e), 'err'); return; }
+    var got = applyPrefsObj(p);
+    if (got === null) { log('这段内容不是配置对象', 'err'); return; }
+    renderZones();
+    savePrefs();
+    log('已导入配置 · ' + (got || '（无有效字段）'), 'ok');
+    if (active) applyOnce();
+  });
+
+  $('btnMacro').addEventListener('click', function () { macroProbe(); });
+
   /* ---------- 试控台 ---------- */
 
   var TRY_KIND = { none: null, builtin: KIND.BUILTIN, v2: KIND.V2, mouse5a: KIND.MOUSE5A, peri65: KIND.PERI65, legacy34: KIND.LEGACY34, v5: KIND.V5, v6: KIND.V6, v7: KIND.V7, monitor: KIND.MONITOR };
@@ -1823,7 +1923,8 @@
   if (restoredPrefs) {
     var mb = document.querySelector('#modes button[aria-pressed="true"]');
     log('已恢复上次配置 · ' + (mb ? mb.textContent : mode) + ' · ' + rgb2hex(baseRgb) +
-        ' · ' + $('brightVal').textContent + ' · 节奏 ' + builtinTempo + 'ms', 'dim');
+        ' · ' + $('brightVal').textContent + ' · 节奏 ' + builtinTempo + 'ms' +
+        ' · 灯区 ' + state.on.filter(Boolean).length + '/' + ZONES.length, 'dim');
   }
 
   if ('hid' in navigator) {
