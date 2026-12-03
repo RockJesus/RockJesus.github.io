@@ -604,12 +604,27 @@
     return [0x0E, 0x00, 0x64, builtinTempo & 0xff, (builtinTempo >> 8) & 0xff];
   }
 
+  /// 最近一次真正下发的会话留档：帧原样存下来，可一键导出与 AWCC 的 device-init 逐帧对照
+  var lastSession = null;
+  function recordSession(seq) {
+    lastSession = {
+      at: new Date().toISOString(),
+      mode: mode,
+      base: rgb2hex(baseRgb),
+      bright: parseInt($('brightness').value, 10) || 100,
+      tempo: builtinTempo,
+      gap: gapMs(),
+      frames: seq.map(function (f) { return f.slice(); })
+    };
+  }
+
   async function builtinSession(frames) {
     if (!frames.length) return;
     var g = gapMs();
     // 与 AWCC 一致：08 01 写开始 → 0E 节奏 → 46ms 空档 → 逐灯 03 → 08/04/09/05 收尾
     var seq = [[0x08, DATA_ID], tempoFrame()]
       .concat(frames, [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
+    recordSession(seq);
     for (var i = 0; i < seq.length; i++) {
       await sendOut(seq[i]);
       if (i === 1) await sleep(46);
@@ -1874,6 +1889,36 @@
   });
 
   $('btnMacro').addEventListener('click', function () { macroProbe(); });
+
+  /* ---------- 最近会话导出：把帧流摊成可 diff 的文本 ---------- */
+
+  function sessionText() {
+    if (!lastSession) return '';
+    var hexb = function (b) { return ('0' + b.toString(16)).slice(-2).toUpperCase(); };
+    var L = [];
+    L.push('# alienfx session · ' + lastSession.at);
+    L.push('# mode=' + lastSession.mode + ' · base=' + lastSession.base + ' · bright=' + lastSession.bright + '%' +
+           ' · tempo=' + lastSession.tempo + 'ms · gap=' + lastSession.gap + 'ms' +
+           ' · frames=' + lastSession.frames.length + '（output 11B，不含 Report ID 2）');
+    lastSession.frames.forEach(function (f, i) {
+      L.push(('00' + (i + 1)).slice(-2) + ': ' + f.map(hexb).join(' '));
+    });
+    return L.join('\n');
+  }
+
+  $('btnSessExport').addEventListener('click', async function () {
+    var t = sessionText();
+    if (!t) { log('还没下发过内置灯会话 · 先点全开或切个模式', 'err'); return; }
+    $('sessBox').value = t;
+    $('sessRow').hidden = false;
+    var ok = await copyText(t);
+    if (ok) log('最近会话已复制 · ' + lastSession.frames.length + ' 帧 · ' + lastSession.mode, 'ok');
+    else {
+      log('剪贴板不可用 · 会话已填进下方框，手动全选复制', 'err');
+      $('sessBox').focus();
+      $('sessBox').select();
+    }
+  });
 
   /* ---------- 试控台 ---------- */
 
