@@ -143,7 +143,8 @@
         for (var i = 0; i < ZONES.length; i++) if (typeof p.zones[i] === 'boolean') state.on[i] = p.zones[i];
         got.push('灯区 ' + p.zones.filter(function (v) { return v === true; }).length + '/' + ZONES.length);
       } else {
-        log('配置里的灯区位数（' + p.zones.length + '）与当前机型（' + ZONES.length + '）不一致，按全开处理', 'err');
+        for (var k = 0; k < ZONES.length; k++) state.on[k] = true;
+        got.push('灯区位数 ' + p.zones.length + '≠' + ZONES.length + '（已按全开处理）');
       }
     }
     return got.length ? got.join(' · ') : '';
@@ -618,8 +619,11 @@
   }
 
   /// 第 12 个灯区「1x5 Macro Keys」在 AWCC 表里是 mask 0x00000001 且 brightnessOnly，
-  /// 但全表没有给 chain，页面因此一直只放 11 区。这里逐档 chain 0–15 只点亮 lsb 那一位，
-  /// 谁把宏键点亮，谁就是它的 chain（结论记进 LIGHT.md，下一版固定下来）。
+  /// AlienMAC 的 LightZone.isBrightnessOnly 也只对 macroKeys 返回 true —— 两处独立来源都指向
+  /// 「它没有独立的颜色地址，只跟随键盘亮度」。但 full catalog 里确实没给 chain，光看表下不了结论，
+  /// 于是提供这条路：逐档 chain 0–15 只点亮 lsb 那一位，1.2s/档。
+  ///   · 某一档把宏键点亮 → 说明它其实可寻址，记下 chain，下一版加进灯区表；
+  ///   · 全程不亮 → brightnessOnly 成立，11 区就是这台机器的完整可寻址集合，不必再找。
   var macroBusy = false;
   async function macroProbe() {
     if (!active || active.kind !== KIND.BUILTIN) { log('宏键试探只对内置灯（17 R4）有意义', 'err'); return; }
@@ -630,7 +634,8 @@
     while (busy) await sleep(20);
     busy = true;
     var cyan = [0, 200, 255];
-    log('宏键试探开始 · chain 0–15 逐档 1.2s · 请盯 1x5 宏键那一排', 'tx');
+    $('btnMacro').disabled = true;
+    log('宏键试探开始 · chain 0–15 逐档 1.2s · 请盯 1×5 宏键那一排', 'tx');
     try {
       for (var ch = 0; ch < 16; ch++) {
         var one = [{ chain: ch, mask: 0x000001 }];
@@ -642,12 +647,13 @@
         log('宏键试探 · chain ' + ch + ' · mask 0x000001', 'dim');
         await sleep(1200);
       }
-      log('宏键试探结束 · 记住点亮宏键的 chain，写进 LIGHT.md 后下一版固定', 'ok');
+      log('宏键试探结束 · 有任何一档点亮宏键就记下 chain；全程不亮即证实这区只跟随键盘亮度', 'ok');
     } catch (e) { fail(e); }
     finally {
       busy = false;
       mode = keepMode;
       macroBusy = false;
+      $('btnMacro').disabled = false;
       if (active) setStatus('就绪 · ' + KIND_LABEL[active.kind], 'on');
       if (keepLoop) loopOn(); else applyOnce();
     }
@@ -1640,7 +1646,8 @@
     });
     if (active.kind === KIND.BUILTIN) {
       lines.push('AWCC 档案 · Alienware 17 R4 · 亮度 ' + BRIGHT_MIN + '–100% · 节奏 100–1000（默认 200）' +
-                 ' · 12 灯区（第 12 区 1×5 宏键 mask 0x000001 仅跟随亮度，chain 待「宏键试探」确定）');
+                 ' · 12 灯区（第 12 区 1×5 宏键 mask 0x000001 只跟随键盘亮度，无独立颜色地址；' +
+                 '「宏键试探」可逐 chain 证伪）');
     }
     elProbe.textContent = lines.join('\n');
     log('接口探测 · ' + active.name, 'dim');
