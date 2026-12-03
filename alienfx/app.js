@@ -458,6 +458,12 @@
     return 11;
   }
 
+  function chanLen(col, rid) {
+    var arr = reportSizes(active.dev, col);
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === rid && arr[i].bytes) return arr[i].bytes;
+    return 0;
+  }
+
   async function sendOut(payload) {
     var len = builtinLen();
     var buf = new Uint8Array(len);
@@ -1185,23 +1191,43 @@
     if (!active) throw new Error('未连接设备');
     var bytes = parseHex(hexText);
     if (!bytes.length) throw new Error('帧为空');
-    var len = padLen || bytes.length;
-    if (len < bytes.length) len = bytes.length;
+    var isFeat = channel === 'feature';
+    var rid = firstReportId(isFeat ? active.feat : active.out);
+    var cap = chanLen(isFeat ? 'featureReports' : 'outputReports', rid);
+    if (cap > 0) {
+      // 粘贴的是含 Report ID 的整帧 → 自动剥掉首字节
+      if (bytes.length === cap + 1 && bytes[0] === rid) {
+        bytes = bytes.slice(1);
+        log('试控 · 已剥掉 Report ID 0x' + rid.toString(16).toUpperCase() + '，按 ' + cap + 'B 数据发', 'dim');
+      }
+      if (bytes.length > cap) throw new Error('帧 ' + bytes.length + 'B 超过该接口单帧 ' + cap + 'B（不含 Report ID），请先缩短');
+      if (padLen > cap) {
+        log('试控 · 补齐 ' + padLen + 'B 超过单帧 ' + cap + 'B，按 ' + cap + 'B 发', 'dim');
+        padLen = cap;
+      }
+    }
+    var len = Math.max(padLen || 0, bytes.length);
     var buf = new Uint8Array(len);
     for (var i = 0; i < bytes.length; i++) buf[i] = bytes[i];
-    if (channel === 'feature') {
-      await active.dev.sendFeatureReport(firstReportId(active.feat), buf);
-      log('试控 · feature ' + firstReportId(active.feat) + ' · ' + hexStr(bytes), 'tx');
+    if (isFeat) {
+      if (!active.feat || !active.feat.length) throw new Error('这条接口没有 feature 报告');
+      await active.dev.sendFeatureReport(rid, buf);
+      log('试控 · feature ' + rid + ' · ' + hexStr(bytes), 'tx');
       return 'feature';
     }
     try {
-      await active.dev.sendReport(firstReportId(active.out), buf);
-      log('试控 · output ' + firstReportId(active.out) + ' · ' + hexStr(bytes), 'tx');
+      await active.dev.sendReport(rid, buf);
+      log('试控 · output ' + rid + ' · ' + hexStr(bytes), 'tx');
       return 'output';
     } catch (e1) {
-      await active.dev.sendFeatureReport(firstReportId(active.feat), buf);
-      log('试控 · output 被拒改 feature · ' + hexStr(bytes), 'tx');
-      return 'feature';
+      if (!active.feat || !active.feat.length) throw e1;
+      try {
+        await active.dev.sendFeatureReport(firstReportId(active.feat), buf);
+        log('试控 · output 被拒（' + (e1.message || e1) + '）改 feature · ' + hexStr(bytes), 'tx');
+        return 'feature';
+      } catch (e2) {
+        throw new Error('output 被拒（' + (e1.message || e1) + '）；feature 回退也失败（' + (e2.message || e2) + '）');
+      }
     }
   }
 
@@ -1262,7 +1288,7 @@
         await v7Color(mode === 'off' ? [0, 0, 0] : baseRgb);
       }
     } catch (e) { fail(e); }
-    finally { busy = false; }
+    finally { busy = false; if (pendingBright !== null) flushBright(); }
   }
 
   function loopOn() {
@@ -1542,20 +1568,45 @@
   });
   $('btnLogClear').addEventListener('click', function () { elLog.innerHTML = ''; });
 
-  $('brightness').addEventListener('input', function (e) {
-    var v = parseInt(e.target.value, 10);
-    $('brightVal').textContent = v + '%';
-    if (!active || !ready || busy) return;
+  var pendingBright = null, lastBrightLog = 0;
+
+  function flushBright() {
+    if (pendingBright === null || !active || !ready || busy) return;
+    var v = pendingBright;
+    pendingBright = null;
     busy = true;
     var job = active.kind === KIND.BUILTIN ? sendOut([0x1c, v, 0x01])
             : active.kind === KIND.LEGACY34 ? legDim(v)
             : active.kind === KIND.V2 ? v2Dim(v)
             : active.kind === KIND.V6 ? (v6bright = Math.round(v * 0.64), v6Color(baseRgb))
             : Promise.resolve();
-    job.then(function () { busy = false; })
+    job.then(function () { busy = false; flushBright(); })
        .catch(function (err) { busy = false; fail(err); });
+  }
+
+  // 内置灯亮度：0x1C + 百分制 + 0x01 全局档；AWCC 硬件下限 20%，0 保留为关灯
+  $('brightness').addEventListener('input', function (e) {
+    var raw = parseInt(e.target.value, 10) || 0;
+    $('brightVal').textContent = raw + '%';
+    if (!active) return;
+    var pct = raw <= 0 ? 0 : Math.max(20, Math.min(100, raw));
+    pendingBright = pct;
+    var now = Date.now();
+    if (now - lastBrightLog > 300) {
+      lastBrightLog = now;
+      log('亮度 ' + raw + '%' + (pct !== raw ? ' → 按 ' + pct + '% 发（硬件下限 20%）' : ''), 'dim');
+    }
+    flushBright();
   });
-  $('gap').addEventListener('input', function (e) { $('gapVal').textContent = e.target.value + 'ms'; });
+
+  var lastGapLog = 0;
+  $('gap').addEventListener('input', function (e) {
+    $('gapVal').textContent = e.target.value + 'ms';
+    var now = Date.now();
+    if (!active || now - lastGapLog < 300) return;
+    lastGapLog = now;
+    log('帧间隔 ' + e.target.value + 'ms（下一帧生效）', 'dim');
+  });
 
   /* ---------- AW558 面板 ---------- */
 
