@@ -85,6 +85,57 @@
   var elLog = $('log'), elZones = $('zones'), elHint = $('hintSend');
   var elPanel = $('devList'), elWarn = $('warnTip'), elProbe = $('probeOut');
   var elZoneTitle = $('zoneTitle');
+
+  /* ---------- 偏好持久化：模式 / 基色 / 亮度 / 节奏 / 帧间隔 / 灯区，存在浏览器本地 ---------- */
+  var PREFS_KEY = 'alienfx.prefs.v1';
+  function rgb2hex(c) {
+    return '#' + c.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join('');
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        mode: mode,
+        base: rgb2hex(baseRgb),
+        bright: parseInt($('brightness').value, 10) || 100,
+        gap: parseInt($('gap').value, 10) || 0,
+        tempo: builtinTempo,
+        zones: state.on.slice()
+      }));
+    } catch (e) { /* 无痕模式 localStorage 可能不可写，忽略即可 */ }
+  }
+  function applyPrefs() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null'); } catch (e) { p = null; }
+    if (!p || typeof p !== 'object') return false;
+    if (typeof p.base === 'string' && /^#[0-9a-f]{6}$/i.test(p.base)) {
+      baseRgb = hex2rgb(p.base);
+      $('picker').value = p.base.toLowerCase();
+    }
+    if (typeof p.bright === 'number') {
+      var bv = Math.max(BRIGHT_MIN, Math.min(100, p.bright));
+      $('brightness').value = String(bv);
+      $('brightVal').textContent = bv + '%';
+    }
+    if (typeof p.gap === 'number') {
+      $('gap').value = String(p.gap);
+      $('gapVal').textContent = p.gap + 'ms';
+    }
+    if (typeof p.tempo === 'number' && $('btempo').querySelector('option[value="' + p.tempo + '"]')) {
+      builtinTempo = p.tempo;
+      $('btempo').value = String(p.tempo);
+      $('btempoVal').textContent = builtinTempo + ' ms';
+    }
+    if (p.mode && document.querySelector('#modes button[data-mode="' + p.mode + '"]')) {
+      mode = p.mode;
+      document.querySelectorAll('#modes button').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+      });
+    }
+    if (Array.isArray(p.zones)) {
+      for (var i = 0; i < ZONES.length; i++) if (typeof p.zones[i] === 'boolean') state.on[i] = p.zones[i];
+    }
+    return true;
+  }
   var btnConnect = $('btnConnect'), btnReconnect = $('btnReconnect');
   var btnInit = $('btnInit'), btnDisconnect = $('btnDisconnect');
   var btnProbe = $('btnProbe'), btnScan = $('btnScan');
@@ -506,7 +557,10 @@
     if (active) setStatus('就绪 · ' + KIND_LABEL[active.kind], 'on');
   }
 
-  /// AWCC 17 R4 能力表：亮度硬件下限 20%，节奏 100–1000（默认 200）
+  /// AWCC 17 R4 能力表：亮度硬件下限 20%
+  /// 关于节奏标度：AWCC JSON 写 tempo 100–1000（默认 200），但线协议实抓的 device-init 第 107 帧是
+  /// 0E 00 64 0B B8 → 0x0BB8 = 3000，AlienMAC 默认也是 2000，说明 0x0E 帧里承载的是「毫秒」而不是
+  /// AWCC 的那个 100–1000 档位。本页按毫秒下发，控件档位因此是 4000/3000/1500/800。
   var BRIGHT_MIN = 20;
 
   /// 0x0E 节奏帧：00 0E 00 64 <tempo lo> <tempo hi>，tempo 为 ms（AWCC 实抓默认 3000）
@@ -1341,6 +1395,7 @@
           function () {
             state.on[i] = !state.on[i];
             renderZones();
+            savePrefs();
             applyOnce();
           }));
       });
@@ -1537,6 +1592,7 @@
 
   function setBase(hex) {
     baseRgb = hex2rgb(hex);
+    savePrefs();
     for (var i = 0; i < ZONES.length; i++) state.rgb[i] = baseRgb.slice();
     for (var j = 0; j < pz.count; j++) pz.on[j] = true;
     renderZones();
@@ -1565,6 +1621,7 @@
         renderZones();
       }
       log('模式切换 · ' + b.textContent, 'dim');
+      savePrefs();
       loopOn();
     });
   });
@@ -1573,12 +1630,14 @@
     for (var i = 0; i < ZONES.length; i++) state.on[i] = true;
     for (var j = 0; j < pz.count; j++) pz.on[j] = true;
     renderZones();
+    savePrefs();
     applyOnce();
   });
   $('btnAllOff').addEventListener('click', function () {
     for (var i = 0; i < ZONES.length; i++) state.on[i] = false;
     for (var j = 0; j < pz.count; j++) pz.on[j] = false;
     renderZones();
+    savePrefs();
     if (active && active.kind !== KIND.BUILTIN) {
       if (active.kind === KIND.PERI65) periStatic([0, 0, 0]).catch(fail);
       else applyOnce();
@@ -1606,6 +1665,7 @@
   $('brightness').addEventListener('input', function (e) {
     var raw = parseInt(e.target.value, 10) || 0;
     $('brightVal').textContent = raw + '%';
+    savePrefs();
     if (!active) return;
     var pct = raw <= 0 ? 0 : Math.max(BRIGHT_MIN, Math.min(100, raw));
     pendingBright = pct;
@@ -1620,6 +1680,7 @@
   var lastGapLog = 0;
   $('gap').addEventListener('input', function (e) {
     $('gapVal').textContent = e.target.value + 'ms';
+    savePrefs();
     var now = Date.now();
     if (!active || now - lastGapLog < 300) return;
     lastGapLog = now;
@@ -1629,6 +1690,7 @@
   $('btempo').addEventListener('change', function (e) {
     builtinTempo = parseInt(e.target.value, 10) || 3000;
     $('btempoVal').textContent = builtinTempo + ' ms';
+    savePrefs();
     log('节奏 ' + builtinTempo + ' ms（0x0E 帧，随下一次会话下发）', 'dim');
     if (active && ready && active.kind === KIND.BUILTIN) applyOnce();
   });
@@ -1719,6 +1781,18 @@
     try { await activate(active); } catch (err) { fail(err); }
   });
 
+  $('tryTpl').addEventListener('change', function (e) {
+    var v = e.target.value;
+    if (!v) return;
+    var f = v === 'begin' ? [0x08, DATA_ID]
+          : v === 'tempo' ? tempoFrame()
+          : v === 'color' ? colorFrame(ZONES[0], baseRgb)
+          : v === 'bright' ? [0x1C, parseInt($('brightness').value, 10) || 100, 0x01]
+          : [0x05, 0x00];
+    $('tryHex').value = f.map(function (b) { return ('0' + b.toString(16)).slice(-2).toUpperCase(); }).join(' ');
+    log('试控台模板 · ' + e.target.options[e.target.selectedIndex].text, 'dim');
+  });
+
   $('trySend').addEventListener('click', async function () {
     var channel = $('tryChannel').value;
     var lenOpt = parseInt($('tryLen').value, 10) || 0;
@@ -1742,9 +1816,15 @@
 
   /* ---------- 启动 ---------- */
 
-  for (var i = 0; i < ZONES.length; i++) { state.on[i] = true; state.rgb[i] = baseRgb.slice(); }
+  var restoredPrefs = applyPrefs();
+  for (var i = 0; i < ZONES.length; i++) { if (state.on[i] === undefined) state.on[i] = true; state.rgb[i] = baseRgb.slice(); }
   for (var j = 0; j < pz.count; j++) pz.on[j] = true;
   renderZones();
+  if (restoredPrefs) {
+    var mb = document.querySelector('#modes button[aria-pressed="true"]');
+    log('已恢复上次配置 · ' + (mb ? mb.textContent : mode) + ' · ' + rgb2hex(baseRgb) +
+        ' · ' + $('brightVal').textContent + ' · 节奏 ' + builtinTempo + 'ms', 'dim');
+  }
 
   if ('hid' in navigator) {
     navigator.hid.addEventListener('disconnect', function (ev) {

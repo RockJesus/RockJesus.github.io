@@ -330,6 +330,19 @@
         </div>
 
         <div class="row">
+          <label for="tryTpl">帧模板</label>
+          <select id="tryTpl" class="sel">
+            <option value="">手填</option>
+            <option value="begin">写开始 08 01</option>
+            <option value="tempo">节奏 0E</option>
+            <option value="color">颜色帧（当前基色 · 首灯区）</option>
+            <option value="bright">亮度 1C</option>
+            <option value="end">收尾 05</option>
+          </select>
+          <span class="val">只替你把 hex 填好，发送仍走下面的按钮</span>
+        </div>
+
+        <div class="row">
           <label for="tryChannel">通道</label>
           <select id="tryChannel" class="sel"><option value="output">Output</option><option value="feature">Feature</option></select>
           <label for="tryLen">补齐到</label>
@@ -459,7 +472,7 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=2.7.1" defer></script>
+<script src="app.js?v=2.8.0" defer></script>
 <script>
 /* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
 (function () {
