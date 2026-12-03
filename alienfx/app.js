@@ -384,7 +384,9 @@
     elHint.textContent = '已下发 0 次会话';
     btnInit.disabled = rec.kind !== KIND.BUILTIN;
     btnProbe.disabled = false;
-    btnScan.disabled = rec.kind === KIND.BUILTIN || rec.kind === KIND.MONITOR ||
+    // 逐区扫描走 APIv8 的 0x40/0x10 分区直色，只有 65B 外设族有 zone；
+    // 鼠标 0x5A 族是整机单色、显示器/9B/64BFeature 也没有 zone，一律禁用，免得按了只报错。
+    btnScan.disabled = rec.kind === KIND.BUILTIN || rec.kind === KIND.MONITOR || rec.kind === KIND.MOUSE5A ||
       rec.kind === KIND.V2 || rec.kind === KIND.V5 || rec.kind === KIND.V6 || rec.kind === KIND.V7;
     renderDevList();
     renderZones();
