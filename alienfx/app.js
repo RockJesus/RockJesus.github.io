@@ -405,6 +405,11 @@
     var isMon = rec.kind === KIND.MONITOR;
     var isSimple = rec.kind === KIND.V2 || rec.kind === KIND.V5 || rec.kind === KIND.V6 || rec.kind === KIND.V7;
     $('awCard').hidden = !isMouse;
+    if (isMouse) {
+      awLastRx = null;
+      awLastRaw = '';
+      awReadLine('回读：已连接 · 点「回读」取链路证据');
+    }
     $('monCard').hidden = !isMon;
     $('zoneCard').hidden = isMouse || isMon || isSimple;
     $('fxCard').hidden = isMouse || isMon;
@@ -630,6 +635,7 @@
    * 唯一会带数据回包的是 0x17/00 按键状态，所以「回读」= 刷新面板里的下发状态 + 发一条 0x17/00 握手，
    * 用真实 RX 证明链路活着，而不是假装能读回固件里的灯效。 */
   var awLastRx = null;
+  var awLastRaw = '';
 
   /// 解析 0x5A 回包：[LEN][5A][CMD][SUB][状态]…[A5]，LEN = 帧总长 - 1（与下发方向同构）
   function awParseRx(arr) {
@@ -654,6 +660,37 @@
 
   function awBytesHex(b) {
     return b < 16 ? '0' + b.toString(16).toUpperCase() : b.toString(16).toUpperCase();
+  }
+
+  function awReadLine(t) {
+    var out = $('awReadOut');
+    if (out) out.textContent = t;
+  }
+
+  /// 把最近一次回包的原始 hex 复制出来，方便把 09 A5 17 … 直接贴给作者排错
+  async function awCopyRaw() {
+    if (!awLastRaw) { awReadLine('回读：还没有回包可复制，先点「回读」'); return; }
+    var ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(awLastRaw);
+        ok = true;
+      }
+    } catch (e) { ok = false; }
+    if (!ok) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = awLastRaw;
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e2) { ok = false; }
+    }
+    log('AW558 回读 · 复制回包 ' + awLastRaw + (ok ? ' · 已写入剪贴板' : ' · 剪贴板被拒，请手动选中'), ok ? 'ok' : 'dim');
+    if (!ok) awReadLine('回读：' + awLastRaw + '（剪贴板被拒，请手动选中）');
   }
 
   async function awRead(label) {
@@ -682,6 +719,7 @@
         diff = awLastRx.join(',') === r.payload.join(',') ? ' · 负载与上次相同' : ' · 负载与上次不同';
       }
       if (r.payload.length) awLastRx = r.payload.slice();
+      awLastRaw = hexStr(r.raw);
       var txt = pre + '回读：LEN 0x' + awBytesHex(r.len)
         + ' · CMD 0x' + awBytesHex(r.cmd) + '/0x' + awBytesHex(r.sub)
         + ' · ' + awStName(r.st)
@@ -1330,6 +1368,9 @@
     btnDisconnect.disabled = true;
     elProbe.textContent = '';
     $('awCard').hidden = true;
+    awLastRx = null;
+    awLastRaw = '';
+    awReadLine('回读：未连接');
     $('monCard').hidden = true;
     $('fxCard').hidden = false;
     [].forEach.call(document.querySelectorAll('#modes button'), function (b) { b.disabled = false; });
@@ -1500,6 +1541,7 @@
       awApply();
     });
     $('awRead').addEventListener('click', function () { awRead(); });
+    $('awCopy').addEventListener('click', function () { awCopyRaw(); });
     awStateLine();
     $('awBlack').addEventListener('click', function () { awBlackout(); });
     $('awReset').addEventListener('click', function () { awReset(); });

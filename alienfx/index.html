@@ -222,7 +222,7 @@
         <p class="hint">唯一可写接口是 <code>0x000C/0x01</code>（64B 输出报告）。同一只鼠标的 <code>0x0001/0x02</code>、<code>0x0001/0x06</code> 在 <strong>macOS</strong> 上被 IOKit 独占、浏览器打不开；在 <strong>Windows</strong> 上这两个集合能打开，但只读，写进去静默无 ACK（2026-12-03 实测）。</p>
         <div class="modes" id="awEffects"></div>
         <p class="hint">AW558 固件只认这 6 种灯效。官方蓝不是独立灯效，而是常亮（mode 9）下的预设色 <code>#0000F0</code>：点「官方蓝」= 常亮 + 出厂蓝。旋转（mode 5）在本机型是空模式、下发即熄灯，已下线。</p>
-        <p class="hint">固件没有灯效/亮度回读命令（<code>0x03</code> 族查询全回 <code>0xE0</code>、<code>0x12/00</code> 读 DPI 亦回 <code>0xE0</code>）；「回读」刷新的是面板里的下发状态，并发一条 <code>0x17/00</code> 按键状态查询，用真实 RX 验证链路。回包会拆成 <code>LEN / CMD / SUB / 状态 / 负载</code> 显示，并比对上次负载是否变化；负载字节的语义固件未公开，只作链路证据、不解读成按键。</p>
+        <p class="hint">固件没有灯效/亮度回读命令（<code>0x03</code> 族查询全回 <code>0xE0</code>、<code>0x12/00</code> 读 DPI 亦回 <code>0xE0</code>）；「回读」刷新的是面板里的下发状态，并发一条 <code>0x17/00</code> 按键状态查询，用真实 RX 验证链路。回包会拆成 <code>LEN / CMD / SUB / 状态 / 负载</code> 显示，并比对上次负载是否变化；负载字节的语义固件未公开，只作链路证据、不解读成按键。点「复制回包 hex」可把最近一次回包整帧原样复制出来。</p>
 
         <div class="row">
           <label for="awC1">色 1</label>
@@ -247,6 +247,10 @@
           <button class="mini" id="awBlack">关灯</button>
           <button class="mini" id="awReset">恢复默认</button>
           <span class="val">亮度按 RGB 等比缩放，无独立亮度字节</span>
+        </div>
+        <div class="row">
+          <button class="mini" id="awCopy" title="把最近一次回包的原始 hex 复制到剪贴板">复制回包 hex</button>
+          <span class="val">回包原样粘出来，可直接贴给作者排错</span>
         </div>
         <div class="val" id="awReadOut">回读：未连接</div>
 
@@ -433,7 +437,7 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=2.4.7" defer></script>
+<script src="app.js?v=2.4.8" defer></script>
 <script>
 /* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
 (function () {
