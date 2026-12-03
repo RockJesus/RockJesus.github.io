@@ -234,13 +234,14 @@
           <button class="mini" id="btnCfgCopy">复制配置</button>
           <button class="mini" id="btnCfgPaste">从框内导入</button>
           <button class="mini" id="btnSessExport">导出最近会话</button>
+          <button class="mini" id="btnReplay">回放会话</button>
           <span style="flex:1"></span>
           <button class="mini" id="btnMacro">宏键试探</button>
           <span class="val">逐 chain 验 <code>0x000001</code> 是否真不可寻址</span>
         </div>
         <div class="row" id="sessRow" hidden>
           <textarea id="sessBox" spellcheck="false" readonly
-                    placeholder="点「导出最近会话」，这里会出现刚下发的那一串帧（08 01 写开始、0E 节奏、11 条 03 颜色帧、04/09/05 收尾），可拿去和 AWCC 的 device-init 逐帧对照。"
+                    placeholder="点「导出最近会话」，这里会出现刚下发的那一串帧（08 01 写开始、0E 节奏、11 条 03 颜色帧、04/09/05 收尾），可拿去和 AWCC 的 device-init 逐帧对照；改完再点「回放会话」，就按文本原样重发。"
                     style="flex:1;min-height:46px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.5"></textarea>
         </div>
         <div class="row" id="cfgRow" hidden>
@@ -490,7 +491,7 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=3.0.0" defer></script>
+<script src="app.js?v=3.1.0" defer></script>
 <script>
 /* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
 (function () {

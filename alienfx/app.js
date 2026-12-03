@@ -1906,6 +1906,67 @@
     return L.join('\n');
   }
 
+  /* ---------- 会话回放：把导出文本原样重发 ---------- */
+
+  /// 只认 `NN: XX XX …` 这样的帧行，`#` 注释与空行直接跳过；
+  /// 帧长上限 64B（v9），下限 2B —— 1B 帧没有命令码，必然是坏数据。
+  function parseSessionText(t) {
+    var out = [], bad = 0;
+    String(t || '').split(/\r?\n/).forEach(function (line) {
+      var s = line.trim();
+      if (!s || s.charAt(0) === '#') return;
+      var m = s.match(/^(?:[0-9A-Fa-f]+\s*:\s*)?([0-9A-Fa-f]{2}(?:[\s,]+[0-9A-Fa-f]{2})*)$/);
+      if (!m) { bad++; return; }
+      var bytes = m[1].split(/[^0-9A-Fa-f]+/).filter(Boolean).map(function (h) { return parseInt(h, 16); });
+      if (bytes.length < 2 || bytes.length > 64) { bad++; return; }
+      out.push(bytes);
+    });
+    return { frames: out, bad: bad };
+  }
+
+  var replayBusy = false;
+  async function replaySession() {
+    if (!active || active.kind !== KIND.BUILTIN) { log('会话回放只对内置灯（17 R4）有意义', 'err'); return; }
+    if (replayBusy) return;
+    var parsed = parseSessionText($('sessBox').value || '');
+    if (!parsed.frames.length) {
+      log('框里没有可回放的帧 · 先点「导出最近会话」，或粘一段 `01: 08 01` 这样的文本', 'err');
+      if (parsed.bad) log('另有 ' + parsed.bad + ' 行无法解析', 'dim');
+      return;
+    }
+    replayBusy = true;
+    var keepLoop = !!timer;
+    loopOff();
+    while (busy) await sleep(20);
+    busy = true;
+    $('btnReplay').disabled = true;
+    $('btnSessExport').disabled = true;
+    var g = gapMs();
+    var t0 = Date.now();
+    log('会话回放开始 · ' + parsed.frames.length + ' 帧' + (parsed.bad ? ' · 跳过 ' + parsed.bad + ' 行' : ''), 'tx');
+    try {
+      for (var i = 0; i < parsed.frames.length; i++) {
+        await sendOut(parsed.frames[i]);
+        if (parsed.frames[i][0] === 0x0E) await sleep(46);
+        else if (g) await sleep(g);
+        if (i % 4 === 0) setStatus('会话回放 · ' + (i + 1) + ' / ' + parsed.frames.length, 'busy');
+      }
+      bump();
+      setStatus('就绪 · ' + KIND_LABEL[active.kind], 'on');
+      log('会话回放完成 · ' + parsed.frames.length + ' 帧 · ' + (Date.now() - t0) + 'ms · 帧按文本原样下发', 'ok');
+    } catch (e) {
+      log('会话回放中断 · ' + (e && e.message ? e.message : e), 'err');
+    } finally {
+      $('btnReplay').disabled = false;
+      $('btnSessExport').disabled = false;
+      busy = false;
+      replayBusy = false;
+      if (keepLoop) loopOn();
+    }
+  }
+
+  $('btnReplay').addEventListener('click', function () { replaySession(); });
+
   $('btnSessExport').addEventListener('click', async function () {
     var t = sessionText();
     if (!t) { log('还没下发过内置灯会话 · 先点全开或切个模式', 'err'); return; }
