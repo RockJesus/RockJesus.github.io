@@ -211,6 +211,19 @@
         </div>
 
         <div class="row">
+          <label for="btempo">节奏</label>
+          <select id="btempo" class="sel">
+            <option value="4000">慢 4s</option>
+            <option value="3000" selected>中 3s</option>
+            <option value="1500">快 1.5s</option>
+            <option value="800">极快 0.8s</option>
+          </select>
+          <span class="val" id="btempoVal">3000 ms</span>
+          <span style="flex:1"></span>
+          <span class="val">0x0E · 随会话下发</span>
+        </div>
+
+        <div class="row">
           <button class="mini" id="btnAllOn">全开</button>
           <button class="mini" id="btnAllOff">全关</button>
           <button class="mini" id="btnLogClear">清空日志</button>
@@ -446,7 +459,7 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=2.6.0" defer></script>
+<script src="app.js?v=2.7.0" defer></script>
 <script>
 /* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
 (function () {

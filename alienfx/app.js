@@ -504,13 +504,25 @@
     log('内置灯初始化完成 · ' + frames.length + ' 帧', 'ok');
   }
 
+  /// AWCC 17 R4 能力表：亮度硬件下限 20%，节奏 100–1000（默认 200）
+  var BRIGHT_MIN = 20;
+
+  /// 0x0E 节奏帧：00 0E 00 64 <tempo lo> <tempo hi>，tempo 为 ms（AWCC 实抓默认 3000）
+  var builtinTempo = 3000;
+  function tempoFrame() {
+    return [0x0E, 0x00, 0x64, builtinTempo & 0xff, (builtinTempo >> 8) & 0xff];
+  }
+
   async function builtinSession(frames) {
     if (!frames.length) return;
     var g = gapMs();
-    var seq = [[0x08, DATA_ID]].concat(frames, [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
+    // 与 AWCC 一致：08 01 写开始 → 0E 节奏 → 46ms 空档 → 逐灯 03 → 08/04/09/05 收尾
+    var seq = [[0x08, DATA_ID], tempoFrame()]
+      .concat(frames, [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
     for (var i = 0; i < seq.length; i++) {
       await sendOut(seq[i]);
-      if (g) await sleep(g);
+      if (i === 1) await sleep(46);
+      else if (g) await sleep(g);
     }
     bump();
   }
@@ -1499,6 +1511,10 @@
                  (col.usage || 0).toString(16).toUpperCase() + '  out[' + (outs || '—') + ']' +
                  '  feat[' + (feats || '—') + ']');
     });
+    if (active.kind === KIND.BUILTIN) {
+      lines.push('AWCC 档案 · Alienware 17 R4 · 亮度 ' + BRIGHT_MIN + '–100% · 节奏 100–1000（默认 200）' +
+                 ' · 12 灯区（1×5 宏键仅跟随亮度）');
+    }
     elProbe.textContent = lines.join('\n');
     log('接口探测 · ' + active.name, 'dim');
   });
@@ -1589,12 +1605,12 @@
     var raw = parseInt(e.target.value, 10) || 0;
     $('brightVal').textContent = raw + '%';
     if (!active) return;
-    var pct = raw <= 0 ? 0 : Math.max(20, Math.min(100, raw));
+    var pct = raw <= 0 ? 0 : Math.max(BRIGHT_MIN, Math.min(100, raw));
     pendingBright = pct;
     var now = Date.now();
     if (now - lastBrightLog > 300) {
       lastBrightLog = now;
-      log('亮度 ' + raw + '%' + (pct !== raw ? ' → 按 ' + pct + '% 发（硬件下限 20%）' : ''), 'dim');
+      log('亮度 ' + raw + '%' + (pct !== raw ? ' → 按 ' + pct + '% 发（硬件下限 ' + BRIGHT_MIN + '%）' : ''), 'dim');
     }
     flushBright();
   });
@@ -1606,6 +1622,13 @@
     if (!active || now - lastGapLog < 300) return;
     lastGapLog = now;
     log('帧间隔 ' + e.target.value + 'ms（下一帧生效）', 'dim');
+  });
+
+  $('btempo').addEventListener('change', function (e) {
+    builtinTempo = parseInt(e.target.value, 10) || 3000;
+    $('btempoVal').textContent = builtinTempo + ' ms';
+    log('节奏 ' + builtinTempo + ' ms（0x0E 帧，随下一次会话下发）', 'dim');
+    if (active && ready && active.kind === KIND.BUILTIN) applyOnce();
   });
 
   /* ---------- AW558 面板 ---------- */
