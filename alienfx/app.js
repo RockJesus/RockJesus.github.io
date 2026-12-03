@@ -493,15 +493,17 @@
 
   /* ---------- AW558 鼠标族（0x5A 帧，AlienMAC 已实机验证） ---------- */
 
+  /// AW558 固件只认这 6 种 0x5A 灯效（mode 字节 = AWCC BacklitMode）。
+  /// 官方蓝 Static（EffectID 19）与常亮的 mode 9 完全同帧、配色也一样，已合并进常亮；
+  /// 旋转 Rotary（EffectID 27 → mode 5）在 AW558 上是空模式，AWCC6 元数据里也没有
+  /// Rotary 这个动画，真机下发后设备直接熄灯（2026-12-03 实测），已下线。
   var AW_EFFECTS = [
     { id: 1,  name: '渐变 Morph',   mode: 3, color: 2 },
     { id: 2,  name: '脉冲 Pulse',   mode: 1, color: 1 },
     { id: 4,  name: '常亮 Color',   mode: 9, color: 1 },
     { id: 7,  name: '呼吸 Breathing', mode: 2, color: 1 },
     { id: 8,  name: '光谱 Spectrum', mode: 4, color: 3 },
-    { id: 14, name: '烟花 Fireworks', mode: 6, color: 1 },
-    { id: 19, name: '官方蓝 Static', mode: 9, color: 1 },
-    { id: 27, name: '旋转 Rotary',  mode: 5, color: 0 }
+    { id: 14, name: '烟花 Fireworks', mode: 6, color: 1 }
   ];
 
   var AW_RAINBOW = [[255, 0, 0], [255, 128, 0], [255, 255, 0], [0, 255, 0],
@@ -586,8 +588,6 @@
     var frames = [];
     if (eff.id === 1) frames.push(mDual(aw.c1, aw.c2));
     else if (eff.id === 8) frames.push(mSeven(AW_RAINBOW));
-    else if (eff.id === 19) frames.push(mSingle([0, 240, 240]));
-    else if (eff.id === 27) { /* 设备自走，不下发颜色 */ }
     else frames.push(mSingle(aw.c1));
     frames.push(mModes(eff, aw.tempo));
     try { await mouseApply(frames, eff.name); setStatus('已下发 · ' + eff.name, 'on', 'AW558'); }

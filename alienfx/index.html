@@ -221,6 +221,7 @@
         <h2>AW558 · 0x5A 鼠标族（04CA:00A5）</h2>
         <p class="hint">唯一可写接口是 <code>0x000C/0x01</code>（64B 输出报告）；同一只鼠标的 <code>0x0001/0x02</code>、<code>0x0001/0x06</code> 在 macOS 上被系统独占，浏览器打不开属正常。</p>
         <div class="modes" id="awEffects"></div>
+        <p class="hint">AW558 固件只认这 6 种灯效。官方蓝与常亮完全同帧（同 mode 9、同配色），旋转（mode 5）在本机型是空模式、下发即熄灯，两者已合并 / 下线。</p>
 
         <div class="row">
           <label for="awC1">色 1</label>
@@ -427,7 +428,7 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=2.4.4" defer></script>
+<script src="app.js?v=2.4.5" defer></script>
 <script>
 /* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
 (function () {
