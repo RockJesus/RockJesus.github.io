@@ -502,6 +502,8 @@
     elProg.classList.remove('on');
     elProgBar.style.width = '0';
     log('内置灯初始化完成 · ' + frames.length + ' 帧', 'ok');
+    // 收尾必须把「初始化中 130/134」换掉，否则跑完还挂着进度文案
+    if (active) setStatus('就绪 · ' + KIND_LABEL[active.kind], 'on');
   }
 
   /// AWCC 17 R4 能力表：亮度硬件下限 20%，节奏 100–1000（默认 200）
