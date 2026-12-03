@@ -236,7 +236,7 @@
 </tr>
 </tbody></table>
 <p>另外单独适配了 <strong>AW3423DWF</strong>：它走 <code>0xFFDA</code> usage page，一帧 192 字节，灯区按 zone id 寻址，和通用 v6 帧不是一套。</p>
-<h3 id="就地控制（不用跳页）"><a href="#就地控制（不用跳页）" class="headerlink" title="就地控制（不用跳页）"></a>就地控制（不用跳页）</h3><p>下面这块就是 <code>/alienfx/</code> 本体，只是被嵌进正文：授权一次，灯效模式、灯区、外设面板、试控台全部在这里操作。页面高度随内容自适应，不会出现内层滚动条。</p>
+<h3 id="就地控制（不用跳页）"><a href="#就地控制（不用跳页）" class="headerlink" title="就地控制（不用跳页）"></a>就地控制（不用跳页）</h3><p>下面这块就是 <code>/alienfx/</code> 本体，只是被嵌进正文：授权一次，灯效模式、灯区、外设面板都在这里操作，控制坞钉在模块顶部不动，往下翻灯区和日志都不会丢失状态栏。页面高度随内容自适应，不会出现内层滚动条；试控台与协议谱系这类参考资料只在独立页面里出现，不塞进正文。</p>
 <div class="rj-afx-console">
   <div class="rj-afx-console__bar" role="presentation">
     <span class="rj-afx-console__led" aria-hidden="true"></span>
@@ -245,7 +245,7 @@
     <a class="rj-afx-console__open" href="/alienfx/" target="_blank" rel="noopener">独立打开 ↗</a>
   </div>
   <iframe class="rj-afx-console__frame" title="AlienFX 灯控台"
-    src="/alienfx/?embed=1&v=3.3.0" allow="hid" loading="lazy"
+    src="/alienfx/?embed=1&v=3.4.0" allow="hid" loading="lazy"
     referrerpolicy="same-origin" scrolling="no"
     style="min-height:820px"></iframe>
 </div>

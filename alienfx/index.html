@@ -147,12 +147,39 @@
   footer a{color:#c4b5fd; text-decoration:none}
   footer a:hover{text-decoration:underline}
 
+  /* ---------- 置顶控制坞：状态条 + 灯效模式一起粘在视口顶部 ---------- */
+  .dock{position:sticky; top:0; z-index:9; margin:22px 0 0; padding:13px 15px 12px;
+    border:1px solid var(--line); border-radius:18px;
+    background:linear-gradient(180deg,rgba(13,13,20,.97),rgba(8,8,13,.95));
+    backdrop-filter:blur(22px) saturate(1.15); -webkit-backdrop-filter:blur(22px) saturate(1.15);
+    box-shadow:0 20px 46px -28px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,255,255,.06)}
+  .dock .statusbar{margin-top:0; padding:0; border:0; background:none; backdrop-filter:none; -webkit-backdrop-filter:none}
+  .dock #fxCard{margin:0; padding:14px 0 0; border:0; border-radius:0; background:none; backdrop-filter:none}
+  .dockhead{display:flex; align-items:baseline; gap:12px; margin-bottom:11px}
+  .dockhead h2{margin:0; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim2); font-weight:600}
+  .dock .row{margin-top:11px}
+  .rowact{gap:9px}
+  .tools{margin-top:12px; padding-top:10px; border-top:1px dashed rgba(255,255,255,.10)}
+  .tools summary{cursor:pointer; font-size:11.5px; letter-spacing:.10em; color:var(--dim2); list-style:none}
+  .tools summary::-webkit-details-marker{display:none}
+  .tools summary::before{content:"▸"; display:inline-block; margin-right:7px; color:var(--violet); transition:.16s ease}
+  .tools[open] summary::before{transform:rotate(90deg)}
+  .tools .row{margin-top:10px}
+  .dock + .grid{margin-top:16px}
+
   /* 嵌入模式（?embed=1）：去掉标题与页脚，只留控制台本体，供文章页 iframe 内嵌 */
   html.embed body{min-height:0}
   html.embed .kicker, html.embed h1, html.embed .sub, html.embed footer{display:none}
-  html.embed .wrap{max-width:none; padding:16px 15px 22px}
-  html.embed .grid{margin-top:14px}
+  html.embed .wrap{max-width:none; padding:14px 15px 18px}
+  html.embed .grid{margin-top:14px; grid-template-columns:1.16fr .84fr}
   html.embed body::after{opacity:.18}
+  /* 文章页只要控制：试控台、协议谱系、设备覆盖、说明卡片、页脚全部不出现 */
+  html.embed #tryCard, html.embed #protoCard, html.embed #coverCard, html.embed .notes{display:none!important}
+  html.embed .dock{margin-top:0}
+  html.embed .log{height:250px}
+  @media (max-width:900px){html.embed .grid{grid-template-columns:1fr}}
+  /* 窄屏下顶栏会自己长高，粘性反而挡内容，退回普通流式排列 */
+  @media (max-width:700px){.dock{position:static}}
 </style>
 </head>
 <body>
@@ -167,69 +194,70 @@
     Aurora R7 的 ACPI 灯控浏览器拿不到，只能交给 AlienFX-tools。
   </p>
 
-  <div class="statusbar">
-    <span class="dot" id="dot"></span>
-    <span id="statusText">未连接</span>
-    <span id="deviceMeta"></span>
-    <span class="spacer"></span>
-    <button class="primary" id="btnConnect">连接 Alienware 设备</button>
-    <button class="ghost" id="btnConnectAll">全部 HID</button>
-    <button class="ghost" id="btnReconnect" hidden>重连已授权设备</button>
-    <button class="ghost" id="btnInit" disabled>重放初始化</button>
-    <button class="ghost" id="btnDisconnect" disabled>断开</button>
-  </div>
-  <div class="prog" id="prog"><i></i></div>
+  <div class="dock" id="dock">
+    <div class="statusbar">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">未连接</span>
+      <span id="deviceMeta"></span>
+      <span class="spacer"></span>
+      <button class="primary" id="btnConnect">连接 Alienware 设备</button>
+      <button class="ghost" id="btnConnectAll">全部 HID</button>
+      <button class="ghost" id="btnReconnect" hidden>重连已授权设备</button>
+      <button class="ghost" id="btnInit" disabled>重放初始化</button>
+      <button class="ghost" id="btnDisconnect" disabled>断开</button>
+    </div>
+    <div class="prog" id="prog"><i></i></div>
 
-  <div class="grid">
-    <div>
-      <div class="card" id="fxCard">
+    <div id="fxCard">
+      <div class="dockhead">
         <h2>灯效模式</h2>
-        <div class="modes" id="modes">
-          <button data-mode="static" aria-pressed="true">常亮</button>
-          <button data-mode="breathe">呼吸</button>
-          <button data-mode="heartbeat">心跳</button>
-          <button data-mode="rainbow">彩虹流动</button>
-          <button data-mode="wave">双区波</button>
-          <button data-mode="cyber">赛博分色</button>
-          <button data-mode="off">全部熄灭</button>
-        </div>
+        <span class="val" id="hintSend">已下发 0 次会话</span>
+      </div>
 
-        <div class="row">
-          <label for="picker">基色</label>
-          <input type="color" id="picker" value="#a855f7">
-          <div class="swatches" id="swatches"></div>
-        </div>
+      <div class="modes" id="modes">
+        <button data-mode="static" aria-pressed="true">常亮</button>
+        <button data-mode="breathe">呼吸</button>
+        <button data-mode="heartbeat">心跳</button>
+        <button data-mode="rainbow">彩虹流动</button>
+        <button data-mode="wave">双区波</button>
+        <button data-mode="cyber">赛博分色</button>
+        <button data-mode="off">全部熄灭</button>
+      </div>
 
-        <div class="row">
-          <label for="brightness">亮度</label>
-          <input type="range" id="brightness" min="20" max="100" step="5" value="100">
-          <span class="val" id="brightVal">100%</span>
-          <span style="flex:1"></span>
-          <label for="gap">帧间隔</label>
-          <input type="range" id="gap" min="0" max="10" step="1" value="3" style="width:104px">
-          <span class="val" id="gapVal">3ms</span>
-        </div>
+      <div class="row">
+        <label for="picker">基色</label>
+        <input type="color" id="picker" value="#a855f7">
+        <div class="swatches" id="swatches"></div>
+        <span style="flex:1"></span>
+        <label for="brightness">亮度</label>
+        <input type="range" id="brightness" min="20" max="100" step="5" value="100" style="width:104px">
+        <span class="val" id="brightVal">100%</span>
+      </div>
 
-        <div class="row">
-          <label for="btempo">节奏</label>
-          <select id="btempo" class="sel">
-            <option value="4000">慢 4s</option>
-            <option value="3000" selected>中 3s</option>
-            <option value="1500">快 1.5s</option>
-            <option value="800">极快 0.8s</option>
-          </select>
-          <span class="val" id="btempoVal">3000 ms</span>
-          <span style="flex:1"></span>
-          <span class="val">0x0E · 随会话下发</span>
-        </div>
+      <div class="row">
+        <label for="gap">帧间隔</label>
+        <input type="range" id="gap" min="0" max="10" step="1" value="3" style="width:104px">
+        <span class="val" id="gapVal">3ms</span>
+        <span style="flex:1"></span>
+        <label for="btempo">节奏</label>
+        <select id="btempo" class="sel">
+          <option value="4000">慢 4s</option>
+          <option value="3000" selected>中 3s</option>
+          <option value="1500">快 1.5s</option>
+          <option value="800">极快 0.8s</option>
+        </select>
+        <span class="val" id="btempoVal">3000 ms</span>
+        <span class="val">0x0E · 随会话下发</span>
+      </div>
 
-        <div class="row">
-          <button class="mini" id="btnAllOn">全开</button>
-          <button class="mini" id="btnAllOff">全关</button>
-          <button class="mini" id="btnLogClear">清空日志</button>
-          <span class="val" id="hintSend">已下发 0 次会话</span>
-        </div>
+      <div class="row rowact">
+        <button class="mini" id="btnAllOn">全开</button>
+        <button class="mini" id="btnAllOff">全关</button>
+        <button class="mini" id="btnLogClear">清空日志</button>
+      </div>
 
+      <details class="tools" id="toolsBox">
+        <summary>工具 · 留档 / 回放 / 灯区校验</summary>
         <div class="row">
           <button class="mini" id="btnCfgCopy">复制配置</button>
           <button class="mini" id="btnCfgPaste">从框内导入</button>
@@ -240,6 +268,8 @@
           <button class="mini" id="btnZ12Add">记入第 12 区</button>
           <span style="flex:1"></span>
           <button class="mini" id="btnMacro">宏键试探</button>
+        </div>
+        <div class="row">
           <span class="val">逐 chain 验 <code>0x000001</code> 是否真不可寻址</span>
         </div>
         <div class="row" id="sessRow" hidden>
@@ -251,8 +281,12 @@
           <textarea id="cfgBox" spellcheck="false" placeholder="当前配置的 JSON 会填在这里。换台机器时，把那边的 JSON 贴进来，点「从框内导入」即可复刻模式 / 基色 / 亮度 / 节奏 / 灯区。"
                     style="flex:1;min-height:46px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.5"></textarea>
         </div>
-      </div>
+      </details>
+    </div>
+  </div>
 
+  <div class="grid">
+    <div>
       <div class="card" id="zoneCard">
         <h2><span id="zoneTitle">灯区 · 11 个可寻址位</span></h2>
         <div class="zones" id="zones"></div>
@@ -424,7 +458,7 @@
         <div class="log" id="log"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="devCard">
         <h2>设备</h2>
         <div class="devlist" id="devList">未连接。<br>点「连接设备」后会弹出浏览器选择框，可多选各个接口。</div>
         <div class="row" style="margin-top:13px">
@@ -434,7 +468,7 @@
         <pre class="probe" id="probeOut"></pre>
       </div>
 
-      <div class="card">
+      <div class="card" id="coverCard">
         <h2>设备覆盖</h2>
         <div class="devlist">
           <div class="devitem"><div class="devrow"><b>17 R4 笔记本内置灯</b><span class="tag">实抓</span></div>
@@ -494,7 +528,7 @@
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。
   </footer>
 </div>
-<script src="app.js?v=3.3.0" defer></script>
+<script src="app.js?v=3.4.0" defer></script>
 <script>
 /* 嵌入模式：切掉页头，并把真实内容高度回传给父页面，消除 iframe 内部滚动 */
 (function () {
