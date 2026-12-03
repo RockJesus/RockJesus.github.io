@@ -61,8 +61,17 @@
     { chain: 9,  mask: 0x000400, name: 'Tron 左' },
     { chain: 10, mask: 0x000800, name: 'Tron 右' },
     { chain: 11, mask: 0x001000, name: 'LCD 左缘' },
-    { chain: 12, mask: 0x002000, name: 'LCD 右缘' }
+    { chain: 12, mask: 0x002000, name: 'LCD · 右缘' }
   ];
+
+  /// 第 12 区候选：AWCC 自己的 device-init 里确实出现过 chain 1 · mask 0x000100（颜色 0000F0 / FF9900），
+  /// 而我方 11 区表里没有这一位；同一 mask 空间里 AWCC 还发过 chain 2 · 0x0FFEFF（除 bit8 外全灭）做清场，
+  /// 说明 bit8 是一个能单独控制的真实地址。它到底是 1×5 宏键还是别的灯，机器侧看不出来，只能点给人眼看。
+  /// 默认不并入灯区表；用户在页面上记下后才在下次加载时启用（localStorage，跨机不跟随）。
+  var Z12 = { chain: 1, mask: 0x000100, name: '第 12 区（候选）' };
+  var Z12_KEY = 'alienfx.z12.v1';
+  function z12Wanted() { try { return localStorage.getItem(Z12_KEY) === '1'; } catch (e) { return false; } }
+  if (z12Wanted()) ZONES.push(Z12);
 
   var SWATCHES = ['#a855f7', '#22d3ee', '#f472b6', '#4ade80', '#fbbf24', '#ffffff'];
 
@@ -1484,7 +1493,7 @@
     if (active && active.kind === KIND.MOUSE5A) return;
     if (active && (active.kind === KIND.V2 || active.kind === KIND.V5 || active.kind === KIND.V6 || active.kind === KIND.V7)) return;
     if (!active || active.kind === KIND.BUILTIN) {
-      elZoneTitle.textContent = '灯区 · 11 个可寻址位';
+      elZoneTitle.textContent = '灯区 · ' + ZONES.length + ' 个可寻址位';
       ZONES.forEach(function (z, i) {
         elZones.appendChild(zoneCard(
           z.name,
@@ -2043,6 +2052,56 @@
   }
 
   $('btnZoneCheck').addEventListener('click', function () { zoneCheck(); });
+
+  /* ---------- 第 12 区：试探 + 记入 ---------- */
+
+  /// 试探：先把 11 区全灭，再只点 chain 1 · mask 0x000100，保持 5 秒，最后复原当前模式。
+  /// 判定口径写进日志，三选一由此人能定：
+  ///   宏键那排亮 → 这一位就是第 12 区（1×5 宏键），点「记入第 12 区」变 12 区；
+  ///   别处亮     → 该位属于别的灯（键帽/电源键之类），需改归属再记；
+  ///   全没亮     → bit8 对本机不生效，11 区确实就是全部。
+  var z12Busy = false;
+  async function probeZone12() {
+    if (!active || active.kind !== KIND.BUILTIN) { log('第 12 区试探只对内置灯（17 R4）有意义 · 先连接', 'err'); return; }
+    if (z12Busy) return;
+    z12Busy = true;
+    var keepLoop = !!timer;
+    loopOff();
+    while (busy) await sleep(20);
+    busy = true;
+    $('btnZ12').disabled = true;
+    try {
+      await builtinSession(ZONES.map(function (z) { return colorFrame(z, [0, 0, 0]); }));
+      await builtinSession([colorFrame(Z12, [59, 130, 246])]);
+      log('第 12 区试探 · 只点 chain 1 · 0x000100（蓝）· 保持 5 秒 —— 抬头看 1×5 宏键那排', 'tx');
+      await sleep(5000);
+      log('判定：宏键亮 → 点「记入第 12 区」；别处亮 → 该位是别的灯，先别记；全没亮 → bit8 对本机不生效', 'dim');
+    } catch (e) {
+      log('第 12 区试探中断 · ' + (e && e.message ? e.message : e), 'err');
+    } finally {
+      busy = false;
+      $('btnZ12').disabled = false;
+      z12Busy = false;
+      applyOnce();
+      if (keepLoop) loopOn();
+    }
+  }
+
+  function syncZ12Btn() {
+    var on = z12Wanted();
+    $('btnZ12Add').textContent = on ? '移除第 12 区' : '记入第 12 区';
+    $('btnZ12Add').classList.toggle('pri', on);
+  }
+  function toggleZ12() {
+    try {
+      if (z12Wanted()) { localStorage.removeItem(Z12_KEY); log('已移除第 12 区 · 刷新后回到 11 区', 'dim'); }
+      else { localStorage.setItem(Z12_KEY, '1'); log('已记入第 12 区（chain 1 · 0x000100）· 刷新页面后灯区变 12 个', 'ok'); }
+    } catch (e) { log('本地存储不可写 · 无痕模式下记不住，本次刷新失效', 'err'); }
+    syncZ12Btn();
+  }
+  $('btnZ12').addEventListener('click', function () { probeZone12(); });
+  $('btnZ12Add').addEventListener('click', function () { toggleZ12(); });
+  syncZ12Btn();
 
   $('btnReplay').addEventListener('click', function () { replaySession(); });
 
