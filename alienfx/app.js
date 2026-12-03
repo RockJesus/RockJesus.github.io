@@ -1972,6 +1972,78 @@
     }
   }
 
+  /* ---------- 灯区表校验：拿 AWCC 自己抓的 device-init 反查我方 ZONES ---------- */
+
+  /// 口径：device-init 是 AWCC 下发真机时抓的 134 帧，里面所有 03 颜色帧就是「官方认为这台机器有哪些灯」。
+  ///   · 我方 ZONES 每条都能在抓帧里找到同 chain 同 mask 且有非黑颜色 → 有官方依据
+  ///   · 抓帧里有、我方没有 → 我方漏了地址（若在 chain 1 之类的低位上出现，就是第 12 区可寻址的线索）
+  ///   · 纯 00 00 00 的帧是清场/熄灭，不计灯区，单独统计
+  var zoneCheckBusy = false;
+  function hex6(n) { return '0x' + ('000000' + n.toString(16).toUpperCase()).slice(-6); }
+  function hex3(r, g, b) {
+    var h = function (v) { return ('0' + (v | 0).toString(16).toUpperCase()).slice(-2); };
+    return h(r) + h(g) + h(b);
+  }
+
+  async function zoneCheck() {
+    if (zoneCheckBusy) return;
+    zoneCheckBusy = true;
+    $('btnZoneCheck').disabled = true;
+    try {
+      var frames = await loadInit();
+      var n03 = 0, addr = {};
+      frames.forEach(function (f) {
+        if (f[0] !== 0x03 || f.length < 8) return;
+        n03++;
+        var ch = f[1], mk = (f[2] << 16) | (f[3] << 8) | f[4];
+        var k = ch + ':' + mk;
+        var a = addr[k];
+        if (!a) a = addr[k] = { chain: ch, mask: mk, n: 0, colors: [], black: true };
+        a.n++;
+        if (f[5] || f[6] || f[7]) {
+          a.black = false;
+          if (a.colors.length < 2) a.colors.push(hex3(f[5], f[6], f[7]));
+        }
+      });
+      var hit = 0, mineOnly = [], extra = [], blacks = [];
+      ZONES.forEach(function (z) {
+        var a = addr[z.chain + ':' + z.mask];
+        if (a && !a.black) hit++;
+        else mineOnly.push(z.chain + ' ' + z.name);
+      });
+      Object.keys(addr).forEach(function (k) {
+        var a = addr[k];
+        if (a.black) { blacks.push('chain ' + a.chain + ' · ' + hex6(a.mask) + ' ×' + a.n); return; }
+        var mine = ZONES.some(function (z) { return z.chain === a.chain && z.mask === a.mask; });
+        if (!mine) extra.push(a);
+      });
+
+      log('灯区表校验 · device-init ' + frames.length + ' 帧，其中 03 颜色帧 ' + n03 + ' 条', 'tx');
+      log('我方 ' + hit + '/' + ZONES.length + ' 区在 AWCC 抓帧里命中（同 chain 同 mask 且有非黑颜色）',
+          hit === ZONES.length ? 'ok' : 'warn');
+      extra.forEach(function (a) {
+        log('AWCC 另有 chain ' + a.chain + ' · ' + hex6(a.mask) + ' · ' + a.n + ' 帧 · ' + a.colors.join(' / ') +
+            ' —— 我方表里没有', 'warn');
+      });
+      if (mineOnly.length) log('我方有、抓帧里没见到非黑下发：' + mineOnly.join(' / '), 'dim');
+      if (blacks.length) log('熄灭帧（00 00 00，只清场不计灯区）：' + blacks.join(' / '), 'dim');
+      if (!extra.length) log('没有额外地址 · 11 区就是这台机器的完整可寻址集合', 'ok');
+      else {
+        var e = extra[0];
+        var probe = [0x03, e.chain, (e.mask >> 16) & 0xff, (e.mask >> 8) & 0xff, e.mask & 0xff, 0x00, 0x00, 0xff, 0, 0, 0]
+          .map(function (b) { return ('0' + b.toString(16).toUpperCase()).slice(-2); }).join(' ');
+        log('想确认就把这帧粘进试控台「帧内容」下发：' + probe + '（蓝）', 'dim');
+      }
+    } catch (e) {
+      log('灯区表校验失败 · ' + (e && e.message ? e.message : e), 'err');
+    } finally {
+      $('btnZoneCheck').disabled = false;
+      zoneCheckBusy = false;
+    }
+  }
+
+  $('btnZoneCheck').addEventListener('click', function () { zoneCheck(); });
+
   $('btnReplay').addEventListener('click', function () { replaySession(); });
 
   $('btnSessExport').addEventListener('click', async function () {
