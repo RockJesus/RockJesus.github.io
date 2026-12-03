@@ -408,6 +408,8 @@
     if (isMouse) {
       awLastRx = null;
       awLastRaw = '';
+      awSamples = [];
+      awRenderHist();
       awReadLine('回读：已连接 · 点「回读」取链路证据');
     }
     $('monCard').hidden = !isMon;
@@ -636,6 +638,8 @@
    * 用真实 RX 证明链路活着，而不是假装能读回固件里的灯效。 */
   var awLastRx = null;
   var awLastRaw = '';
+  var awSamples = [];
+  var AW_SAMPLE_MAX = 5;
 
   /// 解析 0x5A 回包：[LEN][5A][CMD][SUB][状态]…[A5]，LEN = 帧总长 - 1（与下发方向同构）
   function awParseRx(arr) {
@@ -660,6 +664,37 @@
 
   function awBytesHex(b) {
     return b < 16 ? '0' + b.toString(16).toUpperCase() : b.toString(16).toUpperCase();
+  }
+
+  function awHms() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+      + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+
+  /// 最近 5 次回读采样表：只关心 0x17/00 回包的负载字节怎么变
+  function awRenderHist() {
+    var box = $('awHist');
+    if (!box) return;
+    if (!awSamples.length) {
+      box.innerHTML = '<p class="val">采样：暂无。连上后每点一次「回读」记一条（最多 ' + AW_SAMPLE_MAX + ' 条）。</p>';
+      return;
+    }
+    var rows = awSamples.map(function (s) {
+      return '<tr><td>' + s.t + '</td><td>' + s.st + '</td><td>' + s.p + '</td><td>' + s.mark + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<table class="awHist"><thead><tr><th>时间</th><th>状态</th><th>负载</th><th>对比上次</th></tr></thead><tbody>'
+      + rows + '</tbody></table>'
+      + '<p class="val">最近 ' + awSamples.length + ' 次回读采样 · 新的一条在最上</p>';
+  }
+
+  function awHistText() {
+    if (!awSamples.length) return '';
+    var lines = ['# AW558 0x17/00 回读采样 · ' + awSamples.length + ' 条 · 最新在上'];
+    awSamples.forEach(function (s) {
+      lines.push(s.t + '  ' + s.raw + '  [' + s.st + '] (' + s.mark + ')');
+    });
+    return lines.join('\n');
   }
 
   function awReadLine(t) {
@@ -693,6 +728,34 @@
     if (!ok) awReadLine('回读：' + awLastRaw + '（剪贴板被拒，请手动选中）');
   }
 
+  /// 把最近 5 条采样整段粘出来：一次带走多帧，便于对照负载变化
+  async function awCopyHist() {
+    var txt = awHistText();
+    if (!txt) { awReadLine('回读：还没有采样，先连上设备点几次「回读」'); return; }
+    var ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(txt);
+        ok = true;
+      }
+    } catch (e) { ok = false; }
+    if (!ok) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e2) { ok = false; }
+    }
+    log('AW558 回读 · 复制最近 ' + awSamples.length + ' 条回包'
+      + (ok ? ' · 已写入剪贴板' : ' · 剪贴板被拒，请手动选中'), ok ? 'ok' : 'dim');
+    if (!ok) awReadLine('回读：复制被拒，采样见下方表格');
+  }
+
   async function awRead(label) {
     awStateLine();
     var out = $('awReadOut');
@@ -720,7 +783,11 @@
       }
       if (r.payload.length) awLastRx = r.payload.slice();
       awLastRaw = hexStr(r.raw);
-      var txt = pre + '回读：LEN 0x' + awBytesHex(r.len)
+      var mark = awSamples.length ? (awSamples[0].p === p ? '与上次相同' : '与上次不同') : '首条';
+      awSamples.unshift({ t: awHms(), st: awStName(r.st), p: p, raw: awLastRaw, mark: mark });
+      if (awSamples.length > AW_SAMPLE_MAX) awSamples.length = AW_SAMPLE_MAX;
+      awRenderHist();
+      var txt = pre + '回读：' + awHms() + ' · LEN 0x' + awBytesHex(r.len)
         + ' · CMD 0x' + awBytesHex(r.cmd) + '/0x' + awBytesHex(r.sub)
         + ' · ' + awStName(r.st)
         + ' · 负载 ' + p + diff;
@@ -1370,6 +1437,8 @@
     $('awCard').hidden = true;
     awLastRx = null;
     awLastRaw = '';
+    awSamples = [];
+    awRenderHist();
     awReadLine('回读：未连接');
     $('monCard').hidden = true;
     $('fxCard').hidden = false;
@@ -1542,6 +1611,8 @@
     });
     $('awRead').addEventListener('click', function () { awRead(); });
     $('awCopy').addEventListener('click', function () { awCopyRaw(); });
+    $('awCopyHist').addEventListener('click', function () { awCopyHist(); });
+    awRenderHist();
     awStateLine();
     $('awBlack').addEventListener('click', function () { awBlackout(); });
     $('awReset').addEventListener('click', function () { awReset(); });
