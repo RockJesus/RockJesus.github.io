@@ -614,7 +614,14 @@
       bright: parseInt($('brightness').value, 10) || 100,
       tempo: builtinTempo,
       gap: gapMs(),
-      frames: seq.map(function (f) { return f.slice(); })
+      // 按 sendOut 的补齐规则存「线上真实字节」：短帧（08 01 / 04 00 / 09 00 / 05 00）尾部补 00 到 output 长度，
+      // 否则导出文本与线上不一致，回放比对会出现「只差补位」的假差异
+      frames: seq.map(function (f) {
+        var L = Math.max(builtinLen(), f.length);
+        var a = new Array(L);
+        for (var i = 0; i < L; i++) a[i] = i < f.length ? f[i] : 0;
+        return a;
+      })
     };
   }
 
@@ -1899,7 +1906,7 @@
     L.push('# alienfx session · ' + lastSession.at);
     L.push('# mode=' + lastSession.mode + ' · base=' + lastSession.base + ' · bright=' + lastSession.bright + '%' +
            ' · tempo=' + lastSession.tempo + 'ms · gap=' + lastSession.gap + 'ms' +
-           ' · frames=' + lastSession.frames.length + '（output 11B，不含 Report ID 2）');
+           ' · frames=' + lastSession.frames.length + '（每行已补齐到 output 长度，尾部 00 为补位；不含 Report ID 2）');
     lastSession.frames.forEach(function (f, i) {
       L.push(('00' + (i + 1)).slice(-2) + ': ' + f.map(hexb).join(' '));
     });
