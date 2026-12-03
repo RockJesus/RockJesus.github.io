@@ -264,7 +264,12 @@
     return 64;
   }
 
+  /* Chrome 对 AW558 的 0x000C/0x01 只按 HID 描述符报 9B 输出报告，但这条接口实际接受 64B 长报告：
+   * IOKit 侧 maxOut=64、IOHIDDeviceOpen 与 64B 写都返回 success，网页把 0x5A 帧补到 64B 下发也都收到 0x41 ACK
+   * （关灯 / 恢复默认 / 性能 / DPI 均在 2026-12-03 实机验过）。所以 0x5A 族不看描述符长度，
+   * 只要这条集合有 output 或 feature 报告就按可写处理，真正能不能写交给 sendReport 的返回值判定。 */
   function writable(rec) {
+    if (rec.kind === KIND.MOUSE5A) return rec.out.length > 0 || rec.feat.length > 0;
     var need = needLen(rec.kind);
     return rec.out.some(function (r) { return r.bytes + 1 >= need; }) ||
            rec.feat.some(function (r) { return r.bytes + 1 >= need; });
@@ -328,7 +333,8 @@
         (r.vendorId !== VID ? '<span class="tag">0x' + r.vendorId.toString(16).toUpperCase() + '</span>' : '') +
         (r.writable === false ? '<span class="tag warn">只读</span>' : '') + '</div>' +
         '<div class="devsub">PID 0x' + r.pid.toString(16).toUpperCase() + ' · ' + (r.usage || '—') + ' · ' + KIND_LABEL[r.kind] + '</div>' +
-        '<div class="devsub">out ' + sizesSummary(r.out) + ' · feat ' + sizesSummary(r.feat) + '</div>';
+        '<div class="devsub">out ' + sizesSummary(r.out) + ' · feat ' + sizesSummary(r.feat) +
+        (r.kind === KIND.MOUSE5A ? ' · 0x5A 帧按 64B 下发' : '') + '</div>';
       row.addEventListener('click', function () { activate(r).catch(fail); });
       elPanel.appendChild(row);
     });
@@ -1114,7 +1120,9 @@
     if (!elProbe || !rows.length) return;
     var lines = ['接口体检 · ' + source + ' · ' + rows.length + ' 个入口'];
     rows.forEach(function (r) {
-      var tail = r.ok ? (r.writable ? ' · 可写' : ' · 只读（不带长报告）')
+      var tail = r.ok ? (r.writable
+                         ? (r.mouse ? ' · 可写（0x5A 帧按 64B 下发，描述符只报 9B）' : ' · 可写')
+                         : ' · 只读（不带长报告）')
                       : (r.sys ? ' · 系统独占集合（macOS 不允许打开，正常）' : ' · ' + r.err);
       lines.push((r.ok ? '✔ ' : '✘ ') + r.name + ' · ' + r.usage +
                  ' · out ' + r.out + ' · feat ' + r.feat + tail);
@@ -1132,7 +1140,7 @@
         usage: usageLabel(d),
         out: sizesSummary(reportSizes(d, 'outputReports')),
         feat: sizesSummary(reportSizes(d, 'featureReports')),
-        ok: false, writable: false, sys: systemOwned(d), err: ''
+        ok: false, writable: false, mouse: false, sys: systemOwned(d), err: ''
       };
       try {
         if (!d.opened) {
@@ -1147,6 +1155,7 @@
         var rec = await register(d);
         row.ok = true;
         row.writable = rec.writable;
+        row.mouse = rec.kind === KIND.MOUSE5A;
         recs.push(rec);
       } catch (e) {
         row.err = (e && e.message) ? e.message : String(e);
