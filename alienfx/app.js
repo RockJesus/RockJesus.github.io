@@ -168,7 +168,7 @@
       (dev.collections || []).forEach(function (col) {
         (col[which] || []).forEach(function (rep) {
           var bits = 0;
-          (rep.items || []).forEach(function (it) { bits += (it.reportCount || 0); });
+          (rep.items || []).forEach(function (it) { bits += (it.reportCount || 0) * (it.reportSize || 0); });
           out.push({ id: rep.reportId, bytes: bits > 0 ? Math.round(bits / 8) : 0 });
         });
       });
@@ -185,11 +185,11 @@
     var hit = { consumer64: false };
     (d.collections || []).forEach(function (col) {
       var outs = (col.outputReports || []).map(function (r) {
-        var bits = 0; (r.items || []).forEach(function (it) { bits += it.reportCount || 0; });
+        var bits = 0; (r.items || []).forEach(function (it) { bits += (it.reportCount || 0) * (it.reportSize || 0); });
         return Math.round(bits / 8) + 1;
       });
       var ins = (col.inputReports || []).map(function (r) {
-        var bits = 0; (r.items || []).forEach(function (it) { bits += it.reportCount || 0; });
+        var bits = 0; (r.items || []).forEach(function (it) { bits += (it.reportCount || 0) * (it.reportSize || 0); });
         return Math.round(bits / 8) + 1;
       });
       var big = outs.concat(ins).some(function (n) { return n >= 64; });
@@ -1462,11 +1462,11 @@
     lines.push('判定：' + KIND_LABEL[active.kind] + ' — ' + kindHint(active.kind));
     (active.dev.collections || []).forEach(function (col, i) {
       var outs = (col.outputReports || []).map(function (r) {
-        var bits = 0; (r.items || []).forEach(function (it) { bits += it.reportCount || 0; });
+        var bits = 0; (r.items || []).forEach(function (it) { bits += (it.reportCount || 0) * (it.reportSize || 0); });
         return (r.reportId || 0) + '→' + Math.round(bits / 8) + 'B';
       }).join(' ');
       var feats = (col.featureReports || []).map(function (r) {
-        var bits = 0; (r.items || []).forEach(function (it) { bits += it.reportCount || 0; });
+        var bits = 0; (r.items || []).forEach(function (it) { bits += (it.reportCount || 0) * (it.reportSize || 0); });
         return (r.reportId || 0) + '→' + Math.round(bits / 8) + 'B';
       }).join(' ');
       lines.push('#' + i + ' usage 0x' + (col.usagePage || 0).toString(16).toUpperCase() + '/' +
