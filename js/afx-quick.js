@@ -307,6 +307,29 @@
       if (elOpen) elOpen.setAttribute('title', '本页上方就是控制台');
       if (elOpen) elOpen.setAttribute('aria-label', '回到灯控面板');
       setState('本页已开', 'ready');
+      /* 本页虽然开着面板，但浏览器里没授权过任何设备时，说「本页已开」是虚的，
+         改成直说「无设备」，让人知道点面板去授权；面板里连上之后再翻回来 */
+      var recheckDev = function () {
+        var wait = function () { setState('无设备', 'idle'); };
+        if (!(navigator.hid && navigator.hid.getDevices)) { wait(); return; }
+        navigator.hid.getDevices().then(function (list) {
+          var hit = (list || []).some(function (x) {
+            return (x.vendorId === R4.vid && x.productId === R4.pid) ||
+                   (x.vendorId === MOUSE.vid && x.productId === MOUSE.pid);
+          });
+          setState(hit ? '本页已开' : '无设备', hit ? 'ready' : 'idle');
+        }).catch(wait);
+      };
+      recheckDev();
+      if (navigator.hid && navigator.hid.addEventListener) {
+        navigator.hid.addEventListener('connect', recheckDev);
+        navigator.hid.addEventListener('disconnect', recheckDev);
+      }
+      /* 面板那两枚连接键点过之后，授权设备才进 getDevices，隔一拍再读一次 */
+      document.addEventListener('click', function (ev) {
+        var t = ev.target && ev.target.closest ? ev.target.closest('#btnConnect, #btnConnectAll') : null;
+        if (t) setTimeout(recheckDev, 1500);
+      }, true);
     }
 
     setTab(card.getAttribute('data-dev') || 'r4');

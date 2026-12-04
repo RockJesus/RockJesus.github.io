@@ -8026,11 +8026,16 @@ html #rightside-config-show #mobile-toc-button{
 }
 .rj-aq-state::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 16%, transparent);
+}
+[data-state='ready'] .rj-aq-state::before {
+  box-shadow:
+    0 0 0 3px rgba(74, 222, 128, 0.16),
+    0 0 10px rgba(74, 222, 128, 0.9);
 }
 [data-state='ready'] .rj-aq-state {
   color: #4ade80;
@@ -8069,8 +8074,8 @@ html #rightside-config-show #mobile-toc-button{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 11px;
-  border-radius: 10px;
+  padding: 0 10px;
+  border-radius: 8px;
   border: 1px solid color-mix(in srgb, var(--rjp-white) 14%, transparent);
   background: color-mix(in srgb, var(--rjp-white) 7%, transparent);
   color: rgba(255, 255, 255, 0.72);
@@ -8087,13 +8092,14 @@ html #rightside-config-show #mobile-toc-button{
 }
 .rj-aq-conn:hover {
   color: #fff;
-  border-color: color-mix(in srgb, var(--rjp-white) 30%, transparent);
-  background: color-mix(in srgb, var(--rjp-white) 12%, transparent);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.075);
 }
 .rj-aq-conn.is-on {
   color: #4ade80;
-  border-color: color-mix(in srgb, #4ade80 42%, transparent);
-  background: color-mix(in srgb, #4ade80 12%, transparent);
+  border-color: rgba(74, 222, 128, 0.42);
+  background: rgba(74, 222, 128, 0.12);
+  box-shadow: 0 0 14px -6px rgba(74, 222, 128, 0.9);
 }
 .rj-aq-conn:disabled {
   opacity: 0.55;
@@ -8105,19 +8111,19 @@ html #rightside-config-show #mobile-toc-button{
 }
 .rj-aq-tabs {
   display: flex;
-  gap: 3px;
+  gap: 2px;
   margin: 0 0 11px;
   padding: 3px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--rjp-white) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rjp-white) 10%, transparent);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.026);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .rj-aq-tab {
   flex: 1;
   min-width: 0;
   padding: 4px 6px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 9px;
   background: transparent;
   color: rgba(255, 255, 255, 0.6);
   font-size: 10.5px;
@@ -8138,10 +8144,10 @@ html #rightside-config-show #mobile-toc-button{
 }
 .rj-aq-tab.is-on {
   color: #fff;
-  background: color-mix(in srgb, var(--rjp-white) 16%, transparent);
+  background: linear-gradient(120deg, rgba(168, 85, 247, 0.36), rgba(34, 211, 238, 0.2));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 28%, transparent),
-    0 1px 4px color-mix(in srgb, var(--rj-ink-shadow) 30%, transparent);
+    inset 0 0 0 1px rgba(168, 85, 247, 0.44),
+    0 8px 18px -14px rgba(168, 85, 247, 0.95);
 }
 .rj-aq-tab:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
@@ -8152,14 +8158,14 @@ html #rightside-config-show #mobile-toc-button{
 .rj-aq-presets {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 7px;
+  gap: 6px;
 }
 .rj-aq-sw {
   position: relative;
   aspect-ratio: 1 / 1;
   padding: 0;
-  border-radius: 11px;
-  border: 1px solid color-mix(in srgb, var(--rjp-white) 18%, transparent);
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--rjp-white) 26%, transparent), transparent 58%),
     var(--rj-aq-c);
@@ -8174,8 +8180,8 @@ html #rightside-config-show #mobile-toc-button{
               border-color var(--rj-dur-base) var(--rj-ease-out);
 }
 .rj-aq-sw:hover {
-  transform: translateY(-1px) scale(1.05);
-  border-color: color-mix(in srgb, var(--rjp-white) 42%, transparent);
+  transform: translateY(-1px) scale(1.04);
+  border-color: rgba(255, 255, 255, 0.34);
 }
 .rj-aq-sw:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
@@ -8191,13 +8197,12 @@ html #rightside-config-show #mobile-toc-button{
     #07070b;
   border-color: color-mix(in srgb, var(--rjp-white) 26%, transparent);
 }
-/* 选中：白环在外、色圆在内，中间留 1px 暗缝，色块本身的颜色不被吃掉 */
+/* 选中：与面板 .swatch.on 完全同一套——1px 白边 + 2px 紫环 + 紫晕 */
 .rj-aq-sw.is-on {
-  border-color: color-mix(in srgb, var(--rjp-white) 55%, transparent);
+  border-color: #fff;
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--rj-ink-shadow) 55%, transparent),
-    0 0 0 3.5px color-mix(in srgb, var(--rjp-white) 94%, transparent),
-    0 0 16px 1px color-mix(in srgb, var(--rj-aq-c) 55%, transparent),
+    0 0 0 2px rgba(168, 85, 247, 0.5),
+    0 0 14px -4px rgba(168, 85, 247, 0.8),
     inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 40%, transparent);
 }
 
@@ -8210,9 +8215,22 @@ html #rightside-config-show #mobile-toc-button{
 }
 .rj-aq-bri-k {
   flex: none;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.6px;
+  letter-spacing: 0.12em;
   color: var(--rj-text-dim);
+}
+/* 与面板区块小标题同一条竖标 */
+.rj-aq-bri-k::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 11px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #a855f7, #22d3ee);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
 }
 .rj-aq-range {
   flex: 1;
@@ -8227,38 +8245,41 @@ html #rightside-config-show #mobile-toc-button{
 .rj-aq-range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--rj-brand) 88%, transparent),
-    color-mix(in srgb, var(--rj-brand-2) 72%, transparent) 62%,
-    color-mix(in srgb, var(--rjp-white) 20%, transparent));
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.92), rgba(34, 211, 238, 0.92));
+  box-shadow: 0 0 12px -4px rgba(168, 85, 247, 0.85);
 }
 .rj-aq-range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 13px;
-  height: 13px;
-  margin-top: -4.5px;
-  border: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 50%;
-  background: var(--rjp-white);
+  background: radial-gradient(circle at 34% 28%, #fff, #ece0ff 46%, #cbb2ff);
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--rj-brand) 42%, transparent),
-    0 2px 6px color-mix(in srgb, var(--rj-ink-shadow) 34%, transparent);
+    0 0 0 3px rgba(168, 85, 247, 0.18),
+    0 0 14px rgba(168, 85, 247, 0.8);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.rj-aq-range:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 4px rgba(168, 85, 247, 0.22),
+    0 0 18px rgba(168, 85, 247, 1);
 }
 .rj-aq-range::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--rj-brand) 88%, transparent),
-    color-mix(in srgb, var(--rj-brand-2) 72%, transparent) 62%,
-    color-mix(in srgb, var(--rjp-white) 20%, transparent));
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.92), rgba(34, 211, 238, 0.92));
+  box-shadow: 0 0 12px -4px rgba(168, 85, 247, 0.85);
 }
 .rj-aq-range::-moz-range-thumb {
   width: 13px;
   height: 13px;
-  border: 0;
+  border: 1px solid #fff;
   border-radius: 50%;
-  background: var(--rjp-white);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rj-brand) 42%, transparent);
+  background: #e9dcff;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.85);
 }
 .rj-aq-bri-v {
   flex: none;
@@ -8329,6 +8350,41 @@ html #rightside-config-show #mobile-toc-button{
   margin: 0;
 }
 
+/* 与文章页灯控台面板统一：这张卡不跟侧栏其他卡同走「亮玻璃」，
+   改成面板同款的深色器材面（近黑底 + 紫青角光 + 细白描边），
+   它是侧栏里唯一一块「设备面板」，靠深色区分层级。 */
+html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick {
+  background-color: rgba(7, 7, 11, 0.88) !important;
+  /* 丝印网格只在上半区显影：最下面压一层同色渐变把网格盖掉 */
+  background-image:
+    radial-gradient(72% 46% at 6% -12%, rgba(168, 85, 247, 0.18), transparent 64%),
+    radial-gradient(58% 38% at 96% -10%, rgba(34, 211, 238, 0.12), transparent 66%),
+    linear-gradient(180deg, transparent 18%, rgba(7, 7, 11, 0.86) 76%),
+    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px) !important;
+  background-size: auto, auto, auto, 20px 20px, 20px 20px !important;
+  border-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(26px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(130%) !important;
+  box-shadow:
+    0 16px 36px -26px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick::before {
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.55) 18%, rgba(34, 211, 238, 0.4) 58%, transparent 88%);
+  opacity: 0.9;
+}
+html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, p, li, a, span) {
+  text-shadow: none;
+}
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick {
+  background-color: rgba(7, 7, 11, 0.88) !important;
+  box-shadow:
+    0 16px 36px -26px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
 /* 亮色模式：主题对 #aside-content 里的 .rj-lg--ultra 卡一律 `color: 墨色 !important`，
    可侧栏这块实际压在星空壁纸上（卡面仍是深玻璃），照它走就是深字压深底。
    这里按同样的选择器形状、同样的 !important 把字钉回浅色，状态点各态重述一遍。 */
@@ -8355,7 +8411,7 @@ html #rightside-config-show #mobile-toc-button{
     gap: 8px;
   }
   .rj-aq-sw {
-    border-radius: 12px;
+    border-radius: 10px;
   }
   .rj-aq-range {
     height: 26px;
