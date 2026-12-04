@@ -8074,6 +8074,52 @@ html #rightside-config-show #mobile-toc-button{
   50% { opacity: 1; transform: scale(1.15); }
 }
 
+/* 顶部分段：键盘 / 鼠标，一块色板轮流用，卡面几乎不长高 */
+.rj-aq-tabs {
+  display: flex;
+  gap: 3px;
+  margin: 0 0 11px;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rjp-white) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rjp-white) 10%, transparent);
+}
+.rj-aq-tab {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: color var(--rj-dur-base) var(--rj-ease-out),
+              background-color var(--rj-dur-base) var(--rj-ease-out),
+              box-shadow var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-tab:hover {
+  color: #fff;
+}
+.rj-aq-tab.is-on {
+  color: #fff;
+  background: color-mix(in srgb, var(--rjp-white) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 28%, transparent),
+    0 1px 4px color-mix(in srgb, var(--rj-ink-shadow) 30%, transparent);
+}
+.rj-aq-tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
+  outline-offset: 1px;
+}
+
 /* 12 色：6 × 2，AWCC 官方顺序（蓝 → 天蓝 → 黑 → 绿 → 橙 → 红 → 紫） */
 .rj-aq-presets {
   display: grid;
@@ -8274,32 +8320,9 @@ html #rightside-config-show #mobile-toc-button{
   color: #fff;
 }
 
-/* 卡底：两条降级的文字链 */
-.rj-aq-mini {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 11px;
-  font-size: 11px;
-  line-height: 1.4;
-}
-.rj-aq-mini a {
-  color: var(--rj-text-dim);
-  text-decoration: none !important;
-  border-bottom: 1px solid transparent;
-  transition: color var(--rj-dur-base) var(--rj-ease-out),
-              border-color var(--rj-dur-base) var(--rj-ease-out);
-}
-.rj-aq-mini a:hover {
-  color: var(--rj-text-strong);
-  border-bottom-color: color-mix(in srgb, var(--rj-brand) 50%, transparent);
-}
-.rj-aq-sep {
-  color: color-mix(in srgb, var(--rj-text-dim) 50%, transparent);
-}
-
 /* 灯控台文章页：本页就有面板，卡片只留一句「回到面板」，不再重复发包 */
 #rj-afx-quick.is-console .rj-aq-presets,
+#rj-afx-quick.is-console .rj-aq-tabs,
 #rj-afx-quick.is-console .rj-aq-bri {
   display: none;
 }
@@ -8310,14 +8333,8 @@ html #rightside-config-show #mobile-toc-button{
 /* 亮色模式：主题对 #aside-content 里的 .rj-lg--ultra 卡一律 `color: 墨色 !important`，
    可侧栏这块实际压在星空壁纸上（卡面仍是深玻璃），照它走就是深字压深底。
    这里按同样的选择器形状、同样的 !important 把字钉回浅色，状态点各态重述一遍。 */
-[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-mini, .rj-aq-mini a, .rj-aq-state) {
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-state, .rj-aq-tab, .rj-aq-open-t, .rj-aq-open-s, .rj-aq-open-go) {
   color: #fff !important;
-}
-[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-mini a {
-  color: rgba(255, 255, 255, 0.62) !important;
-}
-[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-sep {
-  color: rgba(255, 255, 255, 0.28) !important;
 }
 [data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-state {
   color: rgba(255, 255, 255, 0.72) !important;
