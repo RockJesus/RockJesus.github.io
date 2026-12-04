@@ -1,4 +1,4 @@
-/* FontAwesome 本地子集 v7.3.1 — 只含全站实际用到的图标，由 hatest_tmp/_fa/gen_subset.py 生成 */
+/* FontAwesome 本地子集 v7.3.1 — 只含全站实际用到的图标（含 fa-lightbulb \f0eb，供导航「灯控」使用），由 hatest_tmp/_fa/gen_subset.py 生成 */
 @font-face{font-family:"Font Awesome 7 Free";font-style:normal;font-weight:900;font-display:block;src:url(../fonts/fa-solid-900.woff2) format("woff2")}
 @font-face{font-family:"Font Awesome 7 Free";font-style:normal;font-weight:400;font-display:block;src:url(../fonts/fa-regular-400.woff2) format("woff2")}
 @font-face{font-family:"Font Awesome 7 Brands";font-style:normal;font-weight:400;font-display:block;src:url(../fonts/fa-brands-400.woff2) format("woff2")}
@@ -14,6 +14,7 @@
 @keyframes fa-shake{0%{transform:rotate(-15deg)}4%{transform:rotate(15deg)}8%{transform:rotate(-18deg)}12%{transform:rotate(14deg)}16%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}24%{transform:rotate(-6deg)}28%,100%{transform:rotate(0)}}
 .fa-fw{text-align:center;width:1.25em}
 .fa-lg{font-size:1.33333em;line-height:.75em;vertical-align:-.0667em}
+.fa-lightbulb:before{content:"\f0eb"}
 .fa-2x{font-size:2em}.fa-3x{font-size:3em}
 .fa-adjust:before{content:"\f042"}
 .fa-alipay:before{content:"\f642"}
