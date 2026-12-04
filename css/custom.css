@@ -2957,21 +2957,6 @@ a:hover { color: var(--rj-brand-2); }
   color: var(--rj-text-md);
 }
 
-/* —— 人生信条卡（#10）—— */
-.announcement_content.rj-creed {
-  font-size: 15px;
-  line-height: 1.8;
-  color: color-mix(in srgb, var(--rj-ink-text-blue) 88%, transparent);
-}
-.announcement_content.rj-creed b {
-  display: block;
-  margin-top: 6px;
-  font-size: 13px;
-  background: linear-gradient(135deg, var(--rj-brand), var(--rj-brand-2));
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent; color: transparent;
-}
-
 /* —— 3D 旋转地球（#9）—— */
 #rj-globe {
   position: relative;
@@ -5945,13 +5930,6 @@ html.rj-anim #aside-content .card-widget.rj-reveal.rj-in {
   -webkit-text-fill-color: currentColor;
   color: var(--rj-text-strong);
 }
-.announcement_content.rj-creed b {
-  background: none;
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  -webkit-text-fill-color: currentColor;
-  color: var(--rj-brand-3);
-}
 .rj-doubao-head span {
   background: none;
   -webkit-background-clip: border-box;
@@ -6488,17 +6466,13 @@ hr.hr-line-dashed,
    字重稍变就露出渐变的色带，缩放时还会出现毛边。全站只保留实色文字，
    品牌色需要强调时用「色相 + 字重」，不用渐变。
    --------------------------------------------------------------------------- */
-.announcement_content.rj-creed b,
 .rj-doubao-head span {
   background: none;
   -webkit-background-clip: border-box;
   background-clip: border-box;
   -webkit-text-fill-color: currentColor;
-}
-.announcement_content.rj-creed b {
-  color: var(--rj-brand-4);
+  color: var(--rj-text-strong);
   font-weight: 600;
-  letter-spacing: 0;
 }
 .rj-doubao-head span {
   color: var(--rj-text-strong);
@@ -8369,4 +8343,27 @@ html #rightside-config-show #mobile-toc-button{
   .rj-aq-open {
     padding: 11px 12px;
   }
+}
+
+/* —— 名片底部的人生信条（原独立卡并入）—— */
+.author-info__quote {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid color-mix(in srgb, var(--rjp-white) 10%, transparent);
+  text-align: center;
+}
+.author-info__quote-txt {
+  display: block;
+  font-size: 12px;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  color: var(--rj-text-md);
+}
+.author-info__quote b {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--rj-brand-4);
 }

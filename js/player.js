@@ -2016,26 +2016,6 @@
     });
   }
 
-  // —— 公告卡 → 人生信条 ——
-  function upgradeAnnouncement() {
-    document.querySelectorAll('.card-announcement').forEach(function (card) {
-      if (card.dataset.rjCreed) return;
-      card.dataset.rjCreed = '1';
-      var head = card.querySelector('.item-headline');
-      if (head) {
-        var ic = head.querySelector('i');
-        if (ic) ic.className = 'fas fa-quote-left';
-        var sp = head.querySelector('span');
-        if (sp) sp.textContent = '人生信条';
-      }
-      var content = card.querySelector('.announcement_content');
-      if (content) {
-        content.className = 'announcement_content rj-creed';
-        content.innerHTML = 'Life is all about the journey — 人生是一场旅行，保持热爱，奔赴山海。<b>∞ Keep exploring</b>';
-      }
-    });
-  }
-
   // —— 3D 旋转地球 + 访客国旗（Canvas 贴图球，IntersectionObserver 懒加载）——
   var rjGlobeDone = false;
   var rjCounted = false;   // 每次打开网站只统计一次（pjax 站内跳转不重复计）
@@ -2695,7 +2675,6 @@
     fixErrorImgRefs();
     upgradeRewardMenus();
     hydrateRewardPanel();
-    upgradeAnnouncement();
     initLogo();
     initGlobe();
     rjStats();
@@ -2714,7 +2693,6 @@
     fixErrorImgRefs();
     upgradeRewardMenus();
     hydrateRewardPanel();
-    upgradeAnnouncement();
     rjGlobeDone = false;
     initLogo();
     initGlobe();
