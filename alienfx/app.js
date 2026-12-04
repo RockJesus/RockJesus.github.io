@@ -573,7 +573,7 @@
 
   async function loadInit() {
     if (initFrames) return initFrames;
-    var res = await fetch('device-init.json', { cache: 'no-store' });
+    var res = await fetch('/alienfx/device-init.json', { cache: 'no-store' });
     if (!res.ok) throw new Error('device-init.json 读取失败: ' + res.status);
     initFrames = (await res.json()).frames || [];
     return initFrames;
