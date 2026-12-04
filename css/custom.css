@@ -8318,7 +8318,8 @@ html #rightside-config-show #mobile-toc-button{
   appearance: none;
   transition: color var(--rj-dur-base) var(--rj-ease-out),
               background-color var(--rj-dur-base) var(--rj-ease-out),
-              border-color var(--rj-dur-base) var(--rj-ease-out);
+              border-color var(--rj-dur-base) var(--rj-ease-out),
+              transform 0.12s ease;
 }
 .rj-aq-off:hover {
   color: #fff;
@@ -8328,6 +8329,16 @@ html #rightside-config-show #mobile-toc-button{
 .rj-aq-off:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
   outline-offset: 1px;
+}
+/* 按下去缩一下，下发成功后短暂变绿并写「已关」，1.4s 后回「全灭」 */
+.rj-aq-off:active {
+  transform: scale(0.96);
+}
+.rj-aq-off.is-done {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.42);
+  background: rgba(74, 222, 128, 0.12);
+  box-shadow: 0 0 14px -6px rgba(74, 222, 128, 0.9);
 }
 .rj-aq-off:disabled {
   opacity: 0.45;

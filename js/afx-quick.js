@@ -279,6 +279,19 @@
     finally { busy = false; syncConn(); }
   }
 
+  /* 全灭下发完把按钮字临时换成「已关」——灯灭了屏幕上看不出，得让手知道生效了 */
+  function flashOff() {
+    if (!elOff) return;
+    elOff.textContent = '已关';
+    elOff.classList.add('is-done');
+    window.clearTimeout(flashOff._t);
+    flashOff._t = window.setTimeout(function () {
+      if (!elOff) return;
+      elOff.textContent = '全灭';
+      elOff.classList.remove('is-done');
+    }, 1400);
+  }
+
   function apply(hex) {
     var bri = curBri();
     var which = cur;
@@ -429,6 +442,7 @@
           markSwatch('#000000');
           savePrefs(patch);
           setState('已连接', 'ready');
+          flashOff();
         });
       });
     }
