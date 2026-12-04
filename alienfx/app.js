@@ -238,9 +238,11 @@
     var line = document.createElement('div');
     line.innerHTML = '<span class="t">' + t + '</span> ' +
                      (cls ? '<span class="' + cls + '">' + msg + '</span>' : msg);
+    /* 只有本来就在底部时才跟随滚动：上翻查看旧记录时不被打断 */
+    var stick = elLog.scrollHeight - elLog.scrollTop - elLog.clientHeight < 48;
     elLog.appendChild(line);
     while (elLog.childNodes.length > 80) elLog.removeChild(elLog.firstChild);
-    elLog.scrollTop = elLog.scrollHeight;
+    if (stick) elLog.scrollTop = elLog.scrollHeight;
   }
   function setStatus(text, kind, meta) {
     elStatus.textContent = text;
