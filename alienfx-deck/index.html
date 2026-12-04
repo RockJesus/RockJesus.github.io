@@ -156,7 +156,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v3.7.0</span>
+    <span class="rj-afx-console__ver">v3.8.0</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -464,6 +464,28 @@
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace; transition:border-color .16s,box-shadow .16s}
 .afx-root input.dpiIn:focus{border-color:rgba(168,85,247,.6); box-shadow:0 0 0 3px rgba(168,85,247,.12)}
 .afx-root .dpiCell label{display:inline-flex; align-items:center; gap:3px; font-size:10.3px; color:var(--dim2)}
+/* 回读/体检拿到的「当前档位」高亮 */
+.afx-root .dpiCell.is-cur{padding:7px 9px; margin:-7px -9px; border-radius:10px;
+  background:rgba(168,85,247,.10); box-shadow:inset 0 0 0 1px rgba(168,85,247,.42)}
+.afx-root .dpiCell.is-cur span{color:#e9d5ff}
+.afx-root .dpiCell.is-cur span::after{content:" · 当前"; color:#22d3ee; letter-spacing:0}
+
+/* ---------- 能力体检表 ---------- */
+.afx-root .capBox{margin-top:10px}
+#afxRoot .capBox table{width:100%; border-collapse:collapse; font-size:11.4px}
+#afxRoot .capBox th{text-align:left; font-weight:600; font-size:9.8px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--dim2); padding:0 6px 6px; border-bottom:1px solid rgba(255,255,255,.10)}
+#afxRoot .capBox td{padding:6px; border-bottom:1px dashed rgba(255,255,255,.07); vertical-align:top}
+#afxRoot .capBox td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#c4b5fd; white-space:nowrap}
+#afxRoot .capBox td:last-child{color:var(--dim); font-size:11px}
+#afxRoot .capBox tbody tr:hover{background:rgba(168,85,247,.06)}
+.afx-root .capSt{display:inline-block; padding:1px 8px; border-radius:999px; font-size:10.4px; line-height:1.7;
+  border:1px solid transparent; white-space:nowrap}
+.afx-root .capSt.ok{color:#5eead4; background:rgba(34,211,238,.12); border-color:rgba(34,211,238,.34)}
+.afx-root .capSt.no{color:#9ca3af; background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.12)}
+.afx-root .capSt.warn{color:#fbbf24; background:rgba(251,191,36,.12); border-color:rgba(251,191,36,.32)}
+.afx-root .capSt.none{color:#c4b5fd; background:rgba(168,85,247,.12); border-color:rgba(168,85,247,.3)}
+.afx-root .capSt.off{color:#6b7280; background:rgba(255,255,255,.03); border-color:rgba(255,255,255,.08)}
 
 /* ---------- 工具折叠区 ---------- */
 .afx-root .tools{margin-top:12px; padding-top:10px; border-top:1px dashed rgba(255,255,255,.1)}
@@ -640,10 +662,11 @@
         <div class="afxh">AW558 · 0x5A 鼠标族（04CA:00A5）</div>
         <p class="hint">唯一可写接口是 <code>0x000C/0x01</code>（64B 输出报告）。同一只鼠标的 <code>0x0001/0x02</code>、<code>0x0001/0x06</code> 在 <strong>macOS</strong> 上被 IOKit 独占、浏览器打不开；在 <strong>Windows</strong> 上这两个集合能打开，但只读，写进去静默无 ACK（2026-12-03 实测）。</p>
         <div class="modes" id="awEffects"></div>
-        <p class="hint">AW558 固件只认这 6 种灯效。官方蓝不是独立灯效，而是常亮（mode 9）下的预设色 <code>#0000F0</code>：点「官方蓝」= 常亮 + 出厂蓝。旋转（mode 5）在本机型是空模式、下发即熄灯，已下线。</p>
+        <p class="hint">官方 8 种灯效，与 AlienMAC 的 <code>AW558Profile.Effect</code> 一一对齐。<strong>官方蓝</strong>是独立档（EffectID 19）：模式 9 + 固定 <code>#00F0F0</code>，不改「色 1」；<strong>旋转</strong>（EffectID 27）在元数据里实际下发 <code>mode 8 = RotaryRainbow</code>，和光谱一样走七彩帧。</p>
         <details class="fxnote">
           <summary>回读与回包怎么用</summary>
-          <p>固件没有灯效/亮度回读命令（<code>0x03</code> 族查询全回 <code>0xE0</code>、<code>0x12/00</code> 读 DPI 亦回 <code>0xE0</code>）；「回读」刷新的是面板里的下发状态，并发一条 <code>0x17/00</code> 按键状态查询，用真实 RX 验证链路。回包会拆成 <code>LEN / CMD / SUB / 状态 / 负载</code> 显示，并比对上次负载是否变化；负载字节的语义固件未公开，只作链路证据、不解读成按键。点「复制回包 hex」可把最近一次回包整帧原样复制出来。每点一次「回读」会把这次回包记进下方采样表（最多 5 条，新的一条在最上）：连上后按左/中/右键各点一次回读，再对照「负载」列，就能看出按键状态改的是哪几个字节；「复制最近 5 条」可把整段一次粘出来。</p>
+          <p>灯效/亮度<strong>没有</strong>回读：<code>0x03</code> 族查询全回 <code>0xE0</code>、<code>0x12/00</code> 读 DPI 也回 <code>0xE0</code>（2026-12-03 逐条实测）。真正带数据的只有 <code>0x17/00</code>：负载两个字节，<code>[0]</code> 是按键标志位（恒 <code>01</code>，按下松开都不变，不含按键）、<code>[1]</code> 是<strong>当前 DPI 档索引（0 基）</strong>，所以点「回读」会直接标出「当前第 N 档」，并高亮下方对应的 DPI 格。</p>
+          <p>回包形状 <code>[00][LEN] A5 [CMD][SUB] [状态] … [A5]</code>，<code>41</code> 成功、<code>E0</code> 不支持，3–5 ms 就回（中断输入，不是轮询）。回包会拆成 <code>LEN / CMD / SUB / 状态 / 负载</code> 显示，并比对上次负载是否变化。点「复制回包 hex」可把最近一次回包整帧原样复制；每点一次「回读」会记进下方采样表（最多 5 条，最新在最上）。</p>
         </details>
 
         <div class="row">
@@ -651,7 +674,7 @@
           <input type="color" id="awC1" value="#00f0f0">
           <label for="awC2">色 2</label>
           <input type="color" id="awC2" value="#f000f0">
-          <button class="mini" id="awOfficialBlue" title="常亮 + #0000F0">官方蓝</button>
+          <button class="mini" id="awOfficialBlue" title="独立档：模式 9 + 固定 #00F0F0">官方蓝</button>
         </div>
         <div class="val state" id="awState">当前：常亮 Color · #00F0F0 · 亮度 100% · 节奏 中</div>
 
@@ -678,6 +701,13 @@
         <div class="awHistBox" id="awHist"></div>
         <div class="val" id="awReadOut">回读：未连接</div>
 
+        <div class="afxh sub">能力体检</div>
+        <div class="row">
+          <button class="mini" id="awProbe">跑一遍 · 4 条只读</button>
+          <span class="hintline">只读探测，不改设备状态：41 支持 / E0 不支持 / 无回包</span>
+        </div>
+        <div class="capBox" id="awCap"><p class="val">未体检。点上面按钮对着真机跑一遍，看这台机器到底认哪几条命令。</p></div>
+
         <div class="afxh sub">性能</div>
         <div class="row">
           <label for="awRate">回报率</label>
@@ -686,13 +716,13 @@
           <select id="awSleep" class="sel"><option value="0">关</option><option value="1">10 分</option><option value="2">15 分</option><option value="3">30 分</option><option value="4">45 分</option><option value="5">60 分</option><option value="6">90 分</option></select>
           <label><input type="checkbox" id="awBreath" checked> 呼吸</label>
           <label for="awWelcome">开机灯效</label>
-          <select id="awWelcome" class="sel"><option value="0">光谱</option><option value="1">关闭</option></select>
+          <select id="awWelcome" class="sel"><option value="0">光谱</option><option value="1">关闭</option><option value="2">保持默认</option></select>
           <button class="mini" id="awPerf">下发</button>
         </div>
 
-        <div class="afxh sub">DPI · 五档</div>
+        <div class="afxh sub">DPI · 三档</div>
         <div class="row" id="awDpiRow"></div>
-        <div class="hintline" style="margin-top:6px">官方码表 200–5000（每 100 一档），超出按表末 5000 下发</div>
+        <div class="hintline" style="margin-top:6px">AW558 官方只有 3 档（默认 800/1600/3200）；协议里的 4/5 号槽是 Blackhand（AW958/959）的 9000/12000，本机固定关闭。码表 200–5000 每 100 一档。</div>
         <div class="row"><button class="mini" id="awDpiApply">下发 DPI</button></div>
       </div>
 
@@ -871,7 +901,7 @@
 </div>
   </div>
 </div>
-<script src="/alienfx/app.js?v=3.7.0" defer></script>
+<script src="/alienfx/app.js?v=3.8.0" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;

@@ -698,21 +698,26 @@
 
   /* ---------- AW558 鼠标族（0x5A 帧，AlienMAC 已实机验证） ---------- */
 
-  /// AW558 固件只认这 6 种 0x5A 灯效（mode 字节 = AWCC BacklitMode）。
-  /// 官方蓝 Static（EffectID 19）与常亮的 mode 9 完全同帧、配色也一样，已合并进常亮；
-  /// 旋转 Rotary（EffectID 27 → mode 5）在 AW558 上是空模式，AWCC6 元数据里也没有
-  /// Rotary 这个动画，真机下发后设备直接熄灯（2026-12-03 实测），已下线。
+  /// AW558 官方 8 种灯效（与 AlienMAC v2.21.5 的 AW558Profile.Effect 一一对齐）。
+  /// mode 字节 = AWCC BacklitMode，color = BacklitColor(0 Off / 1 单色 / 2 双色 / 3 七彩)。
+  /// 旋转 Rotary 的 EffectID 是 27，但 AWCC 元数据实际下发 wire mode 8（RotaryRainbow），
+  /// 早期按 mode 5 下发在本机型是空模式、会直接熄灯；v2.20.7 已按元数据修正。
   var AW_EFFECTS = [
-    { id: 1,  name: '渐变 Morph',   mode: 3, color: 2 },
-    { id: 2,  name: '脉冲 Pulse',   mode: 1, color: 1 },
-    { id: 4,  name: '常亮 Color',   mode: 9, color: 1 },
+    { id: 1,  name: '渐变 Morph',     mode: 3, color: 2 },
+    { id: 2,  name: '脉冲 Pulse',     mode: 1, color: 1 },
+    { id: 4,  name: '常亮 Color',     mode: 9, color: 1 },
     { id: 7,  name: '呼吸 Breathing', mode: 2, color: 1 },
-    { id: 8,  name: '光谱 Spectrum', mode: 4, color: 3 },
-    { id: 14, name: '烟花 Fireworks', mode: 6, color: 1 }
+    { id: 8,  name: '光谱 Spectrum',  mode: 4, color: 3 },
+    { id: 14, name: '烟花 Fireworks', mode: 6, color: 1 },
+    /* 官方蓝 Static：与常亮同一个 mode 9，但配色固定 00F0F0，不吃「色 1」 */
+    { id: 19, name: '官方蓝 Static',  mode: 9, color: 1, fixed: [0, 240, 240] },
+    /* 旋转 Rotary：和光谱一样走 03/03 七彩帧，mode 8 */
+    { id: 27, name: '旋转 Rotary',    mode: 8, color: 3 }
   ];
 
-  var AW_RAINBOW = [[255, 0, 0], [255, 128, 0], [255, 255, 0], [0, 255, 0],
-                    [0, 200, 255], [0, 0, 255], [160, 0, 255]];
+  /// 官方 Spectrum / Rotary 固定七彩（AWCC 元数据 0xFFFF0000 … 0xFF800080）
+  var AW_RAINBOW = [[255, 0, 0], [255, 165, 0], [255, 255, 0], [0, 128, 0],
+                    [0, 192, 255], [0, 0, 255], [128, 0, 128]];
 
   var DPI_CODES = [4, 6, 8, 11, 13, 15, 18, 20, 22, 25,
                    27, 29, 32, 34, 36, 39, 41, 43, 46, 48,
@@ -722,8 +727,9 @@
 
   var aw = { effect: 4, c1: [0, 240, 240], c2: [240, 0, 240], bri: 100, tempo: 1 };
 
-  /* 官方蓝 #0000F0 不是独立灯效：它和常亮（mode 9）完全同帧，所以只作为常亮下的预设色 */
-  var AW_OFFICIAL_BLUE = [0, 0, 240];
+  /* 出厂蓝 = 单色 00F0F0 + mode 9（AlienMAC 硬件验证）。#0000F0 只是 AWCC 12 个预设色之一，
+     不是「官方蓝」的配色，早期把它当出厂蓝是错的。 */
+  var AW_OFFICIAL_BLUE = [0, 240, 240];
 
   function awEff() {
     return AW_EFFECTS.filter(function (e) { return e.id === aw.effect; })[0] || AW_EFFECTS[2];
@@ -735,8 +741,13 @@
 
   function awStateLine() {
     var eff = awEff();
-    var s = eff.name + ' · ' + rgbHex(aw.c1);
-    if (eff.id === 1) s += ' / ' + rgbHex(aw.c2);
+    var s = eff.name + ' · ';
+    if (eff.fixed) s += rgbHex(eff.fixed) + '（固定）';
+    else if (eff.mode === 4 || eff.mode === 8) s += '七彩 7 色（固定）';
+    else {
+      s += rgbHex(aw.c1);
+      if (eff.id === 1) s += ' / ' + rgbHex(aw.c2);
+    }
     s += ' · 亮度 ' + aw.bri + '% · 节奏 ' + ['慢', '中', '快'][aw.tempo];
     var el = $('awState');
     if (el) el.textContent = '当前：' + s;
@@ -811,8 +822,10 @@
     if (!ready || !active || active.kind !== KIND.MOUSE5A) return;
     var eff = awEff();
     var frames = [];
+    /* 先颜色帧、后模式帧，与 AWCC 的下发顺序一致 */
     if (eff.id === 1) frames.push(mDual(aw.c1, aw.c2));
-    else if (eff.id === 8) frames.push(mSeven(AW_RAINBOW));
+    else if (eff.mode === 4 || eff.mode === 8) frames.push(mSeven(AW_RAINBOW));
+    else if (eff.fixed) frames.push(mSingle(eff.fixed));
     else frames.push(mSingle(aw.c1));
     frames.push(mModes(eff, aw.tempo));
     try { await mouseApply(frames, eff.name); setStatus('已下发 · ' + eff.name, 'on', 'AW558'); awStateLine(); }
@@ -943,6 +956,21 @@
     if (!ok) awReadLine('回读：复制被拒，采样见下方表格');
   }
 
+  /// 17/00 回包负载：[按键标志位(恒 01，不含按键)] [当前 DPI 档索引，0 基]
+  /// 结论来自 AlienMAC 真机 12000 点采样 + 按 DPI 键观察索引 01→02（2026-12-03）
+  function awDpiMark(slot) {
+    var cells = document.querySelectorAll('#awDpiRow .dpiCell');
+    [].forEach.call(cells, function (c, i) { c.classList.toggle('is-cur', i === slot); });
+  }
+
+  function awReadDpiSlot(r) {
+    if (!r || r.cmd !== 0x17 || r.sub !== 0x00 || !r.payload || r.payload.length < 2) return '';
+    var slot = r.payload[1];
+    if (slot > 4) return '';
+    awDpiMark(slot);
+    return ' · 当前第 ' + (slot + 1) + ' 档';
+  }
+
   async function awRead(label) {
     awStateLine();
     var out = $('awReadOut');
@@ -977,7 +1005,7 @@
       var txt = pre + '回读：' + awHms() + ' · LEN 0x' + awBytesHex(r.len)
         + ' · CMD 0x' + awBytesHex(r.cmd) + '/0x' + awBytesHex(r.sub)
         + ' · ' + awStName(r.st)
-        + ' · 负载 ' + p + diff;
+        + ' · 负载 ' + p + diff + awReadDpiSlot(r);
       if (out) out.textContent = txt;
       log('AW558 回读 · 0x17/00 回应 ' + hexStr(r.raw) + ' · ' + awStName(r.st) + diff, r.st === 0x41 ? 'ok' : 'dim');
     } catch (e) {
@@ -1000,16 +1028,103 @@
     } catch (e) { fail(e); }
   }
 
+  /// AW558 官方只有 3 档（DPI_1…3，默认 800/1600/3200）。协议里 5 个槽位仍在，
+  /// 但 4/5 号是 Blackhand（AW958/959）的 9000/12000 档，本机固定关闭、界面不显示。
   async function awDpi() {
-    var inputs = document.querySelectorAll('.dpiIn');
-    var flags = document.querySelectorAll('.dpiEn');
+    var inputs = document.querySelectorAll('#awDpiRow .dpiIn');
+    var flags = document.querySelectorAll('#awDpiRow .dpiEn');
     var frames = [];
+    var en = [];
     for (var i = 0; i < 5; i++) {
-      var v = parseInt(inputs[i].value, 10) || 800;
+      var has = i < inputs.length;
+      var v = has ? (parseInt(inputs[i].value, 10) || 800) : 3200;
       frames.push(mDpi(i, dpiCode(v), dpiCode(v)));
+      en.push(has && flags[i] && flags[i].checked ? 1 : 0);
     }
-    frames.push(mDpiEnable([].map.call(flags, function (c) { return c.checked ? 1 : 0; })));
+    frames.push(mDpiEnable(en));
     try { await mouseApply(frames, 'DPI'); } catch (e) { fail(e); }
+  }
+
+  /* ---------- AW558 能力体检 ---------- */
+  /* 4 条只读命令，全部在 AW558 真机上验过（AlienMAC v2.20.8/Docs/aw558-hardware-probe.md）。
+     回包状态：41 支持 / E0 设备没有这条命令 / 其它 失败 / 超时 无回包。 */
+  var AW_PROBES = [
+    { cmd: 0x17, sub: 0x00, name: '读按键状态', body: [0x5a, 0x17, 0x00] },
+    { cmd: 0x14, sub: 0x02, name: '读传感器参数', body: [0x5a, 0x14, 0x02],
+      note: '元数据没有 SensorParameter，LOD / 表面参数不可调' },
+    { cmd: 0x21, sub: 0x01, name: '读宏（前进键）', body: [0x5a, 0x21, 0x01, 0x00, 0x03],
+      note: '宏只能由主机侧保存，固件不支持回读' },
+    { cmd: 0x14, sub: 0x00, name: '表面校准', body: [0x5a, 0x14, 0x00],
+      note: '官方界面不提供，仅 Blackhand 系列有' }
+  ];
+
+  var AW_CAP_LABEL = { ok: '支持', no: '不支持', warn: '失败', none: '无回包', off: '未连接' };
+
+  function awCapCmd(p) { return awBytesHex(p.cmd) + '/' + awBytesHex(p.sub); }
+
+  function awRenderCap(rows, summary) {
+    var box = $('awCap');
+    if (!box) return;
+    var tr = rows.map(function (r) {
+      return '<tr><td>' + r.cmd + '</td><td>' + r.name + '</td>'
+        + '<td><span class="capSt ' + r.st + '">' + AW_CAP_LABEL[r.st] + '</span></td>'
+        + '<td>' + r.detail + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<table><thead><tr><th>命令</th><th>项目</th><th>结论</th><th>说明</th></tr></thead><tbody>'
+      + tr + '</tbody></table><p class="val">' + summary + '</p>';
+  }
+
+  async function awProbeAll() {
+    if (!ready || !active || active.kind !== KIND.MOUSE5A) {
+      awRenderCap(AW_PROBES.map(function (p) {
+        return { cmd: awCapCmd(p), name: p.name, st: 'off', detail: '先连接 AW558' };
+      }), '未连接，体检未执行');
+      return;
+    }
+    var rows = [];
+    for (var i = 0; i < AW_PROBES.length; i++) {
+      var p = AW_PROBES[i];
+      var row = { cmd: awCapCmd(p), name: p.name, st: 'none', detail: '' };
+      try {
+        var task = waitInput(400);
+        await mouseSend(mouseFrame(p.body));
+        var ev = await task;
+        if (!ev) {
+          row.st = 'none';
+          row.detail = '设备在，但这条命令没回话';
+        } else {
+          var arr = [];
+          for (var k = 0; k < Math.min(ev.data.byteLength, 16); k++) arr.push(ev.data.getUint8(k));
+          var r = awParseRx(arr);
+          if (r.st === 0x41) {
+            row.st = 'ok';
+            if (p.cmd === 0x17 && r.payload.length >= 2) {
+              awDpiMark(r.payload[1]);
+              row.detail = '当前第 ' + (r.payload[1] + 1) + ' 档';
+            } else row.detail = '回包 ' + hexStr(r.raw);
+          } else if (r.st === 0xe0) {
+            row.st = 'no';
+            row.detail = p.note || '设备没有这条命令';
+          } else {
+            row.st = 'warn';
+            row.detail = awStName(r.st) + ' · ' + hexStr(r.raw);
+          }
+        }
+      } catch (e) {
+        row.st = 'warn';
+        row.detail = e.message || String(e);
+      }
+      rows.push(row);
+      await sleep(40);
+    }
+    function cnt(st) { return rows.filter(function (r) { return r.st === st; }).length; }
+    var parts = [];
+    if (cnt('ok')) parts.push(cnt('ok') + ' 支持');
+    if (cnt('no')) parts.push(cnt('no') + ' 不支持');
+    if (cnt('warn')) parts.push(cnt('warn') + ' 失败');
+    if (cnt('none')) parts.push(cnt('none') + ' 无回包');
+    awRenderCap(rows, rows.length + ' 项：' + parts.join(' · '));
+    log('AW558 能力体检 · ' + parts.join(' · '), cnt('warn') ? 'dim' : 'ok');
   }
 
   async function awReset() {
@@ -1830,11 +1945,12 @@
 
     var row = $('awDpiRow');
     row.textContent = '';
-    [800, 1600, 3200, 9000, 12000].forEach(function (v, i) {
+    /* 只有 3 档：AW558 元数据 DPI_1…3，默认 800/1600/3200 */
+    [800, 1600, 3200].forEach(function (v, i) {
       var cell = document.createElement('div');
       cell.className = 'dpiCell';
       cell.innerHTML = '<span>DPI ' + (i + 1) + '</span>' +
-        '<input class="dpiIn" type="number" min="200" max="12000" step="100" value="' + v + '">' +
+        '<input class="dpiIn" type="number" min="200" max="5000" step="100" value="' + v + '">' +
         '<label style="font-size:10.5px;color:var(--dim2)"><input type="checkbox" class="dpiEn" checked> 启用</label>';
       row.appendChild(cell);
     });
@@ -1854,11 +1970,9 @@
     });
     $('awTempo').addEventListener('change', function (e) { aw.tempo = parseInt(e.target.value, 10); awStateLine(); });
     $('awApply').addEventListener('click', function () { awApply(); });
-    /* 官方蓝 = 常亮 + #0000F0：点一下等于把「常亮」预设成出厂蓝并立即下发 */
+    /* 官方蓝 = 独立灯效（EffectID 19，模式 9 + 固定 00F0F0），不吃「色 1」 */
     $('awOfficialBlue').addEventListener('click', function () {
-      aw.effect = 4;
-      aw.c1 = AW_OFFICIAL_BLUE.slice();
-      $('awC1').value = '#0000f0';
+      aw.effect = 19;
       markEffect();
       awStateLine();
       awApply();
@@ -1872,6 +1986,7 @@
     $('awReset').addEventListener('click', function () { awReset(); });
     $('awPerf').addEventListener('click', function () { awPerf(); });
     $('awDpiApply').addEventListener('click', function () { awDpi(); });
+    $('awProbe').addEventListener('click', function () { awProbeAll(); });
   })();
 
   /* ---------- 显示器面板 ---------- */
