@@ -7577,8 +7577,8 @@ html #rightside-config-show #mobile-toc-button{
 }
 
 /* 导航里的「灯控」：灯泡亮一点，和灯控台呼应 */
-#menus .menus_item > a[href="/alienfx-deck/"] i.fa-lightbulb,
-#sidebar-menus .menus_item > a[href="/alienfx-deck/"] i.fa-lightbulb {
+#nav #menus .menus_item > a[href="/alienfx-deck/"] .rj-nav-icon,
+#nav #sidebar-menus .menus_item > a[href="/alienfx-deck/"] .rj-nav-icon {
   color: var(--rj-accent-2);
   filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.55));
   animation: rj-afx-navlight 3.2s ease-in-out infinite;
@@ -7589,8 +7589,8 @@ html #rightside-config-show #mobile-toc-button{
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #menus .menus_item > a[href="/alienfx-deck/"] i.fa-lightbulb,
-  #sidebar-menus .menus_item > a[href="/alienfx-deck/"] i.fa-lightbulb {
+  #nav #menus .menus_item > a[href="/alienfx-deck/"] .rj-nav-icon,
+  #nav #sidebar-menus .menus_item > a[href="/alienfx-deck/"] .rj-nav-icon {
     animation: none !important;
   }
 }
