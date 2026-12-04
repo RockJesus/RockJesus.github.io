@@ -8011,8 +8011,11 @@ html #rightside-config-show #mobile-toc-button{
   color: var(--rj-brand-4);
 }
 .rj-aq-state {
-  margin-left: auto;
+  margin-left: 8px;
   display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   align-items: center;
   gap: 5px;
   flex: none;
@@ -8266,79 +8269,49 @@ html #rightside-config-show #mobile-toc-button{
   color: var(--rj-text-dim);
 }
 
-/* 入口：整行实心紫，是卡里唯一的强引导 */
+/* 入口：标题行右上角的小胶囊，替掉原先占一整行的紫色大按钮，省下约 52px 高度 */
 .rj-aq-open {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-top: 13px;
-  padding: 9px 11px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--rj-brand-3) 58%, transparent);
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--rj-brand) 80%, transparent),
-    color-mix(in srgb, var(--rj-brand-2) 62%, transparent));
-  box-shadow:
-    0 8px 20px color-mix(in srgb, var(--rj-brand) 28%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 30%, transparent);
-  text-decoration: none !important;
-  transition: transform var(--rj-dur-base) var(--rj-ease-out),
-              box-shadow var(--rj-dur-base) var(--rj-ease-out);
-}
-.rj-aq-open:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 12px 26px color-mix(in srgb, var(--rj-brand) 38%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 38%, transparent);
-}
-.rj-aq-open:active {
-  transform: translateY(0) scale(0.995);
-}
-.rj-aq-open-ico {
   flex: none;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--rjp-white) 92%, transparent);
-  color: var(--rj-brand-3);
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px 6px 2px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rj-brand-3) 44%, transparent);
+  background: color-mix(in srgb, var(--rj-brand) 26%, transparent);
+  text-decoration: none !important;
+  transition: background-color var(--rj-dur-base) var(--rj-ease-out),
+              border-color var(--rj-dur-base) var(--rj-ease-out);
 }
-.rj-aq-open-ico .rj-aq-svg {
-  width: 17px;
-  height: 17px;
+.rj-aq-open:hover {
+  border-color: color-mix(in srgb, var(--rj-brand-3) 70%, transparent);
+  background: color-mix(in srgb, var(--rj-brand) 44%, transparent);
 }
-.rj-aq-open-tx {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1;
-  min-width: 0;
+.rj-aq-open:active {
+  transform: scale(0.97);
+}
+.rj-aq-open:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
+  outline-offset: 1px;
 }
 .rj-aq-open-t {
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: 10.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
   color: #fff;
-}
-.rj-aq-open-s {
-  font-size: 10.6px;
-  line-height: 1.3;
-  color: color-mix(in srgb, var(--rjp-white) 78%, transparent);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .rj-aq-open-go {
   flex: none;
   display: inline-flex;
-  color: color-mix(in srgb, var(--rjp-white) 82%, transparent);
+  align-items: center;
+  color: color-mix(in srgb, var(--rjp-white) 78%, transparent);
   transition: transform var(--rj-dur-base) var(--rj-ease-out);
 }
 .rj-aq-open-go .rj-aq-svg {
-  width: 15px;
-  height: 15px;
+  width: 12px;
+  height: 12px;
 }
 .rj-aq-open:hover .rj-aq-open-go {
   transform: translateX(2px);
@@ -8355,14 +8328,11 @@ html #rightside-config-show #mobile-toc-button{
 #rj-afx-quick.is-console .rj-aq-devrow {
   margin: 0;
 }
-#rj-afx-quick.is-console .rj-aq-open {
-  margin-top: 0;
-}
 
 /* 亮色模式：主题对 #aside-content 里的 .rj-lg--ultra 卡一律 `color: 墨色 !important`，
    可侧栏这块实际压在星空壁纸上（卡面仍是深玻璃），照它走就是深字压深底。
    这里按同样的选择器形状、同样的 !important 把字钉回浅色，状态点各态重述一遍。 */
-[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-state, .rj-aq-tab, .rj-aq-conn, .rj-aq-open-t, .rj-aq-open-s, .rj-aq-open-go) {
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-state, .rj-aq-tab, .rj-aq-conn, .rj-aq-open, .rj-aq-open-t, .rj-aq-open-go) {
   color: #fff !important;
 }
 [data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-state {
@@ -8396,7 +8366,7 @@ html #rightside-config-show #mobile-toc-button{
     margin-top: -5.5px;
   }
   .rj-aq-open {
-    padding: 11px 12px;
+    padding: 3px 7px 3px 10px;
   }
 }
 

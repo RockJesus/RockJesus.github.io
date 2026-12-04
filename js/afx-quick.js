@@ -206,7 +206,7 @@
 
   function idleState() {
     var any = online('r4') ? 'r4' : (online('mouse') ? 'mouse' : null);
-    if (any) setState('已连接 · ' + label(any), 'ready');
+    if (any) setState('已连接', 'ready');
     else setState('未连接', 'idle');
   }
 
@@ -281,7 +281,7 @@
       await openDevice(which);
       if (which === 'r4') await paintR4(hex, bri);
       else await paintMouse(hex, bri);
-      setState('已连接 · ' + label(which), 'ready');
+      setState('已连接', 'ready');
     });
   }
 
@@ -303,8 +303,9 @@
     var onConsole = !!document.getElementById('afxRoot');
     card.classList.toggle('is-console', onConsole);
     if (onConsole) {
-      if (elOpenT) elOpenT.textContent = '回到灯控面板';
-      if (elOpenS) elOpenS.textContent = '本页上方就是控制台';
+      if (elOpenT) elOpenT.textContent = '回到面板';
+      if (elOpen) elOpen.setAttribute('title', '本页上方就是控制台');
+      if (elOpen) elOpen.setAttribute('aria-label', '回到灯控面板');
       setState('本页已开', 'ready');
     }
 
@@ -343,7 +344,7 @@
         run(async function () {
           setState('连接中…', 'connecting');
           await openDevice(which);
-          setState('已连接 · ' + label(which), 'ready');
+          setState('已连接', 'ready');
         });
       });
     }
@@ -374,7 +375,7 @@
           setState('发送中…', 'sending');
           if (which === 'r4') await sendOut([0x1c, v, 0x01]);
           else await paintMouse(activeHex(), v);
-          setState('已连接 · ' + label(which), 'ready');
+          setState('已连接', 'ready');
         });
       }, 170);
     });
@@ -388,7 +389,7 @@
         await openDevice(which);
         if (which === 'r4') await sendOut([0x1c, curBri(), 0x01]);
         else await paintMouse(activeHex(), curBri());
-        setState('已连接 · ' + label(which), 'ready');
+        setState('已连接', 'ready');
       });
     });
 
