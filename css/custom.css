@@ -8011,3 +8011,345 @@ html #rightside-config-show #mobile-toc-button{
   margin: 28px 0 10px;
 }
 .rj-deck-cta--inline { margin-top: 0; }
+
+/* ============================================================================
+   v3.9.3 · 侧栏「灯控台」卡
+   把上一版常驻的「快捷入口」换成灯控台手柄：12 个 AWCC 官方预设色 + 亮度滑杆 + 入口。
+   色块不描边太飘、描边太重又像表单，这里用「亮面玻璃球」：顶部一道高光 + 深色阴影压底，
+   选中的那个翻白描边并透出自己的色光，跟灯控台面板里的 swatch 是同一套语言。
+   文章归档 / 下载 EFI 降级为卡底两枚 11px 文字链。
+   ========================================================================== */
+/* 侧栏永远压在深色星空壁纸上，哪怕站点切到亮色模式也不跟随反色，
+   否则 12 个色块背后是深底、字却变成 #1d1d1f，整块糊掉 */
+#rj-afx-quick {
+  --rj-text-strong: #fff;
+  --rj-text-dim: rgba(255, 255, 255, 0.72);
+}
+#rj-afx-quick .item-headline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#rj-afx-quick .item-headline svg.rj-aq-hd {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--rj-brand-4);
+}
+.rj-aq-state {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--rj-text-dim);
+  white-space: nowrap;
+}
+.rj-aq-state::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 16%, transparent);
+}
+[data-state='ready'] .rj-aq-state {
+  color: #4ade80;
+}
+[data-state='connecting'] .rj-aq-state,
+[data-state='sending'] .rj-aq-state {
+  color: var(--rj-brand-3);
+}
+[data-state='sending'] .rj-aq-state::before,
+[data-state='connecting'] .rj-aq-state::before {
+  animation: rj-aq-pulse 0.9s ease-in-out infinite;
+}
+[data-state='error'] .rj-aq-state {
+  color: #f87171;
+}
+@keyframes rj-aq-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* 12 色：6 × 2，AWCC 官方顺序（蓝 → 天蓝 → 黑 → 绿 → 橙 → 红 → 紫） */
+.rj-aq-presets {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+.rj-aq-sw {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--rjp-white) 18%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--rjp-white) 26%, transparent), transparent 58%),
+    var(--rj-aq-c);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 34%, transparent),
+    0 2px 6px color-mix(in srgb, var(--rj-ink-shadow) 30%, transparent);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform var(--rj-dur-base) var(--rj-ease-out),
+              box-shadow var(--rj-dur-base) var(--rj-ease-out),
+              border-color var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-sw:hover {
+  transform: translateY(-1px) scale(1.05);
+  border-color: color-mix(in srgb, var(--rjp-white) 42%, transparent);
+}
+.rj-aq-sw:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
+  outline-offset: 2px;
+}
+.rj-aq-sw:active {
+  transform: scale(0.97);
+}
+/* 黑灯没有亮面可看，补一圈内描边，否则像破了个洞 */
+.rj-aq-sw[data-color='#000000'] {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--rjp-white) 16%, transparent), transparent 58%),
+    #07070b;
+  border-color: color-mix(in srgb, var(--rjp-white) 26%, transparent);
+}
+/* 选中：白环在外、色圆在内，中间留 1px 暗缝，色块本身的颜色不被吃掉 */
+.rj-aq-sw.is-on {
+  border-color: color-mix(in srgb, var(--rjp-white) 55%, transparent);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--rj-ink-shadow) 55%, transparent),
+    0 0 0 3.5px color-mix(in srgb, var(--rjp-white) 94%, transparent),
+    0 0 16px 1px color-mix(in srgb, var(--rj-aq-c) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 40%, transparent);
+}
+
+/* 亮度：滑杆轨道走品牌紫 → 白，拇指是白珠 + 紫晕，跟灯控台里的亮度条一致 */
+.rj-aq-bri {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+}
+.rj-aq-bri-k {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--rj-text-dim);
+}
+.rj-aq-range {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.rj-aq-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--rj-brand) 88%, transparent),
+    color-mix(in srgb, var(--rj-brand-2) 72%, transparent) 62%,
+    color-mix(in srgb, var(--rjp-white) 20%, transparent));
+}
+.rj-aq-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -4.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rjp-white);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--rj-brand) 42%, transparent),
+    0 2px 6px color-mix(in srgb, var(--rj-ink-shadow) 34%, transparent);
+}
+.rj-aq-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--rj-brand) 88%, transparent),
+    color-mix(in srgb, var(--rj-brand-2) 72%, transparent) 62%,
+    color-mix(in srgb, var(--rjp-white) 20%, transparent));
+}
+.rj-aq-range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rjp-white);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rj-brand) 42%, transparent);
+}
+.rj-aq-bri-v {
+  flex: none;
+  width: 34px;
+  text-align: right;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--rj-text-dim);
+}
+
+/* 入口：整行实心紫，是卡里唯一的强引导 */
+.rj-aq-open {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 13px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--rj-brand-3) 58%, transparent);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--rj-brand) 80%, transparent),
+    color-mix(in srgb, var(--rj-brand-2) 62%, transparent));
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--rj-brand) 28%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 30%, transparent);
+  text-decoration: none !important;
+  transition: transform var(--rj-dur-base) var(--rj-ease-out),
+              box-shadow var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-open:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 26px color-mix(in srgb, var(--rj-brand) 38%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 38%, transparent);
+}
+.rj-aq-open:active {
+  transform: translateY(0) scale(0.995);
+}
+.rj-aq-open-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rjp-white) 92%, transparent);
+  color: var(--rj-brand-3);
+}
+.rj-aq-open-ico .rj-aq-svg {
+  width: 17px;
+  height: 17px;
+}
+.rj-aq-open-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.rj-aq-open-t {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+}
+.rj-aq-open-s {
+  font-size: 10.6px;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--rjp-white) 78%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rj-aq-open-go {
+  flex: none;
+  display: inline-flex;
+  color: color-mix(in srgb, var(--rjp-white) 82%, transparent);
+  transition: transform var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-open-go .rj-aq-svg {
+  width: 15px;
+  height: 15px;
+}
+.rj-aq-open:hover .rj-aq-open-go {
+  transform: translateX(2px);
+  color: #fff;
+}
+
+/* 卡底：两条降级的文字链 */
+.rj-aq-mini {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 11px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.rj-aq-mini a {
+  color: var(--rj-text-dim);
+  text-decoration: none !important;
+  border-bottom: 1px solid transparent;
+  transition: color var(--rj-dur-base) var(--rj-ease-out),
+              border-color var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-mini a:hover {
+  color: var(--rj-text-strong);
+  border-bottom-color: color-mix(in srgb, var(--rj-brand) 50%, transparent);
+}
+.rj-aq-sep {
+  color: color-mix(in srgb, var(--rj-text-dim) 50%, transparent);
+}
+
+/* 灯控台文章页：本页就有面板，卡片只留一句「回到面板」，不再重复发包 */
+#rj-afx-quick.is-console .rj-aq-presets,
+#rj-afx-quick.is-console .rj-aq-bri {
+  display: none;
+}
+#rj-afx-quick.is-console .rj-aq-open {
+  margin-top: 0;
+}
+
+/* 亮色模式：主题对 #aside-content 里的 .rj-lg--ultra 卡一律 `color: 墨色 !important`，
+   可侧栏这块实际压在星空壁纸上（卡面仍是深玻璃），照它走就是深字压深底。
+   这里按同样的选择器形状、同样的 !important 把字钉回浅色，状态点各态重述一遍。 */
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-mini, .rj-aq-mini a, .rj-aq-state) {
+  color: #fff !important;
+}
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-mini a {
+  color: rgba(255, 255, 255, 0.62) !important;
+}
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-sep {
+  color: rgba(255, 255, 255, 0.28) !important;
+}
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-state {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick[data-state='ready'] .rj-aq-state {
+  color: #4ade80 !important;
+}
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick[data-state='connecting'] .rj-aq-state,
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick[data-state='sending'] .rj-aq-state {
+  color: var(--rj-brand-3) !important;
+}
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick[data-state='error'] .rj-aq-state {
+  color: #f87171 !important;
+}
+
+/* 手机：色块放宽到接近 44px 触控，滑杆加高 */
+@media (max-width: 768px) {
+  .rj-aq-presets {
+    gap: 8px;
+  }
+  .rj-aq-sw {
+    border-radius: 12px;
+  }
+  .rj-aq-range {
+    height: 26px;
+  }
+  .rj-aq-range::-webkit-slider-thumb {
+    width: 15px;
+    height: 15px;
+    margin-top: -5.5px;
+  }
+  .rj-aq-open {
+    padding: 11px 12px;
+  }
+}
