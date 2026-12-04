@@ -8051,6 +8051,13 @@ html #rightside-config-show #mobile-toc-button{
 [data-state='error'] .rj-aq-state {
   color: #f87171;
 }
+/* 这个浏览器没有 WebHID：不是「没插设备」，是根本开不了口，字要更淡，别引导人去点 */
+[data-state='off'] .rj-aq-state {
+  color: color-mix(in srgb, var(--rj-text-dim) 78%, transparent);
+}
+[data-state='off'] .rj-aq-state::before {
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+}
 @keyframes rj-aq-pulse {
   0%, 100% { opacity: 0.35; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1.15); }
@@ -8289,6 +8296,63 @@ html #rightside-config-show #mobile-toc-button{
   font-variant-numeric: tabular-nums;
   color: var(--rj-text-dim);
 }
+/* 全灭：亮度行尾的小哑光胶囊，与「连接」同尺寸；两路一起关灯，省得进面板 */
+.rj-aq-off {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--rjp-white) 14%, transparent);
+  background: color-mix(in srgb, var(--rjp-white) 6%, transparent);
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: color var(--rj-dur-base) var(--rj-ease-out),
+              background-color var(--rj-dur-base) var(--rj-ease-out),
+              border-color var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-off:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.075);
+}
+.rj-aq-off:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
+  outline-offset: 1px;
+}
+.rj-aq-off:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 无 WebHID（Safari / Firefox / 手机内置浏览器）：整套控件置灰，
+   不然点下去只会在 3 秒后弹一句「换 Chrome」，看着像坏按钮 */
+#rj-afx-quick.is-nohid .rj-aq-sw,
+#rj-afx-quick.is-nohid .rj-aq-conn,
+#rj-afx-quick.is-nohid .rj-aq-off,
+#rj-afx-quick.is-nohid .rj-aq-range {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+#rj-afx-quick.is-nohid .rj-aq-sw:hover {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+#rj-afx-quick.is-nohid .rj-aq-range:hover::-webkit-slider-thumb {
+  transform: none;
+  box-shadow:
+    0 0 0 3px rgba(168, 85, 247, 0.18),
+    0 0 14px rgba(168, 85, 247, 0.8);
+}
 
 /* 入口：标题行右上角的小胶囊，替掉原先占一整行的紫色大按钮，省下约 52px 高度 */
 .rj-aq-open {
@@ -8388,7 +8452,7 @@ html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headl
 /* 亮色模式：主题对 #aside-content 里的 .rj-lg--ultra 卡一律 `color: 墨色 !important`，
    可侧栏这块实际压在星空壁纸上（卡面仍是深玻璃），照它走就是深字压深底。
    这里按同样的选择器形状、同样的 !important 把字钉回浅色，状态点各态重述一遍。 */
-[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-state, .rj-aq-tab, .rj-aq-conn, .rj-aq-open, .rj-aq-open-t, .rj-aq-open-go) {
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-state, .rj-aq-tab, .rj-aq-conn, .rj-aq-off, .rj-aq-open, .rj-aq-open-t, .rj-aq-open-go) {
   color: #fff !important;
 }
 [data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-state {
