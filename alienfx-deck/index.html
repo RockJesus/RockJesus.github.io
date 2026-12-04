@@ -156,7 +156,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v3.9.1</span>
+    <span class="rj-afx-console__ver">v3.9.2</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -541,6 +541,7 @@
 .afx-root details.cardFold[open] > summary::after{transform:rotate(45deg)}
 .afx-root details.cardFold > summary:hover{color:#dcdcef}
 .afx-root details.cardFold .foldBody{padding:0 17px 15px}
+.afx-root details.cardFold .foldBody .notes{margin-top:0}
 .afx-root .tools .row{margin-top:9px}
 .afx-root textarea{width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.4px;
   line-height:1.65; color:#dcdcf0; background:rgba(0,0,0,.4); border:1px solid var(--line2); border-radius:10px;
@@ -825,8 +826,9 @@ KEY 05</textarea>
         </div>
       </div>
 
-      <div class="card" id="tryCard">
-        <div class="afxh">试控台 · 没有公开帧格式的机型</div>
+      <details class="card cardFold" id="tryCard">
+        <summary>试控台 · 没有公开帧格式的机型</summary>
+        <div class="foldBody">
         <div class="hintline" style="line-height:1.7;margin-bottom:6px">
           台式机（Aurora）、耳机、其它型号键鼠没有已验证的线协议时，在这里手动指定协议族后直接发帧；
           出结果把日志贴回来就能固化成正式面板。
@@ -881,7 +883,8 @@ KEY 05</textarea>
           <button class="mini" id="tryRead">读 feature</button>
         </div>
         <pre class="probe" id="tryOut"></pre>
-      </div>
+        </div>
+      </details>
 
       <details class="card cardFold" id="protoCard">
         <summary>协议谱系 · 已按版本落地</summary>
@@ -915,23 +918,29 @@ KEY 05</textarea>
     </div>
 
     <div>
-      <div class="card" id="logCard">
-        <div class="afxh">会话日志<span class="hintline" style="margin-left:auto;font-size:10.6px">最近 80 条 · 上翻不打断</span></div>
-        <div class="log" id="log"></div>
-      </div>
+      <details class="card cardFold" id="logCard">
+        <summary>会话日志</summary>
+        <div class="foldBody">
+          <div class="hintline" style="font-size:10.6px;margin-bottom:8px">最近 80 条 · 上翻不打断</div>
+          <div class="log" id="log"></div>
+        </div>
+      </details>
 
-      <div class="card" id="devCard">
-        <div class="afxh">设备</div>
+      <details class="card cardFold" id="devCard">
+        <summary>设备</summary>
+        <div class="foldBody">
         <div class="devlist" id="devList">未连接。<br>点「连接设备」后会弹出浏览器选择框，可多选各个接口。</div>
         <div class="row" style="margin-top:13px">
           <button class="mini" id="btnProbe" disabled>探测接口</button>
           <button class="mini" id="btnScan" disabled>逐区扫描</button>
         </div>
         <pre class="probe" id="probeOut"></pre>
-      </div>
+        </div>
+      </details>
 
-      <div class="card" id="coverCard">
-        <div class="afxh">设备覆盖</div>
+      <details class="card cardFold" id="coverCard">
+        <summary>设备覆盖</summary>
+        <div class="foldBody">
         <div class="devlist">
           <div class="devitem"><div class="devrow"><b>17 R4 笔记本内置灯</b><span class="tag">实抓</span></div>
             <div class="devsub">187C:0530 · APIv3 12B · 11 灯区</div></div>
@@ -956,9 +965,13 @@ KEY 05</textarea>
           <div class="devitem"><div class="devrow"><b>Aurora R7 / 耳机 / 其它型号</b><span class="tag">试控</span></div>
             <div class="devsub">ACPI 或帧未知 → 试控台手动发帧</div></div>
         </div>
-      </div>
+        </div>
+      </details>
 
-      <div class="notes">
+      <details class="card cardFold" id="noteCard">
+        <summary>说明 · 浏览器 / 占用 / 协议 / 外设</summary>
+        <div class="foldBody">
+        <div class="notes">
         <div class="note">
           <b>浏览器</b>
           <p>仅 Chromium 系（Chrome / Edge / Opera）支持 WebHID，需 <em>HTTPS</em> 与用户点击。</p>
@@ -975,7 +988,9 @@ KEY 05</textarea>
           <b>外设</b>
           <p>AW558 的 <em>0x5A 帧</em>取自 AlienMAC 实机记录（灯控通道 000C/01）；其余 7 族帧取自 <em>AlienFX-SDK</em>（T-Troll/alien-tools）与 OpenRGB，网页侧尚未覆盖全部真机组合。</p>
         </div>
-      </div>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -988,9 +1003,10 @@ KEY 05</textarea>
     <a target="_blank" rel="noopener" href="https://github.com/CalcProgrammer1/OpenRGB/tree/master/Controllers/AlienwareMonitorController">AlienwareMonitorController</a>；
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。</div>
 </div>
+
   </div>
 </div>
-<script src="/alienfx/app.js?v=3.9.1" defer></script>
+<script src="/alienfx/app.js?v=3.9.2" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;
