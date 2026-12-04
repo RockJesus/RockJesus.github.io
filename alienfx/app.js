@@ -7,6 +7,10 @@
 (function () {
   'use strict';
 
+  /* 同一页只跑一次：pjax 重进或脚本被重复引入时，直接退出，避免灯效按钮 / DPI 格被追加两遍 */
+  if (window.__afxConsoleBooted) return;
+  window.__afxConsoleBooted = true;
+
   var VID = 0x187c;
   var PID_R4 = 0x0530;
   var REPORT_ID = 0x02;
@@ -1807,6 +1811,7 @@
 
   (function buildAwPanel() {
     var box = $('awEffects');
+    box.textContent = '';
     AW_EFFECTS.forEach(function (eff) {
       var b = document.createElement('button');
       b.textContent = eff.name;
@@ -1822,6 +1827,7 @@
     });
 
     var row = $('awDpiRow');
+    row.textContent = '';
     [800, 1600, 3200, 9000, 12000].forEach(function (v, i) {
       var cell = document.createElement('div');
       cell.className = 'dpiCell';
