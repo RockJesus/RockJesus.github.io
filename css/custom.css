@@ -8359,14 +8359,6 @@ html #rightside-config-show #mobile-toc-button{
   letter-spacing: 0.01em;
   color: var(--rj-text-md);
 }
-.author-info__quote b {
-  display: block;
-  margin-top: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--rj-brand-4);
-}
 
 /* —— 侧栏卡片组取消 sticky ——
    这一列现在远超一屏（名片 + 顶栏卡 + 全球访客 + 目录），sticky 一粘住，
