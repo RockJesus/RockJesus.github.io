@@ -47,7 +47,7 @@
   var MOUSE_MIN = 0;      /* 固件没有独立亮度命令，0% 即 RGB 全 0 = 熄灯 */
   var MOUSE_GAP = 24;     /* app.js mouseApply 的帧间空档 */
 
-  var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null;
+  var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null, elConn = null;
   var devR4 = null, devMouse = null, busy = false, briTimer = 0, cur = 'r4';
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -181,6 +181,18 @@
     if (!elState) return;
     elState.textContent = text;
     if (card) card.setAttribute('data-state', kind || 'idle');
+    syncConn();
+  }
+
+  /* 连接按钮跟着当前设备走：未连 → 连接，已连 → 断开 */
+  function syncConn() {
+    if (!elConn) return;
+    var on = online(cur);
+    elConn.textContent = on ? '断开' : '连接';
+    elConn.classList.toggle('is-on', on);
+    elConn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    elConn.setAttribute('aria-label', (on ? '断开' : '连接') + label(cur));
+    elConn.disabled = !!busy;
   }
 
   function online(which) {
@@ -244,6 +256,7 @@
     }
     if (elBri) elBri.min = String(cur === 'r4' ? BRIGHT_MIN : MOUSE_MIN);
     restore();
+    syncConn();
   }
 
   function fail(e) {
@@ -257,7 +270,7 @@
     busy = true;
     try { await fn(); }
     catch (e) { fail(e); }
-    finally { busy = false; }
+    finally { busy = false; syncConn(); }
   }
 
   function apply(hex) {
@@ -285,6 +298,7 @@
     elOpenT = elOpen ? elOpen.querySelector('.rj-aq-open-t') : null;
     elOpenS = elOpen ? elOpen.querySelector('.rj-aq-open-s') : null;
     elTabs = document.getElementById('rjAqTabs');
+    elConn = document.getElementById('rjAqConn');
 
     var onConsole = !!document.getElementById('afxRoot');
     card.classList.toggle('is-console', onConsole);
@@ -311,6 +325,26 @@
         var b = ev.target.closest ? ev.target.closest('.rj-aq-tab') : null;
         if (!b || b.classList.contains('is-on')) return;
         setTab(b.getAttribute('data-dev'));
+      });
+    }
+
+    if (elConn) {
+      elConn.addEventListener('click', function () {
+        if (busy) return;
+        var which = cur;
+        if (online(which)) {
+          var d = which === 'r4' ? devR4 : devMouse;
+          try { if (d && d.close) d.close(); } catch (e) { /* 设备先拔了就算了 */ }
+          if (which === 'r4') devR4 = null; else devMouse = null;
+          idleState();
+          syncConn();
+          return;
+        }
+        run(async function () {
+          setState('连接中…', 'connecting');
+          await openDevice(which);
+          setState('已连接 · ' + label(which), 'ready');
+        });
       });
     }
 
