@@ -1,4 +1,4 @@
-/* 侧栏「灯控台」快捷卡 · 预设 / 亮度 / 入口（键盘 17 R4 + 鼠标 AW558）
+/* 侧栏「灯控台」快捷卡 · 预设 / 亮度 / 入口（键盘 17 R4 + 鼠标 AW558 + 显示器 AW3423DWF）
  *
  * 为什么单独一支：灯控台 app.js 是 108KB 的单页控制台，绑了一整套面板 DOM，
  * 不能挂到全站每个页面。侧栏只需要「一键换色 + 拉亮度」这两件事，所以这里只带两条最小写链路，
@@ -12,8 +12,13 @@
  *     颜色 03 01 <r> <g> <b>          —— 亮度靠 RGB 直接缩放出效果（固件没有独立亮度命令）
  *     模式 03 04 09 00 01 01 00 01    —— mode 9 常亮 + color 1 单色，与 app.js awApply 同序
  *
+ *   AW3423DWF 显示器（187C:100E，APIv9 / 192B Output）
+ *     登录 40 E1 01 → 收回包算 key → 40 E1 02 + key@64
+ *     上色 40 C6 … 51 87 D0 04 / ledId / RGB / 64 / id2，三区（Logo·编号·电源键）
+ *     登录要等 inputreport 回包，所以这支脚本给它挂了 inputreport 监听
+ *
  * 选色后把 base/bright 合并进 alienfx.prefs.v1（灯控台读同一份键）；
- * AW558 另存 baseMouse/brightMouse，键名对 app.js 无副作用。
+ * AW558 另存 baseMouse/brightMouse，显示器另存 baseMon/brightMon，键名对 app.js 无副作用。
  *
  * 权限：WebHID 的授权按源记忆，点一次色块允许后，同源页面不必再弹窗。
  */
@@ -47,8 +52,15 @@
   var MOUSE_MIN = 0;      /* 固件没有独立亮度命令，0% 即 RGB 全 0 = 熄灯 */
   var MOUSE_GAP = 24;     /* app.js mouseApply 的帧间空档 */
 
+  /* ---------- AW3423DWF 显示器（187C:100E，OpenRGB 登录握手） ---------- */
+  var MON = { vid: 0x187c, pid: 0x100e };
+  var MON_MIN = 0;        /* 协议没有亮度命令，同样按 RGB 缩放 */
+  var MON_IDS = [0x01, 0x02, 0x08];   /* 背面 Logo / 编号灯 / 电源键 */
+  var MON_KEY = [0xf5, 0x3f, 0xc1, 0x39, 0x44, 0x3a, 0x31, 0x79, 0x0d, 0xb1, 0x82, 0x76];
+
   var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null, elConn = null, elOff = null;
-  var devR4 = null, devMouse = null, busy = false, briTimer = 0, cur = 'r4';
+  var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, cur = 'r4';
+  var monPending = null;   /* 显示器登录要等一条输入回包 */
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -148,10 +160,127 @@
     await mouseSend(mouseModes());
   }
 
+  /* ---------- 显示器下发（与 app.js monSendColor 逐字节一致） ---------- */
+
+  async function monWrite(buf) {
+    await devMon.sendReport(0, buf);
+  }
+
+  function waitMon(ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var t = setTimeout(function () {
+        if (done) return;
+        done = true;
+        monPending = null;
+        resolve(null);
+      }, ms);
+      monPending = function (ev) {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        resolve(ev);
+      };
+    });
+  }
+
+  /* 有 inputreport 就用它，收不到再试 feature 回读 */
+  async function monResponse() {
+    var ev = await waitMon(400);
+    if (ev) {
+      var v = ev.data, arr = [];
+      for (var i = 0; i < Math.min(v.byteLength, 17); i++) arr.push(v.getUint8(i));
+      return arr;
+    }
+    try {
+      var r = await devMon.receiveFeatureReport(0);
+      if (r && r.byteLength) {
+        var a2 = [];
+        for (var j = 0; j < Math.min(r.byteLength, 17); j++) a2.push(r.getUint8(j));
+        return a2;
+      }
+    } catch (e) { /* 无 feature 回读 */ }
+    return null;
+  }
+
+  /* OpenRGB GenerateKey：OEM 表展开 8 字节种子 + 回包奇偶分支异或 */
+  function monKeyOf(resp) {
+    var syn = [0, 0, 0, 0, 0, 0, 0, 0], ok = 0, sk = 0;
+    while (ok < MON_KEY.length && sk < 8) {
+      var subLen = (MON_KEY[ok] & 1) + ((MON_KEY[ok] & 0x10) >> 4);
+      for (var i = 0; i < subLen && sk < 8; i++) {
+        syn[sk] = MON_KEY[ok + 1] ^ MON_KEY[ok];
+        ok++; sk++;
+      }
+      ok++;
+    }
+    var v15 = (resp[15] | 0) | ((resp[0] | 0) << 8);
+    var ones = 0, x = v15;
+    while (x) { ones += x & 1; x >>= 1; }
+    var out = [], i2, idx;
+    if (ones % 2 !== 0) {
+      for (i2 = 0; i2 < 8; i2++) out.push(resp[i2] || 0);
+      idx = (resp[14] | 0) & 0x07;
+      if (idx + 8 < resp.length) out[idx] ^= (resp[idx + 8] || 0);
+    } else {
+      for (i2 = 8; i2 < 16; i2++) out.push(resp[i2] || 0);
+      idx = (resp[6] | 0) & 0x07;
+      if (idx < resp.length) out[idx] ^= (resp[idx] || 0);
+    }
+    for (i2 = 0; i2 < 8; i2++) syn[i2] = (syn[i2] ^ (out[i2] || 0)) & 0xff;
+    return syn;
+  }
+
+  async function monLogin() {
+    var p = new Uint8Array(192);
+    p[0] = 0x40; p[1] = 0xe1; p[2] = 0x01;
+    await monWrite(p);
+    var resp = await monResponse();
+    if (!resp || resp.length < 16) throw new Error('显示器没回登录挑战，换 Chrome / Edge 且用 USB 直连');
+    var key = monKeyOf(resp);
+    var lp = new Uint8Array(192);
+    lp[0] = 0x40; lp[1] = 0xe1; lp[2] = 0x02;
+    for (var i = 0; i < 8; i++) lp[64 + i] = key[i];
+    await monWrite(lp);
+    await sleep(60);
+  }
+
+  async function monSendColor(ledId, c) {
+    var id2 = ledId === 1 ? 0xf6 : ledId === 2 ? 0xf5 : ledId === 8 ? 0xff : 0xfc;
+    await monLogin();
+    var p = new Uint8Array(192);
+    p[0] = 0x40; p[1] = 0xc6;
+    p[6] = 0x0a; p[8] = 0x6e; p[10] = 0x82;
+    p[64] = 0x51; p[65] = 0x87; p[66] = 0xd0; p[67] = 0x04;
+    p[68] = ledId; p[69] = c[0]; p[70] = c[1]; p[71] = c[2];
+    p[72] = 0x64; p[73] = id2;
+    await monWrite(p);
+    await sleep(200);
+  }
+
+  async function paintMon(hex, bri) {
+    var rgb = hex2rgb(hex);
+    var k = Math.min(Math.max(bri, 0), 100) / 100;   /* 按 RGB 缩放当亮度 */
+    var c = rgb.map(function (v) { return Math.min(255, Math.max(0, Math.round(v * k))); });
+    for (var i = 0; i < MON_IDS.length; i++) await monSendColor(MON_IDS[i], c);
+  }
+
   /* ---------- 设备 ---------- */
 
+  /* 显示器登录要读回包：同一条连接只挂一次监听 */
+  function wireMon(d) {
+    if (!d || d.__rjMonWired || !d.addEventListener) return;
+    d.__rjMonWired = true;
+    d.addEventListener('inputreport', function (ev) {
+      if (!monPending) return;
+      var f = monPending;
+      monPending = null;
+      f(ev);
+    });
+  }
+
   async function openDevice(which) {
-    if (!('hid' in navigator)) throw new Error('这个浏览器没有 WebHID，换 Chrome / Edge 打开');
+    if (!hidOk()) throw new Error('这个浏览器没有 WebHID，换 Chrome / Edge 打开');
     if (which === 'r4') {
       if (devR4 && devR4.opened) return devR4;
       var granted = await navigator.hid.getDevices();
@@ -164,6 +293,21 @@
       if (!d.opened) await d.open();
       devR4 = d;
       return d;
+    }
+    if (which === 'mon') {
+      if (devMon && devMon.opened) return devMon;
+      var mf = [{ vendorId: MON.vid, productId: MON.pid }];
+      var mg = await navigator.hid.getDevices();
+      var mo = mg.filter(function (x) { return x.vendorId === MON.vid && x.productId === MON.pid; })[0];
+      if (!mo) {
+        var moPick = await navigator.hid.requestDevice({ filters: mf });
+        mo = (moPick || []).filter(function (x) { return x.vendorId === MON.vid && x.productId === MON.pid; })[0];
+      }
+      if (!mo) throw new Error('没选到显示器的灯控接口');
+      if (!mo.opened) await mo.open();
+      wireMon(mo);
+      devMon = mo;
+      return mo;
     }
     if (devMouse && devMouse.opened) return devMouse;
     /* 必须收敛到可写的 000C/01：同一只鼠标的 0001/02、0001/06 在 macOS 上被系统独占，
@@ -202,24 +346,28 @@
   }
 
   function online(which) {
-    var d = which === 'r4' ? devR4 : devMouse;
+    var d = which === 'r4' ? devR4 : which === 'mouse' ? devMouse : devMon;
     return !!(d && d.opened);
   }
 
   function label(which) {
-    return which === 'r4' ? '键盘' : '鼠标';
+    return which === 'r4' ? '键盘' : which === 'mouse' ? '鼠标' : '显示器';
   }
 
+  /* 哪一路还连着就报「已连接」，全断了才「未连接」 */
   function idleState() {
-    var any = online('r4') ? 'r4' : (online('mouse') ? 'mouse' : null);
+    var any = online('r4') || online('mouse') || online('mon');
     if (any) setState('已连接', 'ready');
     else setState('未连接', 'idle');
   }
 
+  function minBri(which) {
+    return which === 'r4' ? BRIGHT_MIN : 0;
+  }
+
   function curBri() {
     var v = parseInt(elBri && elBri.value, 10);
-    var lo = cur === 'r4' ? BRIGHT_MIN : MOUSE_MIN;
-    return isNaN(v) ? 100 : Math.max(lo, Math.min(100, v));
+    return isNaN(v) ? 100 : Math.max(minBri(cur), Math.min(100, v));
   }
 
   /* base / bright 合并进灯控台那份 pref，其余字段原样保留 */
@@ -250,7 +398,7 @@
   }
 
   function setTab(which) {
-    cur = which === 'mouse' ? 'mouse' : 'r4';
+    cur = which === 'mouse' ? 'mouse' : which === 'mon' ? 'mon' : 'r4';
     if (card) card.setAttribute('data-dev', cur);
     if (elTabs) {
       var btns = elTabs.querySelectorAll('.rj-aq-tab');
@@ -260,7 +408,7 @@
         btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
       }
     }
-    if (elBri) elBri.min = String(cur === 'r4' ? BRIGHT_MIN : MOUSE_MIN);
+    if (elBri) elBri.min = String(minBri(cur));
     restore();
     syncConn();
   }
@@ -299,7 +447,8 @@
       setState('发送中…', 'sending');
       await openDevice(which);
       if (which === 'r4') await paintR4(hex, bri);
-      else await paintMouse(hex, bri);
+      else if (which === 'mouse') await paintMouse(hex, bri);
+      else await paintMon(hex, bri);
       setState('已连接', 'ready');
     });
   }
@@ -335,6 +484,10 @@
         var sws = elGrid.querySelectorAll('.rj-aq-sw');
         for (var si = 0; si < sws.length; si++) sws[si].disabled = true;
       }
+      if (elTabs) {
+        var tbs = elTabs.querySelectorAll('.rj-aq-tab');
+        for (var ti = 0; ti < tbs.length; ti++) tbs[ti].disabled = true;
+      }
     }
     if (onConsole) {
       if (elOpenT) elOpenT.textContent = '回到面板';
@@ -350,7 +503,8 @@
           navigator.hid.getDevices().then(function (list) {
             var hit = (list || []).some(function (x) {
               return (x.vendorId === R4.vid && x.productId === R4.pid) ||
-                     (x.vendorId === MOUSE.vid && x.productId === MOUSE.pid);
+                     (x.vendorId === MOUSE.vid && x.productId === MOUSE.pid) ||
+                     (x.vendorId === MON.vid && x.productId === MON.pid);
             });
             setState(hit ? '本页已开' : '无设备', hit ? 'ready' : 'idle');
           }).catch(wait);
@@ -375,8 +529,9 @@
         (list || []).forEach(function (x) {
           if (x.vendorId === R4.vid && x.productId === R4.pid && x.opened) devR4 = x;
           if (x.vendorId === MOUSE.vid && x.productId === MOUSE.pid && x.opened) devMouse = x;
+          if (x.vendorId === MON.vid && x.productId === MON.pid && x.opened) { wireMon(x); devMon = x; }
         });
-        if (devR4 || devMouse) idleState();
+        if (devR4 || devMouse || devMon) idleState();
       }).catch(function () { /* 无授权过就静默 */ });
     }
 
@@ -393,9 +548,11 @@
         if (busy) return;
         var which = cur;
         if (online(which)) {
-          var d = which === 'r4' ? devR4 : devMouse;
+          var d = which === 'r4' ? devR4 : which === 'mouse' ? devMouse : devMon;
           try { if (d && d.close) d.close(); } catch (e) { /* 设备先拔了就算了 */ }
-          if (which === 'r4') devR4 = null; else devMouse = null;
+          if (which === 'r4') devR4 = null;
+          else if (which === 'mouse') devMouse = null;
+          else devMon = null;
           idleState();
           syncConn();
           return;
@@ -414,7 +571,7 @@
         if (!btn) return;
         var hex = btn.getAttribute('data-color');
         markSwatch(hex);
-        savePrefs(cur === 'r4' ? { base: hex } : { baseMouse: hex });
+        savePrefs(cur === 'r4' ? { base: hex } : cur === 'mouse' ? { baseMouse: hex } : { baseMon: hex });
         if (onConsole) return;
         apply(hex);
       });
@@ -422,9 +579,8 @@
 
     if (!elBri) return;
 
-    /* 全灭：两路设备都在线就一起关，只有一路在线就关那一路；
-       一路都没连就先按当前标签授权一台再关 —— 键盘用 0% 亮度 = 黑，
-       鼠标固件没有亮度命令，直接 RGB 全 0 */
+    /* 全灭：在线的一起关，一路都没连就先按当前标签授权一台再关 —— 键盘用 0% 亮度 = 黑，
+       鼠标与显示器没有亮度命令，直接 RGB 全 0 */
     if (elOff) {
       elOff.addEventListener('click', function () {
         if (busy || !hidOk()) return;
@@ -434,10 +590,12 @@
           var painted = false;
           if (online('r4')) { await paintR4('#000000', BRIGHT_MIN); patch.base = '#000000'; painted = true; }
           if (online('mouse')) { await paintMouse('#000000', 0); patch.baseMouse = '#000000'; painted = true; }
+          if (online('mon')) { await paintMon('#000000', 0); patch.baseMon = '#000000'; painted = true; }
           if (!painted) {
-            await openDevice(cur === 'r4' ? 'r4' : 'mouse');
+            await openDevice(cur);
             if (cur === 'r4') { await paintR4('#000000', BRIGHT_MIN); patch.base = '#000000'; }
-            else { await paintMouse('#000000', 0); patch.baseMouse = '#000000'; }
+            else if (cur === 'mouse') { await paintMouse('#000000', 0); patch.baseMouse = '#000000'; }
+            else { await paintMon('#000000', 0); patch.baseMon = '#000000'; }
           }
           markSwatch('#000000');
           savePrefs(patch);
@@ -451,14 +609,15 @@
       var v = curBri();
       var which = cur;
       elVal.textContent = v + '%';
-      savePrefs(which === 'r4' ? { bright: v } : { brightMouse: v });
+      savePrefs(which === 'r4' ? { bright: v } : which === 'mouse' ? { brightMouse: v } : { brightMon: v });
       window.clearTimeout(briTimer);
       briTimer = window.setTimeout(function () {
         if (!online(which)) return;
         run(async function () {
           setState('发送中…', 'sending');
           if (which === 'r4') await sendOut([0x1c, v, 0x01]);
-          else await paintMouse(activeHex(), v);
+          else if (which === 'mouse') await paintMouse(activeHex(), v);
+          else await paintMon(activeHex(), v);
           setState('已连接', 'ready');
         });
       }, 170);
@@ -472,7 +631,8 @@
         setState('连接中…', 'connecting');
         await openDevice(which);
         if (which === 'r4') await sendOut([0x1c, curBri(), 0x01]);
-        else await paintMouse(activeHex(), curBri());
+        else if (which === 'mouse') await paintMouse(activeHex(), curBri());
+        else await paintMon(activeHex(), curBri());
         setState('已连接', 'ready');
       });
     });
@@ -489,7 +649,7 @@
 
   function activeHex() {
     var p = readPrefs();
-    var h = hexOk(cur === 'r4' ? p.base : p.baseMouse);
+    var h = hexOk(cur === 'r4' ? p.base : cur === 'mouse' ? p.baseMouse : p.baseMon);
     if (h) return h;
     var on = elGrid ? elGrid.querySelector('.rj-aq-sw.is-on') : null;
     return on ? on.getAttribute('data-color') : '#0000F0';
@@ -499,15 +659,16 @@
   function restore() {
     var p = readPrefs();
     /* 没存过就清空选中态：与其瞎猜一个「当前色」，不如什么都不标 */
-    markSwatch(hexOk(cur === 'r4' ? p.base : p.baseMouse) || '');
-    var bv = cur === 'r4' ? p.bright : p.brightMouse;
-    var lo = cur === 'r4' ? BRIGHT_MIN : MOUSE_MIN;
+    markSwatch(hexOk(cur === 'r4' ? p.base : cur === 'mouse' ? p.baseMouse : p.baseMon) || '');
+    var bv = cur === 'r4' ? p.bright : cur === 'mouse' ? p.brightMouse : p.brightMon;
+    var lo = minBri(cur);
     var v = typeof bv === 'number' ? Math.max(lo, Math.min(100, bv)) : 100;
     if (elBri) elBri.value = String(v);
     if (elVal) elVal.textContent = v + '%';
     /* 灯控台页的角标是「本页已开」，不能被这里的未连接态盖掉；
        没有 WebHID 的浏览器也别把「不支持」盖成「未连接」 */
-    if (!card.classList.contains('is-nohid') && !card.classList.contains('is-console') && !online('r4') && !online('mouse')) setState('未连接', 'idle');
+    if (!card.classList.contains('is-nohid') && !card.classList.contains('is-console') &&
+        !online('r4') && !online('mouse') && !online('mon')) setState('未连接', 'idle');
   }
 
   function boot() {

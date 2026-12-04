@@ -8348,11 +8348,21 @@ html #rightside-config-show #mobile-toc-button{
 /* 无 WebHID（Safari / Firefox / 手机内置浏览器）：整套控件置灰，
    不然点下去只会在 3 秒后弹一句「换 Chrome」，看着像坏按钮 */
 #rj-afx-quick.is-nohid .rj-aq-sw,
+#rj-afx-quick.is-nohid .rj-aq-tab,
 #rj-afx-quick.is-nohid .rj-aq-conn,
 #rj-afx-quick.is-nohid .rj-aq-off,
 #rj-afx-quick.is-nohid .rj-aq-range {
   opacity: 0.4;
   cursor: not-allowed;
+}
+/* 选中态也一起压下去，否则置灰的卡里还亮着一块紫 */
+#rj-afx-quick.is-nohid .rj-aq-tab.is-on {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+}
+#rj-afx-quick.is-nohid .rj-aq-tab:hover {
+  color: inherit;
 }
 #rj-afx-quick.is-nohid .rj-aq-sw:hover {
   transform: none;
