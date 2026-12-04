@@ -8004,6 +8004,12 @@ html #rightside-config-show #mobile-toc-button{
   align-items: center;
   gap: 8px;
 }
+/* 窄侧栏（约 236px）里标题会被「无设备 / 回到面板」挤成一列竖排：
+   标题不换行、状态让位并省略，标题行永远只占一行 */
+#rj-afx-quick .item-headline > span:not(.rj-aq-state) {
+  flex: none;
+  white-space: nowrap;
+}
 #rj-afx-quick .item-headline svg.rj-aq-hd {
   flex: none;
   width: 17px;
@@ -8018,7 +8024,7 @@ html #rightside-config-show #mobile-toc-button{
   text-overflow: ellipsis;
   align-items: center;
   gap: 5px;
-  flex: none;
+  flex: 0 1 auto;
   font-size: 10.5px;
   letter-spacing: 0.02em;
   color: var(--rj-text-dim);

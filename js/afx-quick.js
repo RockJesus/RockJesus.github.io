@@ -490,7 +490,9 @@
       }
     }
     if (onConsole) {
-      if (elOpenT) elOpenT.textContent = '回到面板';
+      /* 灯控台页：标签从「打开」换成「面板」——窄侧栏里「回到面板」会把
+         「无设备」挤成省略号；完整的意思留在 title / aria-label 上 */
+      if (elOpenT) elOpenT.textContent = '面板';
       if (elOpen) elOpen.setAttribute('title', '本页上方就是控制台');
       if (elOpen) elOpen.setAttribute('aria-label', '回到灯控面板');
       if (noHid) setState('不支持', 'off');
