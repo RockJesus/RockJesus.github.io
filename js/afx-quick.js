@@ -154,7 +154,7 @@
         var list = await navigator.hid.requestDevice({ filters: [{ vendorId: R4.vid, productId: R4.pid }] });
         d = (list || []).filter(function (x) { return x.vendorId === R4.vid && x.productId === R4.pid; })[0];
       }
-      if (!d) throw new Error('没选到 17 R4 的内置灯');
+      if (!d) throw new Error('没选到键盘的灯控接口');
       if (!d.opened) await d.open();
       devR4 = d;
       return d;
@@ -169,7 +169,7 @@
       var picked = await navigator.hid.requestDevice({ filters: f });
       m = (picked || []).filter(function (x) { return x.vendorId === MOUSE.vid && x.productId === MOUSE.pid; })[0];
     }
-    if (!m) throw new Error('没选到 AW558 的灯控接口');
+    if (!m) throw new Error('没选到鼠标的灯控接口');
     if (!m.opened) await m.open();
     devMouse = m;
     return m;
@@ -189,7 +189,7 @@
   }
 
   function label(which) {
-    return which === 'r4' ? '17 R4' : 'AW558';
+    return which === 'r4' ? '键盘' : '鼠标';
   }
 
   function idleState() {
