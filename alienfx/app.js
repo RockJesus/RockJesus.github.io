@@ -725,7 +725,19 @@
                    73, 76, 78, 80, 83, 85, 87, 90, 92, 94,
                    97, 99, 101, 104, 106, 108, 111, 113, 115];
 
-  var aw = { effect: 4, c1: [0, 240, 240], c2: [240, 0, 240], bri: 100, tempo: 1 };
+  /// 官方 12 预设色（AWCC 界面「预设颜色 ×12」）
+  var AW_PRESETS = ['#0000F0', '#1E3CF0', '#28A0F0', '#000000', '#14DC12', '#78F000',
+                    '#C8F400', '#F08000', '#F00000', '#B40078', '#B400B4', '#3200F0'];
+
+  /// 官方 13 个可分配按键（buttonId 0…12，顺序与 AWCC 一致）
+  var AW_BUTTONS = ['左键', '右键', '中键', '前进键', '后退键', 'Game1', 'Game2',
+                    'Game3', 'Game4', 'Game9', 'Game10', '左倾', '右倾'];
+
+  /// 宏功能码：0 默认 / 1 厂商模式 / 2 狙击键
+  var AW_SWITCH_NAME = ['默认', '厂商模式', '狙击键'];
+
+  var aw = { effect: 4, c1: [0, 240, 240], c2: [240, 0, 240], bri: 100, tempo: 1,
+             xy: false, funcs: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
 
   /* 出厂蓝 = 单色 00F0F0 + mode 9（AlienMAC 硬件验证）。#0000F0 只是 AWCC 12 个预设色之一，
      不是「官方蓝」的配色，早期把它当出厂蓝是错的。 */
@@ -793,6 +805,47 @@
   function mDpiEnable(flags) { return mouseFrame([0x5a, 0x12, 0x02].concat(flags)); }
   function mReset() { return mouseFrame([0x5a, 0x10, 0x00].concat(Array.from('Reset').map(function (ch) { return ch.charCodeAt(0); }))); }
   function mFuncCodes(codes) { return mouseFrame([0x5a, 0x15, 0x00, 0x00].concat(codes.slice(0, 13))); }
+
+  /* 宏序列（对齐 AlienMAC FXMouseCodec）：
+     头帧 08 5A 21 00 00 btn lenLo lenHi，数据帧 5A 21 00 seq bytes(≤57)，
+     落地 13 5A 21 02 00 [button3…10 各 1 字节]。每步固定 3 字节 [kind,data0,data1]。 */
+  var MACRO_MAX_BYTES = 600, MACRO_MAX_EVENTS = 200, MACRO_CHUNK = 57;
+  var MACRO_KIND = { end: 0, normalMake: 1, hotkeyMake: 2, mouseMake: 3,
+                     delay: 15, normalBreak: 129, hotkeyBreak: 130, mouseBreak: 131 };
+
+  function mMacroHeader(btn, count) {
+    return mouseFrame([0x5a, 0x21, 0x00, 0x00, btn, count & 0xff, (count >> 8) & 0xff]);
+  }
+  function mMacroChunk(seq, bytes) { return mouseFrame([0x5a, 0x21, 0x00, seq % 256].concat(bytes)); }
+  function mMacroFinal(btn) {
+    var body = [0x5a, 0x21, 0x02, 0x00];
+    for (var i = 3; i < 11; i++) body.push(i === btn ? 1 : 0);
+    return mouseFrame(body);
+  }
+
+  /// 解析宏脚本：每行 KEY 04 / DELAY 100 / MOUSE 01，# 注释；返回 [kind,data0,data1] 数组
+  function awParseMacro(text) {
+    var steps = [], bad = [];
+    (text || '').split(/\r?\n/).forEach(function (line, i) {
+      var t = line.replace(/#.*$/, '').trim();
+      if (!t) return;
+      var m = t.match(/^(KEY|MOUSE|DELAY)\s+(0x[0-9a-f]+|[0-9]+)$/i);
+      if (!m) { bad.push('第 ' + (i + 1) + ' 行：' + line.trim()); return; }
+      var op = m[1].toUpperCase();
+      var v = /^0x/i.test(m[2]) ? parseInt(m[2].slice(2), 16) : parseInt(m[2], 10);
+      if (isNaN(v)) { bad.push('第 ' + (i + 1) + ' 行数值无效'); return; }
+      if (op === 'KEY') {
+        if (v < 0 || v > 255) { bad.push('第 ' + (i + 1) + ' 行 KEY 超出 1 字节'); return; }
+        steps.push([MACRO_KIND.normalMake, v, 0], [MACRO_KIND.normalBreak, v, 0]);
+      } else if (op === 'MOUSE') {
+        steps.push([MACRO_KIND.mouseMake, v & 0xff, 0], [MACRO_KIND.mouseBreak, v & 0xff, 0]);
+      } else {
+        var u = Math.min(Math.max(Math.round(v / 50), 1), 65535);
+        steps.push([MACRO_KIND.delay, u & 0xff, (u >> 8) & 0xff]);
+      }
+    });
+    return { steps: steps, bad: bad };
+  }
 
   /// 外设写：先 Output，被拒再 Feature；两条都拒才抛错
   async function mouseSend(payload) {
@@ -1032,17 +1085,67 @@
   /// 但 4/5 号是 Blackhand（AW958/959）的 9000/12000 档，本机固定关闭、界面不显示。
   async function awDpi() {
     var inputs = document.querySelectorAll('#awDpiRow .dpiIn');
+    var ys = document.querySelectorAll('#awDpiRow .dpiY');
     var flags = document.querySelectorAll('#awDpiRow .dpiEn');
+    var xy = $('awDpiXY') && $('awDpiXY').checked;
     var frames = [];
     var en = [];
     for (var i = 0; i < 5; i++) {
       var has = i < inputs.length;
-      var v = has ? (parseInt(inputs[i].value, 10) || 800) : 3200;
-      frames.push(mDpi(i, dpiCode(v), dpiCode(v)));
+      var vx = has ? (parseInt(inputs[i].value, 10) || 800) : 3200;
+      var vy = (xy && has && ys[i]) ? (parseInt(ys[i].value, 10) || vx) : vx;
+      frames.push(mDpi(i, dpiCode(vx), dpiCode(vy)));
       en.push(has && flags[i] && flags[i].checked ? 1 : 0);
     }
     frames.push(mDpiEnable(en));
-    try { await mouseApply(frames, 'DPI'); } catch (e) { fail(e); }
+    try { await mouseApply(frames, 'DPI' + (xy ? '（X/Y 分离）' : '')); } catch (e) { fail(e); }
+  }
+
+  /* ---------- 13 键宏功能码 + 宏序列 ---------- */
+
+  async function awFuncApply() {
+    var sels = document.querySelectorAll('#awFuncGrid select');
+    var codes = [].map.call(sels, function (sel) { return parseInt(sel.value, 10) || 0; });
+    while (codes.length < 13) codes.push(0);
+    aw.funcs = codes.slice(0, 13);
+    var sniper = [];
+    codes.forEach(function (c, i) { if (c === 2) sniper.push(AW_BUTTONS[i]); });
+    try {
+      await mouseApply([mFuncCodes(codes)], '功能码');
+      log('宏功能码 · ' + (sniper.length ? '狙击键：' + sniper.join('、') : '全部默认行为'), 'ok');
+    } catch (e) { fail(e); }
+  }
+
+  async function awMacroWrite() {
+    var btn = parseInt($('awMacroBtn').value, 10) || 0;
+    var parsed = awParseMacro($('awMacroText').value);
+    if (parsed.bad.length) {
+      log('宏脚本有 ' + parsed.bad.length + ' 行无法解析：' + parsed.bad.slice(0, 3).join(' / '), 'err');
+      return;
+    }
+    var steps = parsed.steps.slice();
+    if (!steps.length) { log('宏序列为空，未下发', 'err'); return; }
+    var last = steps[steps.length - 1];
+    if (last[0] !== MACRO_KIND.end) steps.push([MACRO_KIND.end, 0, 0]);
+    if (steps.length > MACRO_MAX_EVENTS) {
+      log('宏 ' + steps.length + ' 个事件超出上限 ' + MACRO_MAX_EVENTS + '，未下发', 'err');
+      return;
+    }
+    var bytes = [];
+    steps.forEach(function (st) { bytes.push(st[0], st[1], st[2]); });
+    if (bytes.length > MACRO_MAX_BYTES) {
+      log('宏 ' + bytes.length + 'B 超出上限 ' + MACRO_MAX_BYTES + 'B，未下发', 'err');
+      return;
+    }
+    var frames = [mMacroHeader(btn, bytes.length)];
+    for (var off = 0, seq = 0; off < bytes.length; off += MACRO_CHUNK, seq++) {
+      frames.push(mMacroChunk(seq, bytes.slice(off, off + MACRO_CHUNK)));
+    }
+    frames.push(mMacroFinal(btn));
+    try {
+      await mouseApply(frames, '宏·' + AW_BUTTONS[btn]);
+      log('宏写入 ' + AW_BUTTONS[btn] + ' · ' + steps.length + ' 事件 / ' + bytes.length + 'B / ' + frames.length + ' 帧', 'ok');
+    } catch (e) { fail(e); }
   }
 
   /* ---------- AW558 能力体检 ---------- */
@@ -1950,10 +2053,75 @@
       var cell = document.createElement('div');
       cell.className = 'dpiCell';
       cell.innerHTML = '<span>DPI ' + (i + 1) + '</span>' +
-        '<input class="dpiIn" type="number" min="200" max="5000" step="100" value="' + v + '">' +
+        '<input class="dpiIn" type="number" min="200" max="5000" step="100" value="' + v + '" title="X 轴">' +
+        '<input class="dpiY" type="number" min="200" max="5000" step="100" value="' + v + '" title="Y 轴" hidden>' +
         '<label style="font-size:10.5px;color:var(--dim2)"><input type="checkbox" class="dpiEn" checked> 启用</label>';
       row.appendChild(cell);
     });
+
+    /* 官方 12 预设色：点色块填进当前编辑槽（色 1 / 色 2） */
+    var palTarget = 1;
+    var palBox = $('awPresets');
+    if (palBox) {
+      palBox.textContent = '';
+      AW_PRESETS.forEach(function (hex) {
+        var sw = document.createElement('button');
+        sw.className = 'swatch';
+        sw.type = 'button';
+        sw.style.background = hex;
+        sw.title = hex;
+        sw.dataset.hex = hex;
+        sw.addEventListener('click', function () {
+          if (palTarget === 1) { aw.c1 = hex2rgb(hex); $('awC1').value = hex.toLowerCase(); }
+          else { aw.c2 = hex2rgb(hex); $('awC2').value = hex.toLowerCase(); }
+          markSwatch();
+          awStateLine();
+        });
+        palBox.appendChild(sw);
+      });
+    }
+    function markSwatch() {
+      var cur = rgbHex(palTarget === 1 ? aw.c1 : aw.c2).toLowerCase();
+      [].forEach.call(palBox ? palBox.children : [], function (sw) {
+        sw.classList.toggle('on', sw.dataset.hex.toLowerCase() === cur);
+      });
+    }
+    [].forEach.call(document.querySelectorAll('#awPalTarget button'), function (b) {
+      b.addEventListener('click', function () {
+        palTarget = parseInt(b.dataset.slot, 10);
+        [].forEach.call(document.querySelectorAll('#awPalTarget button'), function (o) {
+          o.setAttribute('aria-pressed', String(o === b));
+        });
+        markSwatch();
+      });
+    });
+    if (palBox) markSwatch();
+
+    /* X/Y 分离开关：勾上才显示每档的 Y 输入框 */
+    var xyBox = $('awDpiXY');
+    if (xyBox) {
+      xyBox.addEventListener('change', function () {
+        [].forEach.call(document.querySelectorAll('#awDpiRow .dpiY'), function (y) {
+          y.hidden = !xyBox.checked;
+        });
+        log(xyBox.checked ? 'DPI 改为 X/Y 分离下发（两轴各占一个字节）' : 'DPI 两轴同值下发', 'dim');
+      });
+    }
+
+    /* 13 键功能码网格 */
+    var grid = $('awFuncGrid');
+    if (grid) {
+      grid.textContent = '';
+      AW_BUTTONS.forEach(function (name, i) {
+        var cell = document.createElement('div');
+        cell.className = 'funcCell';
+        var opts = AW_SWITCH_NAME.map(function (t, v) {
+          return '<option value="' + v + '"' + (aw.funcs[i] === v ? ' selected' : '') + '>' + t + '</option>';
+        }).join('');
+        cell.innerHTML = '<span>' + name + '</span><select class="sel">' + opts + '</select>';
+        grid.appendChild(cell);
+      });
+    }
 
     function markEffect() {
       [].forEach.call(box.children, function (o) {
@@ -1987,6 +2155,17 @@
     $('awPerf').addEventListener('click', function () { awPerf(); });
     $('awDpiApply').addEventListener('click', function () { awDpi(); });
     $('awProbe').addEventListener('click', function () { awProbeAll(); });
+    $('awFuncApply').addEventListener('click', function () { awFuncApply(); });
+    $('awMacroWrite').addEventListener('click', function () { awMacroWrite(); });
+    if ($('awMacroBtn')) {
+      AW_BUTTONS.forEach(function (name, i) {
+        var o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = name + '（' + i + '）';
+        $('awMacroBtn').appendChild(o);
+      });
+      $('awMacroBtn').value = '3';
+    }
   })();
 
   /* ---------- 显示器面板 ---------- */
