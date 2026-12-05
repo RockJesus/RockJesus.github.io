@@ -8226,10 +8226,145 @@ html #rightside-config-show #mobile-toc-button{
 
 /* 光效预设：小球 + 名字的小胶囊，一个按钮就是一种光（青 / 呼吸 / 光谱 …），不再挑单色。
    auto-fill 让窄侧栏自己降列数：230px 宽 4 列、190px 宽 3 列，不用另写断点 */
+/* 光效头：折叠时整张卡只留这一行——当前档 + 一颗会动的色点。点开才铺 6/8 枚胶囊。
+   以前卡片一上来就铺满两行胶囊 + 滑杆（≈210px），侧栏一屏塞不下三张卡；
+   默认收起后 ≈156px，选完光效直接收回去，眼睛不用在胶囊阵里找。 */
+.rj-aq-fxhead {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  padding: 4px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: color-mix(in srgb, var(--rjp-white) 5%, transparent);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 10.6px;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color var(--rj-dur-base) var(--rj-ease-out),
+              border-color var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-fxhead:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: color-mix(in srgb, var(--rjp-white) 9%, transparent);
+}
+.rj-aq-fxhead:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
+  outline-offset: 1px;
+}
+.rj-aq-fxhead .rj-aq-dot {
+  width: 8px;
+  height: 8px;
+}
+.rj-aq-fxhead-v {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+  font-weight: 620;
+}
+.rj-aq-fxhead-go {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--rj-text-dim);
+  transition: transform var(--rj-dur-base) var(--rj-ease-out);
+}
+#rj-afx-quick.is-open .rj-aq-fxhead-go {
+  transform: rotate(180deg);
+}
+/* 折叠：胶囊阵整块让位（滑杆留着——拉亮度是高频动作，不该藏在二级） */
+#rj-afx-quick:not(.is-open) .rj-aq-presets {
+  display: none;
+}
+
+/* 11 段预览：把当前档按真实分区铺成一条灯带，跟着硬件同一个节奏跑。
+   键盘 11 段、显示器 3 段、鼠标 1 段，段数由 JS 写进 grid-auto-columns。 */
+.rj-aq-prev {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  margin-top: 7px;
+  height: 8px;
+  opacity: calc(0.42 + 0.58 * var(--rj-aq-bri, 1));
+  transition: opacity var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-prev:empty {
+  display: none;
+}
+.rj-aq-prev i {
+  height: 8px;
+  border-radius: 3px;
+  background: var(--c, #2a2a38);
+  box-shadow: 0 0 9px -2px var(--c, transparent);
+  transition: background-color 0.25s, box-shadow 0.25s;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.rj-aq-prev[data-anim='breathe'] i {
+  animation: rj-aq-bre 3s ease-in-out infinite;
+}
+.rj-aq-prev[data-anim='heart'] i {
+  animation: rj-aq-heart 3s ease-in-out infinite;
+}
+.rj-aq-prev[data-anim='flow'] i {
+  animation: rj-aq-flow 2.6s ease-in-out infinite;
+}
+.rj-aq-prev[data-anim='hue'] i {
+  animation: rj-aq-hue 4.5s linear infinite;
+}
+.rj-aq-prev[data-anim='pulse'] i {
+  animation: rj-aq-bre 1.7s ease-in-out infinite;
+}
+.rj-aq-prev[data-anim='flicker'] i {
+  animation: rj-aq-flicker 1.5s steps(1, end) infinite;
+}
+@keyframes rj-aq-bre {
+  0%, 100% { filter: brightness(0.52); }
+  50% { filter: brightness(1.35); }
+}
+/* 心跳是「咚·咚——」两下，不是匀速呼吸 */
+@keyframes rj-aq-heart {
+  0%, 100% { filter: brightness(0.45); }
+  10% { filter: brightness(1.55); }
+  20% { filter: brightness(0.62); }
+  30% { filter: brightness(1.45); }
+  44% { filter: brightness(0.45); }
+}
+@keyframes rj-aq-flow {
+  0%, 100% { filter: brightness(0.95); }
+  50% { filter: brightness(1.85); }
+}
+@keyframes rj-aq-hue {
+  0% { filter: hue-rotate(0deg) brightness(1.15); }
+  100% { filter: hue-rotate(360deg) brightness(1.15); }
+}
+@keyframes rj-aq-flicker {
+  0%, 100% { filter: brightness(1.15); }
+  18% { filter: brightness(0.55); }
+  22% { filter: brightness(1.5); }
+  58% { filter: brightness(0.62); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rj-aq-prev i,
+  .rj-aq-fx .rj-aq-dot {
+    animation: none !important;
+  }
+}
+
 .rj-aq-presets {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
   gap: 5px;
+  margin-top: 8px;
 }
 /* 6 枚走 3 列、8 枚走 4 列：两行铺满，右缘不留半截空格 */
 .rj-aq-presets[data-n='6'] {
@@ -8486,6 +8621,22 @@ html #rightside-config-show #mobile-toc-button{
   border-color: color-mix(in srgb, var(--rj-brand-3) 70%, transparent);
   background: color-mix(in srgb, var(--rj-brand) 44%, transparent);
 }
+/* 241–270px：光效胶囊挤进来后，三个设备标签会被压成「显…」——
+   这一档把标签字距和内边距收紧，宁可字小一点也把「显示器」写全 */
+@container (max-width: 270px) {
+  #rj-afx-quick .rj-aq-tab {
+    padding: 4px 3px;
+    font-size: 9.8px;
+    letter-spacing: 0;
+  }
+  #rj-afx-quick .rj-aq-fxhead {
+    gap: 4px;
+    padding: 4px 5px;
+  }
+  #rj-afx-quick .rj-aq-fxhead-v {
+    font-size: 9.9px;
+  }
+}
 /* 窄卡一级降级（≈280px 以下）：「打开 / 面板」只留箭头，省出 ~40px 给状态与连接键 */
 @container (max-width: 230px) {
   #rj-afx-quick .rj-aq-open-t {
@@ -8533,7 +8684,11 @@ html #rightside-config-show #mobile-toc-button{
 /* 灯控台文章页：本页就有面板，卡片只留一句「回到面板」，不再重复发包 */
 #rj-afx-quick.is-console:not(.is-live) .rj-aq-presets,
 #rj-afx-quick.is-console:not(.is-live) .rj-aq-tabs,
-#rj-afx-quick.is-console:not(.is-live) .rj-aq-bri {
+#rj-afx-quick.is-console:not(.is-live) .rj-aq-bri,
+/* 灯带和光效胶囊也一起收：面板握着实机颜色，卡片这边不知道现在是什么光，
+   这时候挂一条「假预览」比不挂更误导 */
+#rj-afx-quick.is-console:not(.is-live) .rj-aq-fxhead,
+#rj-afx-quick.is-console:not(.is-live) .rj-aq-prev {
   display: none;
 }
 /* 连接键不在这条隐藏名单里：灯控台页也要能从卡片直接连，
@@ -8585,11 +8740,14 @@ html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .item-headline 
 /* 亮色模式：主题对 #aside-content 里的 .rj-lg--ultra 卡一律 `color: 墨色 !important`，
    可侧栏这块实际压在星空壁纸上（卡面仍是深玻璃），照它走就是深字压深底。
    这里按同样的选择器形状、同样的 !important 把字钉回浅色，状态点各态重述一遍。 */
-[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-state, .rj-aq-tab, .rj-aq-conn, .rj-aq-off, .rj-aq-open, .rj-aq-open-t, .rj-aq-open-go) {
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, .item-headline span, .rj-aq-bri-k, .rj-aq-bri-v, .rj-aq-state, .rj-aq-tab, .rj-aq-conn, .rj-aq-off, .rj-aq-open, .rj-aq-open-t, .rj-aq-open-go, .rj-aq-fxhead, .rj-aq-fxhead-v, .rj-aq-fxhead-go) {
   color: #fff !important;
 }
 [data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-state {
   color: rgba(255, 255, 255, 0.72) !important;
+}
+[data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .rj-aq-fxhead-go {
+  color: rgba(255, 255, 255, 0.6) !important;
 }
 [data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick[data-state='ready'] .rj-aq-state {
   color: #4ade80 !important;

@@ -98,6 +98,7 @@
   };
 
   var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null, elConn = null, elOff = null;
+  var elHead = null, elHeadName = null, elHeadDot = null, elPrev = null;
   var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, cur = 'r4';
   var monPending = null;   /* 显示器登录要等一条输入回包 */
   var animTimer = 0, animBase = 100;   /* 呼吸 / 心跳的亮度循环 */
@@ -631,6 +632,9 @@
       var dot = document.createElement('i');
       dot.className = 'rj-aq-dot';
       dot.setAttribute('aria-hidden', 'true');
+      /* 胶囊里的色点直接跑效果自身的节奏：不用点下去才知道它长什么样 */
+      paintDot(dot, p.dot || '#00F0F0');
+      dot.style.animation = animOf(p);
       var t = document.createElement('span');
       t.className = 'rj-aq-fx-t';
       t.textContent = p.name;
@@ -640,6 +644,160 @@
       elGrid.appendChild(b);
     });
     markFx();
+  }
+
+  /* ---------- 折叠 + 灯带预览 ----------
+   * 卡面以前一上来就铺两行胶囊（≈210px），侧栏一屏塞不进三张卡；现在默认只留
+   * 「当前档」一行 + 一条 8px 灯带，点开才铺胶囊。展开状态记在 localStorage，
+   * 下次进站还是你上次的姿势。
+   *
+   * 灯带是真实分区：键盘 11 段、显示器 3 段（Logo / 编号灯 / 电源键）、鼠标按
+   * 固件七彩走 7 段。动画节奏与下发帧一致——呼吸 3s、心跳是「咚·咚——」的不是匀速、
+   * 渐变/光谱靠色相旋转，烟花用不规则闪烁。它只是预览，不产生任何 HID 请求。
+   */
+  var OPEN_KEY = 'alienfx.aq.open';
+  var ANIM = {
+    breathe: 'rj-aq-bre 3s ease-in-out infinite',
+    heart: 'rj-aq-heart 3s ease-in-out infinite',
+    pulse: 'rj-aq-bre 1.7s ease-in-out infinite',
+    flow: 'rj-aq-flow 2.6s ease-in-out infinite',
+    hue: 'rj-aq-hue 4.5s linear infinite',
+    flicker: 'rj-aq-flicker 1.5s steps(1,end) infinite',
+    none: ''
+  };
+  var BAND = ['#00F0F0', '#8B3CFF'];
+
+  function rgbHex(c) {
+    return '#' + c.map(function (v) {
+      return ('0' + Math.min(255, Math.max(0, v | 0)).toString(16)).slice(-2);
+    }).join('');
+  }
+
+  /* 一枚胶囊/一颗色点的动效：按 id 认，比按 mode 数字认稳 */
+  function animOf(p) {
+    if (!p) return '';
+    if (p.id === 'breathe') return ANIM.breathe;
+    if (p.id === 'heart') return ANIM.heart;
+    if (p.id === 'pulse') return ANIM.pulse;
+    if (p.id === 'fire') return ANIM.flicker;
+    if (p.seven) return ANIM.hue;
+    if (p.zones === 'spectrum') return ANIM.hue;
+    if (p.dual) return ANIM.flow;
+    if (p.zones) return ANIM.flow;
+    return '';
+  }
+
+  function paintDot(node, spec) {
+    if (!node || !spec) return;
+    var d = spec || '#00F0F0';
+    if (d.indexOf('gradient') >= 0) {
+      node.style.background = d;
+      node.style.backgroundColor = '';
+    } else {
+      node.style.background = '';
+      node.style.backgroundColor = d;
+    }
+  }
+
+  function lookNow() {
+    return curLook() || (FX[cur] || [])[0] || null;
+  }
+
+  /* 当前档写回头部：名字 + 那颗会动的色点 */
+  function updateHead() {
+    if (!elHead) return;
+    var look = lookNow();
+    var p = readPrefs();
+    var dark = p && p.base === '#000000' && !curLook();
+    if (elHeadName) elHeadName.textContent = dark ? '全灭' : (look ? look.name : '未选');
+    if (elHeadDot) {
+      if (dark) {
+        elHeadDot.style.background = '';
+        elHeadDot.style.backgroundColor = '#2a2a38';
+        elHeadDot.style.animation = '';
+      } else if (look) {
+        paintDot(elHeadDot, look.dot);
+        elHeadDot.style.animation = animOf(look);
+      }
+    }
+    elHead.setAttribute('aria-expanded', card && card.classList.contains('is-open') ? 'true' : 'false');
+  }
+
+  /* 灯带配色：完全按 look 的分区定义铺，跟下发给硬件的颜色一致 */
+  function prevColors(look) {
+    var out = [], i;
+    if (cur === 'r4') {
+      var z = look && look.zones;
+      var base = lookHex(look);
+      if (z === 'spectrum') {
+        for (i = 0; i < 11; i++) out.push(hueHex(i / 11));
+      } else if (z === 'duo') {
+        for (i = 0; i < 11; i++) out.push(i < 5 ? BAND[0] : BAND[1]);
+      } else if (z === 'cyber') {
+        for (i = 0; i < 11; i++) out.push(i < 4 ? BAND[1] : i < 8 ? BAND[0] : BAND[1]);
+      } else {
+        for (i = 0; i < 11; i++) out.push(base);
+      }
+      return out;
+    }
+    if (cur === 'mon') {
+      var zs = (look && look.zones) || [];
+      for (i = 0; i < 3; i++) out.push(zs[i] || lookHex(look));
+      return out;
+    }
+    /* 鼠标：七彩走 7 段，双色走 7 段过渡，单色就一整条 */
+    if (look && look.seven) return AW_RAINBOW.map(rgbHex);
+    if (look && look.dual) {
+      var a = look.dual[0], b = look.dual[1];
+      for (i = 0; i < 7; i++) out.push(i < 4 ? a : b);
+      return out;
+    }
+    out.push(lookHex(look));
+    return out;
+  }
+
+  function prevAnim(look) {
+    if (!look) return 'none';
+    if (look.seven) return 'hue';
+    if (cur === 'r4') {
+      if (look.anim === 'breathe') return 'breathe';
+      if (look.anim === 'heart') return 'heart';
+      if (look.zones === 'spectrum') return 'hue';
+      if (look.zones === 'duo' || look.zones === 'cyber') return 'flow';
+      return 'none';
+    }
+    if (cur === 'mouse') {
+      if (look.id === 'pulse') return 'pulse';
+      if (look.id === 'breath') return 'breathe';
+      if (look.id === 'fire') return 'flicker';
+      if (look.dual) return 'flow';
+      return 'none';
+    }
+    return 'flow';
+  }
+
+  function renderPrev() {
+    if (!elPrev) return;
+    var look = lookNow();
+    var cols = prevColors(look);
+    var html = '';
+    for (var i = 0; i < cols.length; i++) {
+      html += '<i style="--c:' + cols[i] + ';--i:' + i + '"></i>';
+    }
+    elPrev.innerHTML = html;
+    elPrev.setAttribute('data-anim', prevAnim(look));
+    elPrev.style.setProperty('--rj-aq-bri', String(curBri() / 100));
+  }
+
+  function setOpen(open, persist) {
+    if (!card) return;
+    card.classList.toggle('is-open', !!open);
+    if (elHead) elHead.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (persist) { try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch (e) { /* 隐私模式 */ } }
+  }
+
+  function readOpen() {
+    try { return localStorage.getItem(OPEN_KEY) === '1'; } catch (e) { return false; }
   }
 
   function setTab(which) {
@@ -657,6 +815,8 @@
     if (cur !== 'r4') killAnim();
     renderPresets();
     restore();
+    updateHead();
+    renderPrev();
     syncConn();
   }
 
@@ -699,6 +859,8 @@
       else if (which === 'mouse') await paintMouse(look, bri);
       else await paintMon(look, bri);
       setState('已连接', 'ready');
+      updateHead();
+      renderPrev();
     });
   }
 
@@ -717,6 +879,18 @@
     elTabs = document.getElementById('rjAqTabs');
     elConn = document.getElementById('rjAqConn');
     elOff = document.getElementById('rjAqOff');
+    elHead = document.getElementById('rjAqFxHead');
+    elHeadName = document.getElementById('rjAqFxName');
+    elHeadDot = document.getElementById('rjAqFxDot');
+    elPrev = document.getElementById('rjAqPrev');
+
+    setOpen(readOpen(), false);
+    if (elHead) {
+      elHead.addEventListener('click', function () {
+        setOpen(!card.classList.contains('is-open'), true);
+        updateHead();
+      });
+    }
 
     var onConsole = !!document.getElementById('afxRoot');
     onConsolePage = onConsole;
@@ -856,6 +1030,8 @@
           savePrefs(p);
           markFx();
           setState('已连接', 'ready');
+          updateHead();
+          renderPrev();
           flashOff();
         });
       });
@@ -865,6 +1041,7 @@
       var v = curBri();
       var which = cur;
       elVal.textContent = v + '%';
+      if (elPrev) elPrev.style.setProperty('--rj-aq-bri', String(v / 100));
       savePrefs(which === 'r4' ? { bright: v } : which === 'mouse' ? { brightMouse: v } : { brightMon: v });
       window.clearTimeout(briTimer);
       briTimer = window.setTimeout(function () {
@@ -926,6 +1103,8 @@
        没有 WebHID 的浏览器也别把「不支持」盖成「未连接」 */
     if (!card.classList.contains('is-nohid') && !card.classList.contains('is-console') &&
         !online('r4') && !online('mouse') && !online('mon')) setState('未连接', 'idle');
+    updateHead();
+    renderPrev();
   }
 
   function boot() {
