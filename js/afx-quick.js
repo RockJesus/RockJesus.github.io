@@ -504,7 +504,7 @@
     elConn.setAttribute('aria-pressed', on ? 'true' : 'false');
     elConn.setAttribute('aria-label', on ? '断开' + label(cur) : '连接' + label(cur) + '设备');
     elConn.disabled = !!busy || !hidOk();
-    syncCapGo();
+    syncCapVis();
   }
 
   function online(which) {
@@ -855,12 +855,6 @@
     if (!elCap) {
       elCap = document.createElement('div');
       elCap.className = 'rj-aq-zcap';
-      elCap.innerHTML = '<span class="rj-aq-zcap-t"></span>' +
-        '<button class="rj-aq-zcap-go" type="button"></button>';
-      /* 图例是懒创建的，监听跟着创建走，别指望初始化时它已经存在 */
-      elCap.addEventListener('click', function (ev) {
-        if (ev.target.closest && ev.target.closest('.rj-aq-zcap-go') && elConn) elConn.click();
-      });
       if (elPrev && elPrev.parentNode) elPrev.parentNode.insertBefore(elCap, elPrev.nextSibling);
     }
     return elCap;
@@ -870,28 +864,23 @@
     var look = lookNow();
     var n = prevColors(look).length;
     var unit = cur === 'mouse' ? ' 段' : ' 区';
-    var txt = (look ? look.name : '未选') + ' · ' + n + unit;
-    /* 这一路没连上就别装成实时状态：图例会明说是预览 */
-    return online(cur) ? txt : '预览 · ' + txt;
+    return (look ? look.name : '未选') + ' · ' + n + unit;
   }
 
   function setCap(text) {
     var e = capEl();
-    var t = e.querySelector('.rj-aq-zcap-t');
-    if (t) t.textContent = text || capDefault();
+    e.textContent = text || capDefault();
     e.classList.toggle('is-hot', !!text);
-    syncCapGo();
+    syncCapVis();
   }
 
-  /* 设备没连上时，图例行右端直接给入口，不用再回顶上找「连接设备」 */
-  function syncCapGo() {
+  /* 没连上就没有实时状态可报：整行收起，连上了再出来 */
+  function syncCapVis() {
     if (!elCap) return;
-    var go = elCap.querySelector('.rj-aq-zcap-go');
-    if (!go) return;
-    var off = !online(cur);
-    go.hidden = !off;
-    go.textContent = off ? '连接' + label(cur) + ' →' : '';
-    go.setAttribute('aria-label', off ? '连接' + label(cur) : '');
+    var on = online(cur);
+    elCap.style.display = on ? '' : 'none';
+    /* 图例收走后示意图和预设会贴在一起，补一口气再走 */
+    if (elPrev) elPrev.style.marginBottom = on ? '' : '18px';
   }
 
   function zoneName(z) {
