@@ -1713,11 +1713,14 @@
       nodes[k].classList.toggle('is-solo', k === soloIdx);
     }
     var bri = (parseInt($('brightness').value, 10) || 100) / 100;
-    elBand.style.opacity = String(0.44 + 0.56 * bri);
+    /* 试灯时盯着单块容易刺眼，预览整体压一档；硬件亮度不动 */
+    elBand.style.opacity = String((0.44 + 0.56 * bri) * (soloIdx >= 0 ? 0.82 : 1));
+    if (btnBandAll) btnBandAll.hidden = soloIdx < 0;
   }
 
   /* ---------- 灯带点按：单区试灯（只留这一段，其余压黑，再点复原） ---------- */
   var soloIdx = -1, soloSaved = null;
+  var btnBandAll = $('btnBandAll');
 
   /* 悬停提示走标题右侧那条 hint，不另做浮标——浮标必压模式条 */
   function hintIdle() { elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
@@ -1744,6 +1747,14 @@
     applyOnce();
     bandPaint();
   }
+
+  /* 试灯态下的一键复原：不用回去找那一段 */
+  function bandAll() {
+    if (soloIdx < 0) return;
+    bandSolo(soloIdx);
+    hintIdle();
+  }
+  if (btnBandAll) btnBandAll.addEventListener('click', bandAll);
 
   if (elBand) {
     elBand.addEventListener('mouseover', function (e) {

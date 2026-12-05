@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.5.2</span>
+    <span class="rj-afx-console__ver">v4.5.3</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -266,8 +266,13 @@
 .afx-root .dock #fxCard{margin:0; padding:11px 0 0; border:0; border-radius:0; background:none;
   backdrop-filter:none; -webkit-backdrop-filter:none}
 .afx-root .dockhead{display:flex; align-items:center; gap:10px; margin-bottom:9px}
-.afx-root .dockhead .afxh{margin:0}
+.afx-root .dockhead .afxh{margin:0; white-space:nowrap}
 .afx-root .dockhead .val{margin-left:auto; font-size:10.6px; color:var(--dim2)}
+/* 单区试灯时冒出来的「全部点亮」，只在试灯态存在 */
+.afx-root .dockhead .mini{flex:0 0 auto; white-space:nowrap; height:21px; padding:0 9px; border-radius:999px; font-size:11px; letter-spacing:.02em;
+  color:#e7e0fb; cursor:pointer; background:rgba(185,139,251,.14); border:1px solid rgba(185,139,251,.34);
+  transition:background .16s ease, color .16s ease}
+.afx-root .dockhead .mini:hover{background:rgba(185,139,251,.26); color:#fff; border-color:rgba(185,139,251,.55)}
 
 /* 滚动后压成一条：只留状态 + 模式 + 基色亮度 */
 .afx-root .dock.is-min{padding:7px 12px 8px; border-radius:14px}
@@ -745,6 +750,7 @@
     <div id="fxCard">
       <div class="dockhead">
         <div class="afxh">灯效模式</div>
+        <button class="mini" id="btnBandAll" hidden>全部点亮</button>
         <span class="val" id="hintSend">已下发 0 次会话</span>
       </div>
 
@@ -1140,7 +1146,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.5.2" defer></script>
+<script src="/alienfx/app.js?v=4.5.3" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;
