@@ -1002,6 +1002,10 @@
         patch[fxKey(cur)] = look.id;
         savePrefs(patch);
         markFx();
+        /* 先让卡面认账：这颗胶囊、名字、灯带都立刻换成新档，
+           硬件那边授权失败或没插设备也不影响「我选了什么」的反馈 */
+        updateHead();
+        renderPrev();
         applyLook(look);
       });
     }
