@@ -8412,6 +8412,21 @@ html #rightside-config-show #mobile-toc-button{
   height: 5px;
   border-radius: 50%;
 }
+/* 显示器三个点是圆点，1px 白环在 1x 尺寸下看不出来，单独加重一档 */
+.rj-aq-prev--map.rj-aq-prev--mon i.is-hot {
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.85),
+    0 0 16px 0 var(--c, transparent);
+}
+.rj-aq-prev--map.rj-aq-prev--mon i[data-z='1'] {
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+}
+.rj-aq-prev--map.rj-aq-prev--mon i[data-z='3'] {
+  width: 7px;
+  height: 7px;
+}
 /* 收起态灯带按同一套分区留刻度：键盘 4 段 / 人头+Logo+触控板 / 两侧灯条 / 屏缘，
    段与段之间在分组处多留一点空，扫一眼就知道和展开态是同一套分区 */
 .rj-aq-prev:not(.rj-aq-prev--map) i[data-z='5'],
