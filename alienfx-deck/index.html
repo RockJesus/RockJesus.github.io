@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.5.3</span>
+    <span class="rj-afx-console__ver">v4.5.4</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -337,6 +337,11 @@
   cursor:pointer;
   transition:background .18s linear, box-shadow .18s linear, filter .15s linear}
 .afx-root .zband i:hover{filter:brightness(1.28)}
+/* 键盘选中：虚线框，不抢单区试灯那道实线白边 */
+.afx-root .zband i.is-sel{outline:1px dashed rgba(214,178,255,.9); outline-offset:2px}
+.afx-root .zband:focus-visible{outline:none; box-shadow:0 0 0 2px rgba(185,139,251,.32); border-radius:4px}
+/* 选到哪一段，下面那张灯区卡同步亮起来 */
+.afx-root .zones .zone.is-sel{box-shadow:0 0 0 1px rgba(185,139,251,.6), 0 0 18px -6px rgba(185,139,251,.85)}
 /* 单区试灯时给一个白描边，和旁边压黑的段区分开 */
 .afx-root .zband i.is-solo{box-shadow:0 0 0 1px rgba(255,255,255,.62), 0 0 12px -2px var(--c,transparent)}
 /* 三处分组刻度：键盘|人头、触控板|Tron、Tron|屏缘 */
@@ -766,7 +771,8 @@
 
       <!-- 11 段实时灯带：与侧栏卡同一条，配色直接取 computeColors()，和下发帧同源；点某段做单区试灯 -->
       <div class="zband-wrap">
-        <div class="zband" id="zband" aria-hidden="true"></div>
+        <div class="zband" id="zband" tabindex="0" role="group"
+             aria-label="11 区灯带：左右键选段，空格单区试灯，Esc 复原"></div>
       </div>
 
       <div class="row main">
@@ -1146,7 +1152,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.5.3" defer></script>
+<script src="/alienfx/app.js?v=4.5.4" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;

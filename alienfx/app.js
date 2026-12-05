@@ -1711,6 +1711,7 @@
     for (var k = 0; k < nodes.length && k < cols.length; k++) {
       nodes[k].style.setProperty('--c', rgb2hex(cols[k]));
       nodes[k].classList.toggle('is-solo', k === soloIdx);
+      nodes[k].classList.toggle('is-sel', k === bandSel && k !== soloIdx);
     }
     var bri = (parseInt($('brightness').value, 10) || 100) / 100;
     /* 试灯时盯着单块容易刺眼，预览整体压一档；硬件亮度不动 */
@@ -1720,7 +1721,16 @@
 
   /* ---------- 灯带点按：单区试灯（只留这一段，其余压黑，再点复原） ---------- */
   var soloIdx = -1, soloSaved = null;
+  var bandSel = -1;          /* 键盘选中的段，-1 表示没选 */
   var btnBandAll = $('btnBandAll');
+
+  /* 选段同步到下面那排灯区卡：眼睛不用在灯带和 11 张卡之间来回找 */
+  function syncSelCard() {
+    if (!elZones) return;
+    for (var i = 0; i < elZones.children.length; i++) {
+      elZones.children[i].classList.toggle('is-sel', i === bandSel);
+    }
+  }
 
   /* 悬停提示走标题右侧那条 hint，不另做浮标——浮标必压模式条 */
   function hintIdle() { elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
@@ -1746,6 +1756,7 @@
     renderZones();
     applyOnce();
     bandPaint();
+    syncSelCard();
   }
 
   /* 试灯态下的一键复原：不用回去找那一段 */
@@ -1768,8 +1779,39 @@
     elBand.addEventListener('click', function (e) {
       var n = e.target && e.target.tagName === 'I' ? e.target : null;
       if (!n) return;
-      bandSolo(parseInt(n.dataset.z, 10) - 1);
+      bandSel = parseInt(n.dataset.z, 10) - 1;
+      bandSolo(bandSel);
+      bandPaint(); syncSelCard();
       if (soloIdx >= 0) hintAt(soloIdx); else hintIdle();
+    });
+    /* 键盘党：←/→ 选段，空格试灯，Esc 复原 */
+    elBand.addEventListener('focus', function () {
+      if (bandSel < 0) { bandSel = 0; bandPaint(); syncSelCard(); }
+      if (soloIdx >= 0) hintAt(soloIdx); else hintAt(bandSel);
+    });
+    elBand.addEventListener('blur', function () {
+      bandSel = -1; bandPaint(); syncSelCard();
+      if (soloIdx >= 0) hintAt(soloIdx); else hintIdle();
+    });
+    elBand.addEventListener('keydown', function (e) {
+      var n = ZONES.length;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (active && active.kind !== KIND.BUILTIN) return;
+        bandSel = bandSel < 0 ? (e.key === 'ArrowRight' ? 0 : n - 1)
+                              : (bandSel + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
+        bandPaint(); syncSelCard(); hintAt(bandSel);
+      } else if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
+        e.preventDefault();
+        if (active && active.kind !== KIND.BUILTIN) return;
+        if (bandSel < 0) bandSel = 0;
+        bandSolo(bandSel);
+        bandPaint(); syncSelCard();
+        if (soloIdx >= 0) hintAt(soloIdx); else hintAt(bandSel);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        if (soloIdx >= 0) { bandAll(); bandPaint(); syncSelCard(); }
+      }
     });
   }
 
@@ -1911,6 +1953,7 @@
         })(i);
       }
     }
+    syncSelCard();
   }
 
   /* ---------- 连接 ---------- */
