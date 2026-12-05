@@ -101,6 +101,7 @@
   var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, cur = 'r4';
   var monPending = null;   /* 显示器登录要等一条输入回包 */
   var animTimer = 0, animBase = 100;   /* 呼吸 / 心跳的亮度循环 */
+  var animKind = '';                   /* 记着当前档，标签页回来时接着跑 */
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -219,8 +220,16 @@
     animTimer = 0;
   }
 
+  /* 用户换到静态档 / 全灭 / 断开 / 换标签时用这个：连「回来要不要接着跑」
+     的档位一起清掉，免得标签页一回来又自己呼吸。 */
+  function killAnim() {
+    stopAnim();
+    animKind = '';
+  }
+
   function startAnim(kind, bri) {
     stopAnim();
+    animKind = kind;
     animBase = Math.max(bri, BRIGHT_MIN);
     var t0 = (window.performance && performance.now ? performance.now() : Date.now());
     animTimer = window.setInterval(function () {
@@ -238,8 +247,14 @@
     }, 60);
   }
 
+  /* 标签页藏起来就停（硬件灯留着最后那帧亮度）；回来时若档位还是
+     呼吸 / 心跳且键盘仍连着，接着跑，不用用户再点一次。
+     只管标签页可见性 —— 窗口失焦（切到别的 App）时灯继续呼吸。 */
   if (document.addEventListener) {
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stopAnim(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { stopAnim(); return; }
+      if (animKind && online('r4')) startAnim(animKind, animBase);
+    });
   }
 
   /* ---------- 光效落地 ---------- */
@@ -263,7 +278,7 @@
       startAnim(look.anim, bri);
       return;
     }
-    stopAnim();
+    killAnim();
     var cols = r4Zones(look);
     await sessionR4(ZONES.map(function (z, i) { return colorFrame(z, hex2rgb(cols[i])); }));
     await sendOut([0x1c, bri, 0x01]);
@@ -520,7 +535,7 @@
     if (!dev) {
       panelDev = null;
       card.classList.remove('is-live');
-      stopAnim();
+      killAnim();
       if (onConsolePage) panelRecheck();
       else idleState();
       return;
@@ -639,7 +654,7 @@
       }
     }
     if (elBri) elBri.min = String(minBri(cur));
-    if (cur !== 'r4') stopAnim();
+    if (cur !== 'r4') killAnim();
     renderPresets();
     restore();
     syncConn();
@@ -786,7 +801,7 @@
         }
         if (online(which)) {
           var d = which === 'r4' ? devR4 : which === 'mouse' ? devMouse : devMon;
-          stopAnim();
+          killAnim();
           try { if (d && d.close) d.close(); } catch (e) { /* 设备先拔了就算了 */ }
           if (which === 'r4') devR4 = null;
           else if (which === 'mouse') devMouse = null;
@@ -826,7 +841,7 @@
         if (busy || !hidOk()) return;
         run(async function () {
           setState('关灯中…', 'sending');
-          stopAnim();
+          killAnim();
           var painted = false;
           if (online('r4')) { await paintBlank('r4'); painted = true; }
           if (online('mouse')) { await paintBlank('mouse'); painted = true; }

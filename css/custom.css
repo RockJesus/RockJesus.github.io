@@ -8607,3 +8607,14 @@ html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .item-headline 
   position: static;
   top: auto;
 }
+
+/* —— 失焦暂停（fx-idle.js）——
+   窗口没焦点时 <html> 挂 rj-idle，把所有 CSS 帧动画暂停在当帧：
+   本站 infinite 的 18 处（星尘光斑、紫色呼吸边、浮标光晕、打字光标等）
+   一起停，回焦由浏览器从暂停处继续，不重播。
+   transition 不受影响，因为那不是逐帧重绘的装饰。 */
+html.rj-idle *,
+html.rj-idle *::before,
+html.rj-idle *::after {
+  animation-play-state: paused !important;
+}
