@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.5.7</span>
+    <span class="rj-afx-console__ver">v4.5.8</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -344,7 +344,6 @@
 .afx-root .zband i.is-sel{outline:1px dashed rgba(214,178,255,.9); outline-offset:2px}
 .afx-root .zband:focus-visible{outline:none; box-shadow:0 0 0 2px rgba(185,139,251,.32); border-radius:4px}
 /* 选到哪一段，下面那张灯区卡同步亮起来 */
-.afx-root .zones .zone.is-sel{box-shadow:0 0 0 1px rgba(185,139,251,.6), 0 0 18px -6px rgba(185,139,251,.85)}
 /* 单区试灯时给一个白描边，和旁边压黑的段区分开 */
 .afx-root .zband i.is-solo{box-shadow:0 0 0 1px rgba(255,255,255,.62), 0 0 12px -2px var(--c,transparent)}
 /* 三处分组刻度：键盘|人头、触控板|Tron、Tron|屏缘 */
@@ -509,40 +508,27 @@
 .afx-root .dmfoot b{color:#cfcfe6; font-weight:500}
 .afx-root .dmfoot .lg{z-index:1; position:relative}
 
-/* ---------- 灯区 ---------- */
-.afx-root .zones{counter-reset:zh; display:grid; grid-template-columns:repeat(auto-fill,minmax(144px,1fr)); gap:8px}
-.afx-root .zone{counter-increment:zh; position:relative; text-align:left;
-  display:grid; grid-template-columns:12px 1fr; column-gap:9px; row-gap:1px;
-  padding:10px 11px 9px; border-radius:11px; overflow:hidden;
-  border:1px solid var(--line); cursor:pointer; user-select:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.042),rgba(255,255,255,.012));
-  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.afx-root .zone::before{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-  background:radial-gradient(78% 96% at 0% 0%,var(--zc,transparent),transparent 74%); opacity:.15;
-  transition:opacity .2s}
-.afx-root .zone::after{content:counter(zh,decimal-leading-zero); position:absolute; top:8px; right:9px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:9.2px; letter-spacing:.09em;
-  color:rgba(255,255,255,.15); pointer-events:none}
-.afx-root .zone:hover{border-color:rgba(255,255,255,.2); transform:translateY(-2px);
-  box-shadow:0 16px 26px -22px rgba(0,0,0,.95)}
-.afx-root .zone:hover::before{opacity:.24}
-.afx-root .zone:active{transform:translateY(0) scale(.99)}
-.afx-root .zone.off{opacity:.52}
-.afx-root .zone.off::before{opacity:0}
-.afx-root .zone.on{border-color:rgba(255,255,255,.13)}
-.afx-root .zlamp{grid-column:1; grid-row:1/3; align-self:center; position:relative;
-  width:12px; height:12px; border-radius:50%; background:var(--zc,#666);
-  box-shadow:0 0 16px 1px var(--zc,rgba(102,102,102,.6)),0 0 0 3px rgba(255,255,255,.05);
-  transition:box-shadow .25s,background .25s}
-.afx-root .zone.off .zlamp{background:#33333f; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-.afx-root .zone.on .zlamp{animation:afx-lamp 3.4s ease-in-out infinite}
-@keyframes afx-lamp{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
-.afx-root .zname{grid-column:2; grid-row:1; font-size:12.4px; font-weight:620; letter-spacing:.01em; line-height:1.4;
-  padding-right:14px}
-.afx-root .zaddr{grid-column:2; grid-row:2; font-size:9.9px; line-height:1.45; color:var(--dim2);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.afx-root .zone.on::after{color:var(--zc,rgba(255,255,255,.15)); opacity:.55; text-shadow:0 0 8px var(--zc,transparent)}
-.afx-root .zone.off .zname{color:#b6b6c8}
+/* ---------- 灯区索引 ---------- */
+.afx-root .zones{display:flex; flex-wrap:wrap; gap:6px}
+.afx-root .zchip{position:relative; display:inline-flex; align-items:center; gap:6px;
+  padding:4px 8px 4px 7px; border-radius:8px; border:1px solid var(--line); cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.3px; letter-spacing:.07em;
+  color:#c9c9dc; user-select:none;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease,color .16s ease}
+.afx-root .zchip i{width:7px; height:7px; border-radius:50%; background:var(--zc,#666);
+  box-shadow:0 0 9px 0 var(--zc,rgba(102,102,102,.6)); transition:background .22s,box-shadow .22s}
+.afx-root .zchip:hover,.afx-root .zchip.is-hover{border-color:rgba(255,255,255,.26); transform:translateY(-1px); color:#e6e6f2}
+.afx-root .zchip:active{transform:translateY(0) scale(.98)}
+.afx-root .zchip.off{color:rgba(201,201,220,.48)}
+.afx-root .zchip.off i{background:#33333f; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.afx-root .zchip.is-sel{border-color:transparent;
+  box-shadow:0 0 0 1px rgba(185,139,251,.85), 0 0 14px -5px rgba(185,139,251,.9)}
+.afx-root .zdetail{margin-top:8px; min-height:15px; font-size:10.4px; line-height:1.5; color:var(--dim2);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.02em; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis}
+.afx-root .zdetail b{color:#cfcfe6; font-weight:500}
+.afx-root .dm-z.is-focus{stroke:rgba(255,255,255,.92); stroke-width:1.8; paint-order:stroke}
 .afx-root .warnbox{margin-top:13px; padding:10px 13px; border-radius:10px; font-size:12.1px; line-height:1.7;
   border:1px solid rgba(248,113,113,.3); background:rgba(248,113,113,.07); color:#fecaca}
 
@@ -757,7 +743,9 @@
   .afx-root .row > span[style*="flex:1"]{display:none}
   .afx-root input[type=range]{width:100%; flex:1 1 96px}
   .afx-root .swatches{flex:1 1 auto}
-  .afx-root .zones{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+  .afx-root .zones{gap:5px}
+  .afx-root .zchip{padding:4px 7px; font-size:9.8px}
+  .afx-root .zdetail{white-space:normal; overflow:visible; font-size:10px}
   .afx-root .modes button{padding:6px 10px; font-size:11.8px}
   .afx-root .afxh{font-size:10.2px}
   .afx-root .log{height:230px}
@@ -904,6 +892,7 @@
           <div class="dmfoot" id="dmFoot"></div>
         </figure>
         <div class="zones" id="zones"></div>
+        <div class="zdetail" id="zdetail"></div>
         <div class="warnbox" id="warnTip" hidden></div>
       </div>
 
@@ -1209,7 +1198,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.5.7" defer></script>
+<script src="/alienfx/app.js?v=4.5.8" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;

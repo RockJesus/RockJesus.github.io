@@ -96,6 +96,7 @@
   var elDot = $('dot'), elStatus = $('statusText'), elMeta = $('deviceMeta');
   var elProg = $('prog'), elProgBar = elProg.firstElementChild;
   var elLog = $('log'), elZones = $('zones'), elHint = $('hintSend');
+  var elZDetail = $('zdetail');
   var elPanel = $('devList'), elWarn = $('warnTip'), elProbe = $('probeOut');
   var elZoneTitle = $('zoneTitle');
 
@@ -1732,6 +1733,74 @@
   function soloHas(i) { return !!soloList && soloList.indexOf(i) >= 0; }
 
   /* 选段同步到下面那排灯区卡：眼睛不用在灯带和 11 张卡之间来回找 */
+  /* ---------- 灯区索引：一行小格，悬停看编号/地址，点一下开关 ---------- */
+  var hoverZone = -1;
+  var ZGROUPS = [
+    { name: '键盘', idx: [0, 1, 2, 3] },
+    { name: '人头', idx: [4] },
+    { name: '顶盖', idx: [5] },
+    { name: '触控板', idx: [6] },
+    { name: 'Tron', idx: [7, 8] },
+    { name: '屏缘', idx: [9, 10] }
+  ];
+
+  function zShort(i) { return ('0' + (i + 1)).slice(-2); }
+
+  function zDetailDefault() {
+    var lit = 0, i, g;
+    for (i = 0; i < ZONES.length; i++) if (state.on[i]) lit++;
+    var parts = [];
+    for (g = 0; g < ZGROUPS.length; g++) {
+      var it = ZGROUPS[g], n = 0;
+      for (i = 0; i < it.idx.length; i++) if (state.on[it.idx[i]]) n++;
+      parts.push(it.name + n);
+    }
+    return '已亮 <b>' + lit + '/' + ZONES.length + '</b> · ' + parts.join(' · ');
+  }
+
+  function zDetailOf(i) {
+    var z = ZONES[i];
+    return '<b>' + zShort(i) + '</b> ' + z.name + ' · chain ' + z.chain +
+      ' · 0x' + z.mask.toString(16).padStart(6, '0').toUpperCase() +
+      ' · ' + (state.on[i] ? '开' : '关') +
+      (i === 5 ? ' · 合盖才可见，机位图不显示' : '');
+  }
+
+  function zDetailSet(i) {
+    if (!elZDetail) return;
+    if (active && active.kind !== KIND.BUILTIN) {
+      elZDetail.textContent = '点小格逐区开关 · 灯带拖选可多段试灯';
+      return;
+    }
+    elZDetail.innerHTML = (i >= 0 && i < ZONES.length) ? zDetailOf(i) : zDetailDefault();
+  }
+
+  function zHover(i) {
+    if (hoverZone === i) return;
+    hoverZone = i;
+    zDetailSet(i);
+    if (elZones) for (var k = 0; k < elZones.children.length; k++) {
+      elZones.children[k].classList.toggle('is-hover', k === i);
+    }
+    if (elMapBody) {
+      var ms = elMapBody.querySelectorAll('.dm-z');
+      for (var m = 0; m < ms.length; m++) {
+        ms[m].classList.toggle('is-focus', (parseInt(ms[m].dataset.z, 10) - 1) === i);
+      }
+    }
+  }
+
+  /* 索引行：悬停联动机位图与详情行（只挂一次） */
+  if (elZones) {
+    elZones.addEventListener('mouseover', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('.zchip') : null;
+      if (!t) return;
+      var k = Array.prototype.indexOf.call(elZones.children, t);
+      if (k >= 0) zHover(k);
+    });
+    elZones.addEventListener('mouseleave', function () { zHover(-1); });
+  }
+
   function syncSelCard() {
     if (!elZones) return;
     for (var i = 0; i < elZones.children.length; i++) {
@@ -1750,8 +1819,9 @@
   }
 
   /* 悬停提示走标题右侧那条 hint，不另做浮标——浮标必压模式条 */
-  function hintIdle() { elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
+  function hintIdle() { zHover(-1); elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
   function hintAt(idx) {
+    zHover(idx);
     if (!(idx >= 0 && idx < ZONES.length)) { hintIdle(); return; }
     elHint.textContent = ('0' + (idx + 1)).slice(-2) + ' · ' + ZONES[idx].name +
       (soloHas(idx) ? ' · 已点亮这一片，再点复原' : ' · 点一下只亮这块');
@@ -2072,6 +2142,7 @@
       els[i].style.opacity = String(state.on[z] ? 1 : 0.16);
       els[i].classList.toggle('is-solo', soloHas(z));
       els[i].classList.toggle('is-sel', z === bandSel && !soloHas(z));
+      els[i].classList.toggle('is-focus', z === hoverZone);
     }
   }
 
@@ -2195,14 +2266,16 @@
 
   /* ---------- 灯区渲染 ---------- */
 
-  function zoneCard(name, sub, color, on, onClick) {
-    var card = document.createElement('div');
-    card.className = 'zone ' + (on ? 'on' : 'off');
-    card.style.setProperty('--zc', rgb2hex(color));
-    card.innerHTML = '<div class="zlamp"></div><span class="zname">' + name + '</span>' +
-                     '<span class="zaddr">' + sub + '</span>';
-    card.addEventListener('click', onClick);
-    return card;
+  function zChip(label, num, color, on, onClick) {
+    var c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'zchip ' + (on ? 'on' : 'off');
+    c.style.setProperty('--zc', rgb2hex(color));
+    c.setAttribute('aria-label', label + ' · ' + num);
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    c.innerHTML = '<i></i>' + num;
+    c.addEventListener('click', onClick);
+    return c;
   }
 
   function renderZones() {
@@ -2212,13 +2285,14 @@
     if (!active || active.kind === KIND.BUILTIN) {
       elZoneTitle.textContent = '灯区 · ' + ZONES.length + ' 个可寻址位';
       ZONES.forEach(function (z, i) {
-        elZones.appendChild(zoneCard(
+        elZones.appendChild(zChip(
           z.name,
-          'chain ' + z.chain + ' · mask<br>0x' + z.mask.toString(16).padStart(6, '0').toUpperCase(),
+          zShort(i),
           state.rgb[i], state.on[i],
           function () {
             state.on[i] = !state.on[i];
             renderZones();
+            zHover(hoverZone);
             savePrefs();
             applyOnce();
           }));
@@ -2227,19 +2301,21 @@
       elZoneTitle.textContent = '外设分区 · 1–' + pz.count + '（逐区试）';
       for (var i = 0; i < pz.count; i++) {
         (function (idx) {
-          elZones.appendChild(zoneCard(
+          elZones.appendChild(zChip(
             '区域 ' + (idx + 1),
-            'zone id ' + (idx + 1),
+            'Z' + (idx + 1),
             pz.on[idx] ? baseRgb : [40, 40, 48], pz.on[idx],
             function () {
               pz.on[idx] = !pz.on[idx];
               renderZones();
+              zHover(hoverZone);
               periStatic(pz.on[idx] ? baseRgb : [0, 0, 0], [idx + 1]).catch(fail);
             }));
         })(i);
       }
     }
     syncSelCard();
+    zDetailSet(hoverZone);
   }
 
   /* ---------- 连接 ---------- */
