@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.5.6</span>
+    <span class="rj-afx-console__ver">v4.5.7</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -463,6 +463,51 @@
 .afx-root .fxnote[open] > summary::before{transform:rotate(45deg)}
 .afx-root .fxnote > summary:hover{color:#e6e6f5}
 .afx-root .fxnote > p{margin:0; padding:0 12px 11px; font-size:11.6px; line-height:1.75; color:var(--dim)}
+
+/* ---------- 预设区间 ---------- */
+.afx-root .bpick{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.afx-root .bpick button{font:inherit; font-size:11px; line-height:1; letter-spacing:.02em;
+  padding:6px 11px; border-radius:999px; cursor:pointer; color:#b9b9d2;
+  border:1px solid var(--line); background:rgba(255,255,255,.035);
+  transition:color .16s,border-color .16s,background .16s}
+.afx-root .bpick button:hover{color:#eee; border-color:rgba(255,255,255,.22)}
+.afx-root .bpick button[aria-pressed="true"]{color:#fff; border-color:rgba(185,139,251,.6);
+  background:linear-gradient(180deg,rgba(168,85,247,.26),rgba(34,211,238,.14));
+  box-shadow:0 0 14px -8px rgba(185,139,251,.9)}
+.afx-root .bpick button .k{opacity:.5; margin-right:5px; font-variant-numeric:tabular-nums}
+.afx-root .bpick button.is-custom{border-style:dashed}
+
+/* ---------- 机位示意 ---------- */
+.afx-root .devmap{margin:2px 0 12px; padding:11px 12px 9px; border-radius:14px;
+  border:1px solid var(--line); position:relative; overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))}
+.afx-root .devmap::before{content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(120px 70px at 88% 0,rgba(34,211,238,.1),transparent 72%)}
+.afx-root .dmhead{display:flex; align-items:center; gap:8px; margin-bottom:8px; position:relative}
+.afx-root .dmpic{margin-left:auto; position:relative; flex:0 0 auto; width:128px; aspect-ratio:16/10;
+  border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,.13); background:#0b0714}
+.afx-root .dmpic img{display:block; width:100%; height:100%; object-fit:cover; opacity:.94}
+.afx-root .dmpic .dmtag{position:absolute; right:3px; bottom:3px; padding:1px 4px; border-radius:4px;
+  font-size:8px; line-height:1.4; letter-spacing:.02em; color:#d8d8ec; background:rgba(0,0,0,.58);
+  border:1px solid rgba(255,255,255,.1)}
+@media (max-width:600px){ .afx-root .dmpic{width:92px} .afx-root #dmModel{font-size:10.6px} }
+.afx-root .dmk{font-size:9.4px; letter-spacing:.2em; color:rgba(255,255,255,.28); text-transform:uppercase;
+  white-space:nowrap; flex:0 0 auto}
+.afx-root #dmModel{font-size:11.6px; color:#cfcfe6; font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.afx-root .dmbody{position:relative; z-index:1; display:flex; justify-content:center}
+.afx-root .dmbody svg{display:block; width:100%; max-width:392px; height:auto; overflow:visible}
+.afx-root .dm-body{fill:rgba(255,255,255,.03); stroke:rgba(255,255,255,.16); stroke-width:1}
+.afx-root .dm-screen{fill:rgba(0,0,0,.4); stroke:rgba(255,255,255,.1); stroke-width:.8}
+.afx-root .dm-panel{fill:rgba(8,10,18,.7); stroke:rgba(255,255,255,.06); stroke-width:.6}
+.afx-root .dm-keys line{stroke:rgba(255,255,255,.08); stroke-width:.6}
+.afx-root .dm-z{cursor:pointer; stroke:rgba(255,255,255,.22); stroke-width:.8;
+  transition:opacity .2s ease, stroke .16s ease}
+.afx-root .dm-z:hover{stroke:rgba(255,255,255,.7)}
+.afx-root .dm-z.is-solo{stroke:rgba(255,255,255,.92); stroke-width:1.4}
+.afx-root .dm-z.is-sel{stroke:rgba(214,178,255,.95); stroke-width:1.4}
+.afx-root .dmfoot{margin-top:8px; font-size:10.6px; line-height:1.6; color:var(--dim); position:relative}
+.afx-root .dmfoot b{color:#cfcfe6; font-weight:500}
+.afx-root .dmfoot .lg{z-index:1; position:relative}
 
 /* ---------- 灯区 ---------- */
 .afx-root .zones{counter-reset:zh; display:grid; grid-template-columns:repeat(auto-fill,minmax(144px,1fr)); gap:8px}
@@ -777,6 +822,7 @@
         <div class="zband" id="zband" tabindex="0" role="group"
              aria-label="11 区灯带：左右键选段，空格单区试灯，Esc 复原"></div>
       </div>
+      <div class="bpick" id="bpick" role="group" aria-label="灯带区间预设"></div>
 
       <div class="row main">
         <div class="grp">
@@ -849,6 +895,14 @@
     <div>
       <div class="card" id="zoneCard">
         <div class="afxh"><span id="zoneTitle">灯区 · 11 个可寻址位</span></div>
+        <figure class="devmap" id="devmap">
+          <figcaption class="dmhead">
+            <span class="dmk">机位</span><span id="dmModel">Alienware 17 R4</span>
+            <span class="dmpic" id="dmPic"><img id="dmImg" alt="" loading="lazy" decoding="async"><span class="dmtag">型号示意</span></span>
+          </figcaption>
+          <div class="dmbody" id="dmBody"></div>
+          <div class="dmfoot" id="dmFoot"></div>
+        </figure>
         <div class="zones" id="zones"></div>
         <div class="warnbox" id="warnTip" hidden></div>
       </div>
@@ -1155,7 +1209,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.5.6" defer></script>
+<script src="/alienfx/app.js?v=4.5.7" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;

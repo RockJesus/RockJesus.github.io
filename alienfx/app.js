@@ -512,6 +512,8 @@
     renderDevList();
     renderZones();
     renderTargets();
+    renderBpick();
+    paintDevMap();
     var isMouse = rec.kind === KIND.MOUSE5A;
     var isMon = rec.kind === KIND.MONITOR;
     var isSimple = rec.kind === KIND.V2 || rec.kind === KIND.V5 || rec.kind === KIND.V6 || rec.kind === KIND.V7;
@@ -1714,6 +1716,7 @@
       nodes[k].classList.toggle('is-sel', k === bandSel && !soloHas(k));
     }
     paintDrag();
+    paintDevMap();
     var bri = (parseInt($('brightness').value, 10) || 100) / 100;
     /* 试灯时盯着单块容易刺眼，预览整体压一档；硬件亮度不动 */
     elBand.style.opacity = String((0.44 + 0.56 * bri) * (soloList ? 0.82 : 1));
@@ -1797,6 +1800,7 @@
     applyOnce();
     bandPaint();
     syncSelCard();
+    renderBpick();
   }
 
   function bandSolo(idx) { bandPick([idx]); }
@@ -1873,7 +1877,9 @@
       if (same) {
         if (soloList && soloHas(a)) bandAll(); else bandTap(a);
       } else {
-        bandPick((function () { var r = []; for (var k = a; k <= b; k++) r.push(k); return r; })());
+        var range = (function () { var r = []; for (var k = a; k <= b; k++) r.push(k); return r; })();
+        saveBpick(range);
+        bandPick(range);
       }
       if (soloList) hintSolo(); else hintIdle();
       paintDrag();
@@ -1916,6 +1922,182 @@
         e.preventDefault();
         if (soloList) { bandAll(); bandPaint(); syncSelCard(); }
       }
+    });
+  }
+
+  /* ---------- 灯带区间预设：键盘 / 人头+Logo / Tron / 屏缘，外加最近拖出来的那一条 ---------- */
+  var elBpick = $('bpick');
+  var BPICK = [
+    { name: '键盘', range: [0, 1, 2, 3] },
+    { name: '人头+Logo', range: [4, 5] },
+    { name: 'Tron', range: [7, 8] },
+    { name: '屏缘', range: [9, 10] }
+  ];
+  var bpickMine = null;   /* 最近一次拖出来的区间，存本地，刷新还在 */
+
+  try {
+    var saved = JSON.parse(localStorage.getItem('rj-afx-bpick') || 'null');
+    if (saved && saved.length >= 2) bpickMine = saved;
+  } catch (e) {}
+
+  function saveBpick(list) {
+    bpickMine = list.slice();
+    try { localStorage.setItem('rj-afx-bpick', JSON.stringify(bpickMine)); } catch (e) {}
+  }
+
+  function sameRange(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function rangeLabel(list) {
+    var a = list[0] + 1, b = list[list.length - 1] + 1;
+    return ('0' + a).slice(-2) + '–' + ('0' + b).slice(-2);
+  }
+
+  function renderBpick() {
+    if (!elBpick) return;
+    var html = '';
+    var list = BPICK.slice();
+    if (bpickMine) list.push({ name: '上次', range: bpickMine, mine: true });
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      var on = sameRange(soloList, g.range);
+      html += '<button type="button" data-i="' + i + '"' +
+              (g.mine ? ' class="is-custom"' : '') +
+              ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
+              '<span class="k">' + rangeLabel(g.range) + '</span>' + g.name + '</button>';
+    }
+    elBpick.innerHTML = html;
+    for (var j = 0; j < elBpick.children.length; j++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          var g = list[parseInt(btn.dataset.i, 10)];
+          if (!g) return;
+          if (sameRange(soloList, g.range)) { bandAll(); }
+          else { bandSel = g.range[0]; bandPick(g.range); }
+          bandPaint(); syncSelCard();
+          if (soloList) hintSolo(); else hintIdle();
+          renderBpick();
+        });
+      })(elBpick.children[j]);
+    }
+  }
+
+  /* ---------- 机位示意：对应型号的俯视图，11 个热点实时跟着灯走 ---------- */
+  var elMap = $('devmap'), elMapBody = $('dmBody'), elMapModel = $('dmModel'), elMapFoot = $('dmFoot');
+  var elMapImg = $('dmImg');
+  var mapKind = '';
+
+  function mapMarkup(kind) {
+    if (kind === 'mouse') {
+      return {
+        model: 'AW558 · 整机单色',
+        pic: '/img/devices/aw558.webp',
+        html: '<svg viewBox="0 0 360 200" role="img" aria-label="AW558 鼠标机位示意">' +
+          '<path class="dm-body" d="M180 18c32 0 49 29 49 68v22c0 33-21 54-49 54s-49-21-49-54V86c0-39 17-68 49-68z"/>' +
+          '<path class="dm-z" data-z="1" d="M180 38c25 0 39 23 39 54v12c0 27-17 44-39 44s-39-17-39-44V92c0-31 14-54 39-54z"/>' +
+          '<rect class="dm-panel" x="174" y="52" width="12" height="26" rx="6"/>' +
+          '<rect class="dm-panel" x="132" y="96" width="9" height="16" rx="3"/>' +
+          '<rect class="dm-panel" x="132" y="118" width="9" height="16" rx="3"/>' +
+          '<line class="dm-hinge" x1="180" y1="86" x2="180" y2="140" stroke="rgba(255,255,255,.14)" stroke-width="1"/>' +
+          '</svg>',
+        foot: '鼠标没有分区：<b>整机一个基色 + 亮度</b>，点模型或灯带都走同一条帧。'
+      };
+    }
+    if (kind === 'mon') {
+      return {
+        model: 'AW3423DWF · 屏背三点',
+        pic: '/img/devices/aw3423.webp',
+        html: '<svg viewBox="0 0 360 190" role="img" aria-label="AW3423DWF 显示器机位示意">' +
+          '<rect class="dm-body" x="34" y="26" width="292" height="106" rx="8"/>' +
+          '<rect class="dm-panel" x="42" y="34" width="276" height="90" rx="4"/>' +
+          '<rect class="dm-body" x="168" y="132" width="24" height="26" rx="3"/>' +
+          '<rect class="dm-body" x="118" y="156" width="124" height="10" rx="5"/>' +
+          '<circle class="dm-z" data-z="1" cx="80" cy="79" r="7"/>' +
+          '<circle class="dm-z" data-z="2" cx="180" cy="79" r="7"/>' +
+          '<circle class="dm-z" data-z="3" cx="280" cy="79" r="7"/>' +
+          '</svg>',
+        foot: '显示器是屏背三点灯：<b>整块同色</b>，点任意一点即试。'
+      };
+    }
+    var keys = '<line x1="66" y1="151" x2="294" y2="151"/><line x1="66" y1="162" x2="294" y2="162"/>';
+    return {
+      model: 'Alienware 17 R4 · 11 区',
+      pic: '/img/devices/aw17r4.webp',
+      html: '<svg viewBox="0 0 360 210" role="img" aria-label="Alienware 17 R4 俯视机位示意">' +
+        '<path class="dm-body" d="M52 12h256l14 116-9 74H47l-9-74z"/>' +
+        '<line class="dm-hinge" x1="60" y1="122" x2="300" y2="122" stroke="rgba(255,255,255,.14)" stroke-width="1"/>' +
+        '<rect class="dm-screen" x="54" y="14" width="252" height="104" rx="6"/>' +
+        '<rect class="dm-panel" x="60" y="20" width="240" height="92" rx="3"/>' +
+        '<rect class="dm-z" data-z="10" x="54" y="20" width="6" height="92" rx="2"/>' +
+        '<rect class="dm-z" data-z="11" x="300" y="20" width="6" height="92" rx="2"/>' +
+        '<circle class="dm-z" data-z="5" cx="180" cy="124" r="6.5"/>' +
+        '<rect class="dm-z" data-z="1" x="66" y="130" width="58" height="42" rx="4"/>' +
+        '<rect class="dm-z" data-z="2" x="128" y="130" width="58" height="42" rx="4"/>' +
+        '<rect class="dm-z" data-z="3" x="190" y="130" width="58" height="42" rx="4"/>' +
+        '<rect class="dm-z" data-z="4" x="252" y="130" width="42" height="42" rx="4"/>' +
+        '<g class="dm-keys">' + keys + '</g>' +
+        '<rect class="dm-z" data-z="7" x="152" y="178" width="56" height="22" rx="4"/>' +
+        '<rect class="dm-z" data-z="8" x="42" y="118" width="6" height="74" rx="3"/>' +
+        '<rect class="dm-z" data-z="9" x="312" y="118" width="6" height="74" rx="3"/>' +
+        '</svg>',
+      foot: '键盘 1–4 · 人头 5 · 触控板 7 · Tron 8–9 · 屏缘 10–11；' +
+            '<b>06 顶盖 Logo 合盖才看见</b>，只挂在上面那条灯带上。'
+    };
+  }
+
+  function paintDevMap() {
+    if (!elMap || !elMapBody) return;
+    var kind = active ? (active.kind === KIND.MOUSE5A ? 'mouse'
+                      : active.kind === KIND.MONITOR ? 'mon' : 'kbd') : 'kbd';
+    if (mapKind !== kind) {
+      var m = mapMarkup(kind);
+      elMapBody.innerHTML = m.html;
+      if (elMapModel) elMapModel.textContent = m.model;
+      if (elMapImg) {
+        if (elMapImg.getAttribute('src') !== m.pic) elMapImg.setAttribute('src', m.pic);
+        elMapImg.alt = m.model + ' 型号示意图';
+      }
+      if (elMapFoot) elMapFoot.innerHTML = '<span class="lg">' + m.foot + '</span>';
+      mapKind = kind;
+    }
+    var els = elMapBody.querySelectorAll('.dm-z');
+    var flat = rgb2hex(mode === 'off' ? [0, 0, 0] : baseRgb);
+    var cols = (active && active.kind !== KIND.BUILTIN) ? null : computeColors();
+    for (var i = 0; i < els.length; i++) {
+      var z = parseInt(els[i].dataset.z, 10) - 1;
+      els[i].setAttribute('fill', cols ? rgb2hex(cols[z]) : flat);
+      els[i].style.opacity = String(state.on[z] ? 1 : 0.16);
+      els[i].classList.toggle('is-solo', soloHas(z));
+      els[i].classList.toggle('is-sel', z === bandSel && !soloHas(z));
+    }
+  }
+
+  if (elMapBody) {
+    var mapIdxOf = function (t) {
+      while (t && t !== elMapBody) {
+        if (t.dataset && t.dataset.z) return parseInt(t.dataset.z, 10) - 1;
+        t = t.parentNode;
+      }
+      return -1;
+    };
+    elMapBody.addEventListener('click', function (e) {
+      var i = mapIdxOf(e.target);
+      if (i < 0) return;
+      bandTap(i);
+      bandPaint(); syncSelCard(); renderBpick();
+      if (soloList) hintSolo(); else hintAt(i);
+    });
+    elMapBody.addEventListener('mouseover', function (e) {
+      var i = mapIdxOf(e.target);
+      if (i < 0 || dragging) return;
+      if (soloList && soloHas(i) && soloList.length > 1) { hintSolo(); return; }
+      hintAt(i);
+    });
+    elMapBody.addEventListener('mouseleave', function () {
+      if (soloList) hintSolo(); else hintIdle();
     });
   }
 
@@ -2794,6 +2976,8 @@
   /* 灯带先画一帧（没连设备也有基色可看），之后交给 rAF 只刷会动的档 */
   if (elBand) { bandPaint(); bandTick(0); }
   renderTargets();
+  renderBpick();
+  paintDevMap();
   if (restoredPrefs) {
     var mb = document.querySelector('#modes button[aria-pressed="true"]');
     log('已恢复上次配置 · ' + (mb ? mb.textContent : mode) + ' · ' + rgb2hex(baseRgb) +
