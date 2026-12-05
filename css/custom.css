@@ -8301,6 +8301,83 @@ html #rightside-config-show #mobile-toc-button{
 .rj-aq-prev:empty {
   display: none;
 }
+
+/* 展开态：把 8px 灯带换成机位示意。
+   17 R4 的 11 区不是 11 个键——4 段键盘 + 外星人头 + 顶盖 Logo + 触控板 +
+   两侧 Tron 灯条 + 屏左右缘，平铺成一条会把「哪块在亮」讲错，
+   所以每条区放在它自己的位置上（轮廓只是定锚，不参与发光）。 */
+.rj-aq-prev--map {
+  position: relative;
+  display: block;
+  height: 36px;
+  margin-top: 8px;
+}
+.rj-aq-prev--map i {
+  position: absolute;
+  height: auto;
+  border-radius: 2px;
+}
+.rj-aq-prev--map::before,
+.rj-aq-prev--map::after {
+  content: '';
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  pointer-events: none;
+}
+/* 屏（上）与机身（下）两块轮廓 */
+/* 屏面铺一点极淡的底，1x 尺寸下才看得出这是一块屏而不是一条线 */
+.rj-aq-prev--map::before {
+  left: 22%;
+  width: 56%;
+  top: 0;
+  height: 15px;
+  border-radius: 2.5px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.rj-aq-prev--map::after {
+  left: 14%;
+  width: 72%;
+  top: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.022);
+}
+/* 屏左右缘 */
+.rj-aq-prev--map i[data-z='10'] { left: 22%; top: 0; width: 2px; height: 15px; border-radius: 1px; }
+.rj-aq-prev--map i[data-z='11'] { right: 22%; top: 0; width: 2px; height: 15px; border-radius: 1px; }
+/* 顶盖 Logo：盖面正中 */
+.rj-aq-prev--map i[data-z='6'] {
+  left: 50%;
+  margin-left: -3px;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+/* 键盘四段 */
+.rj-aq-prev--map i[data-z='1'] { left: 16.5%; width: 16%; top: 20.5px; height: 7.5px; }
+.rj-aq-prev--map i[data-z='2'] { left: 33.5%; width: 16%; top: 20.5px; height: 7.5px; }
+.rj-aq-prev--map i[data-z='3'] { left: 50.5%; width: 16%; top: 20.5px; height: 7.5px; }
+.rj-aq-prev--map i[data-z='4'] { left: 67.5%; width: 16%; top: 20.5px; height: 7.5px; }
+/* 两侧 Tron 灯条：贴机身左右缘 */
+.rj-aq-prev--map i[data-z='8'] { left: 14%; top: 18px; width: 2px; height: 18px; border-radius: 2px 0 0 2px; }
+.rj-aq-prev--map i[data-z='9'] { right: 14%; top: 18px; width: 2px; height: 18px; border-radius: 0 2px 2px 0; }
+/* 外星人头 + 触控板 */
+.rj-aq-prev--map i[data-z='5'] {
+  left: 36%;
+  top: 30px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.rj-aq-prev--map i[data-z='7'] {
+  left: 50%;
+  margin-left: -10%;
+  top: 29.5px;
+  width: 20%;
+  height: 6px;
+  border-radius: 1.5px;
+}
 .rj-aq-prev i {
   height: 8px;
   border-radius: 3px;

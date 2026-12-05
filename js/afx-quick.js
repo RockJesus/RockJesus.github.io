@@ -666,6 +666,11 @@
     none: ''
   };
   var BAND = ['#00F0F0', '#8B3CFF'];
+  /* 17 R4 的 11 区不是 11 个键：4 段键盘 + 外星人头 + 顶盖 Logo + 触控板 +
+     两侧 Tron 灯条 + 屏左右缘。名字与 alienfx 面板里的 ZONES 一一对应。 */
+  var ZONE_NAMES = ['键盘 · 左段', '键盘 · 中左', '键盘 · 中右', '键盘 · 右段',
+                    '外星人头', '顶盖 Logo', '触控板',
+                    'Tron 灯条 · 左', 'Tron 灯条 · 右', '屏左缘', '屏右缘'];
 
   function rgbHex(c) {
     return '#' + c.map(function (v) {
@@ -780,9 +785,14 @@
     if (!elPrev) return;
     var look = lookNow();
     var cols = prevColors(look);
+    /* 收起时是 8px 灯带（扫一眼现在什么光），展开时换成机位示意：
+       键区、人头、触控板、两侧灯条、屏缘各在自己的位置亮，11 段平铺会讲错位置 */
+    var map = cur === 'r4' && !!card && card.classList.contains('is-open');
+    elPrev.classList.toggle('rj-aq-prev--map', map);
     var html = '';
     for (var i = 0; i < cols.length; i++) {
-      html += '<i style="--c:' + cols[i] + ';--i:' + i + '"></i>';
+      html += '<i style="--c:' + cols[i] + ';--i:' + i + '"' +
+        (map ? ' data-z="' + (i + 1) + '" title="' + ZONE_NAMES[i] + '"' : '') + '></i>';
     }
     elPrev.innerHTML = html;
     elPrev.setAttribute('data-anim', prevAnim(look));
@@ -793,6 +803,7 @@
     if (!card) return;
     card.classList.toggle('is-open', !!open);
     if (elHead) elHead.setAttribute('aria-expanded', open ? 'true' : 'false');
+    renderPrev(); /* 展开换机位示意、收起回灯带，两边都由它重画 */
     if (persist) { try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch (e) { /* 隐私模式 */ } }
   }
 
