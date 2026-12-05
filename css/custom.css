@@ -8484,7 +8484,34 @@ html #rightside-config-show #mobile-toc-button{
   text-overflow: ellipsis;
 }
 #rj-afx-quick .rj-aq-prev + .rj-aq-zcap {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.rj-aq-zcap-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 没连设备时右端那条入口：不新增一行高度，就贴着图例走 */
+.rj-aq-zcap-go {
+  flex: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #7fd4ff;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity var(--rj-dur-base) var(--rj-ease-out);
+}
+.rj-aq-zcap-go:hover {
+  opacity: 1;
+  text-decoration: underline;
 }
 /* 折叠态没有示意图可读，图例行只剩「档名 · N 区」这种误导信息，收起来 */
 #rj-afx-quick:not(.is-open) .rj-aq-zcap {

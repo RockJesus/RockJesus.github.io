@@ -504,6 +504,7 @@
     elConn.setAttribute('aria-pressed', on ? 'true' : 'false');
     elConn.setAttribute('aria-label', on ? '断开' + label(cur) : '连接' + label(cur) + '设备');
     elConn.disabled = !!busy || !hidOk();
+    syncCapGo();
   }
 
   function online(which) {
@@ -854,6 +855,12 @@
     if (!elCap) {
       elCap = document.createElement('div');
       elCap.className = 'rj-aq-zcap';
+      elCap.innerHTML = '<span class="rj-aq-zcap-t"></span>' +
+        '<button class="rj-aq-zcap-go" type="button"></button>';
+      /* 图例是懒创建的，监听跟着创建走，别指望初始化时它已经存在 */
+      elCap.addEventListener('click', function (ev) {
+        if (ev.target.closest && ev.target.closest('.rj-aq-zcap-go') && elConn) elConn.click();
+      });
       if (elPrev && elPrev.parentNode) elPrev.parentNode.insertBefore(elCap, elPrev.nextSibling);
     }
     return elCap;
@@ -870,8 +877,21 @@
 
   function setCap(text) {
     var e = capEl();
-    e.textContent = text || capDefault();
+    var t = e.querySelector('.rj-aq-zcap-t');
+    if (t) t.textContent = text || capDefault();
     e.classList.toggle('is-hot', !!text);
+    syncCapGo();
+  }
+
+  /* 设备没连上时，图例行右端直接给入口，不用再回顶上找「连接设备」 */
+  function syncCapGo() {
+    if (!elCap) return;
+    var go = elCap.querySelector('.rj-aq-zcap-go');
+    if (!go) return;
+    var off = !online(cur);
+    go.hidden = !off;
+    go.textContent = off ? '连接' + label(cur) + ' →' : '';
+    go.setAttribute('aria-label', off ? '连接' + label(cur) : '');
   }
 
   function zoneName(z) {
