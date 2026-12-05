@@ -98,7 +98,7 @@
   };
 
   var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null, elConn = null, elOff = null;
-  var elHead = null, elHeadName = null, elHeadDot = null, elPrev = null, elCap = null, peekId = '', peekName = '';
+  var elHead = null, elHeadName = null, elHeadDot = null, elPrev = null, elCap = null, peekId = '', peekName = '', soloZ = 0;
   var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, cur = 'r4';
   var monPending = null;   /* 显示器登录要等一条输入回包 */
   var animTimer = 0, animBase = 100;   /* 呼吸 / 心跳的亮度循环 */
@@ -798,17 +798,23 @@
     if (monMap) map = true;
     elPrev.classList.toggle('rj-aq-prev--map', map);
     elPrev.classList.toggle('rj-aq-prev--mon', monMap);
+    /* 单区试灯：只留点中的那块，其余全黑（预览时不受它影响，先看整档） */
+    var solo = soloZ && map && !peekId;
+    if (solo) {
+      for (var j = 0; j < cols.length; j++) if (j !== soloZ - 1) cols[j] = '#000000';
+    }
     var names = cur === 'r4' ? ZONE_NAMES : cur === 'mon' ? MON_NAMES : null;
     var html = '';
     for (var i = 0; i < cols.length; i++) {
       /* 鼠标那 7 段只知道是七组灯，协议里没有区名，就不编名字 */
       var nm = names && names[i] ? ' title="' + names[i] + '"' : '';
-      html += '<i style="--c:' + cols[i] + ';--i:' + i + '" data-z="' + (i + 1) + '"' + nm + '></i>';
+      var cls = solo && i === soloZ - 1 ? ' class="is-solo"' : '';
+      html += '<i' + cls + ' style="--c:' + cols[i] + ';--i:' + i + '" data-z="' + (i + 1) + '"' + nm + '></i>';
     }
     elPrev.innerHTML = html;
     elPrev.setAttribute('data-anim', prevAnim(look));
     elPrev.style.setProperty('--rj-aq-bri', String(curBri() / 100));
-    if (card && card.classList.contains('is-open')) setCap(peekName);
+    if (card && card.classList.contains('is-open')) setCap(peekName || (solo ? soloCap() : ''));
   }
 
   /* 悬停某个光效胶囊：先把那一档在灯带上演一遍，不用点下去才知道长什么样 */
@@ -856,9 +862,44 @@
     e.classList.toggle('is-hot', !!text);
   }
 
+  function zoneName(z) {
+    var names = cur === 'r4' ? ZONE_NAMES : cur === 'mon' ? MON_NAMES : null;
+    return (names && names[z - 1]) || ('区 ' + z);
+  }
+
+  function soloCap() {
+    return '单区 · ' + zoneName(soloZ) + ' · 再点复原';
+  }
+
+  /* 只给一块发色，其余压黑：拿来看看「这一块到底在哪亮」 */
+  function applySolo() {
+    var look = lookNow();
+    if (!look) return;
+    var which = cur, z = soloZ, bri = curBri();
+    run(async function () {
+      setState('发送中…', 'sending');
+      await openDevice(which);
+      if (which === 'r4') {
+        var cols = r4Zones(look), frames = [];
+        for (var i = 0; i < ZONES.length; i++) {
+          frames.push(colorFrame(ZONES[i], hex2rgb(i === z - 1 ? cols[i] : '#000000')));
+        }
+        killAnim();
+        await sessionR4(frames);
+        await sendOut([0x1c, bri, 0x01]);
+      } else {
+        var mc = prevColors(look);
+        await paintMon({ zones: mc.map(function (c, k) { return k === z - 1 ? c : '#000000'; }) }, bri);
+      }
+      setState('单区 · ' + zoneName(z), 'ready');
+      renderPrev();
+    });
+  }
+
   function setOpen(open, persist) {
     if (!card) return;
     card.classList.toggle('is-open', !!open);
+    if (!open) soloZ = 0;
     if (elHead) elHead.setAttribute('aria-expanded', open ? 'true' : 'false');
     renderPrev(); /* 展开换机位示意、收起回灯带，两边都由它重画 */
     if (persist) { try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch (e) { /* 隐私模式 */ } }
@@ -869,6 +910,7 @@
   }
 
   function setTab(which) {
+    soloZ = 0;
     cur = which === 'mouse' ? 'mouse' : which === 'mon' ? 'mon' : 'r4';
     if (card) card.setAttribute('data-dev', cur);
     if (elTabs) {
@@ -960,12 +1002,31 @@
         var t = e.target;
         if (!t || t.tagName !== 'I') return;
         t.classList.add('is-hot');
-        setCap(t.title);
+        var hz = parseInt(t.getAttribute('data-z'), 10) || 0;
+        setCap(hz && hz === soloZ ? soloCap() : t.title);
       });
       elPrev.addEventListener('pointerout', function (e) {
         var t = e.target;
         if (t && t.tagName === 'I') t.classList.remove('is-hot');
         setCap('');
+      });
+      /* 展开时点一块 = 只让这一块亮（再点同一块复原）；鼠标 7 段没有区名也不分区，不开放 */
+      elPrev.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || t.tagName !== 'I' || !card || !card.classList.contains('is-open')) return;
+        if (cur === 'mouse') return;
+        var z = parseInt(t.getAttribute('data-z'), 10) || 0;
+        if (!z) return;
+        if (soloZ === z) {
+          /* 先让卡面复原，再下发整档；没插设备也不会停在单区画面上 */
+          soloZ = 0;
+          renderPrev();
+          applyLook(lookNow());
+          return;
+        }
+        soloZ = z;
+        renderPrev();
+        applySolo();
       });
     }
     if (elHead) {
@@ -1089,6 +1150,7 @@
            硬件那边授权失败或没插设备也不影响「我选了什么」的反馈 */
         peekId = '';
         peekName = '';
+        soloZ = 0;
         updateHead();
         renderPrev();
         applyLook(look);

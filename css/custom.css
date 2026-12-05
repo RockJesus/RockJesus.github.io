@@ -8463,7 +8463,13 @@ html #rightside-config-show #mobile-toc-button{
     0 0 12px -1px var(--c, transparent);
 }
 .rj-aq-prev--map i {
-  cursor: help;
+  cursor: pointer;
+}
+/* 单区试灯：点中的那块留白环，图例写明「再点复原」 */
+.rj-aq-prev--map i.is-solo {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 0 16px -1px var(--c, transparent);
 }
 .rj-aq-prev--map i[data-z='7'] {
   left: 50%;
