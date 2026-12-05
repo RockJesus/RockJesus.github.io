@@ -99,7 +99,7 @@
 
   var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null, elConn = null, elOff = null;
   var elHead = null, elHeadName = null, elHeadDot = null, elPrev = null, elCap = null, peekId = '', peekName = '', soloZ = 0;
-  var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, cur = 'r4';
+  var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, stateWatch = 0, cur = 'r4';
   var monPending = null;   /* 显示器登录要等一条输入回包 */
   var animTimer = 0, animBase = 100;   /* 呼吸 / 心跳的亮度循环 */
   var animKind = '';                   /* 记着当前档，标签页回来时接着跑 */
@@ -485,6 +485,14 @@
     elState.textContent = text;
     if (card) card.setAttribute('data-state', kind || 'idle');
     syncConn();
+    /* 授权弹窗被浏览器吞掉时 requestDevice 永远不返回，状态会一直挂着「发送中…」；
+       15s 还没结论就退回真实连接状态，别让人以为还在发 */
+    window.clearTimeout(stateWatch);
+    if (kind === 'sending' || kind === 'connecting') {
+      stateWatch = window.setTimeout(function () {
+        if (elState.textContent === text) idleState();
+      }, 15000);
+    }
   }
 
   /* 连接按钮跟着当前设备走：未连 → 连接设备，已连 → 断开 */
