@@ -8440,16 +8440,19 @@ html #rightside-config-show #mobile-toc-button{
   position: absolute;
   top: -1px;
   bottom: -1px;
-  left: 13%;
-  right: 13%;
+  left: 15%;
+  right: 15%;
   pointer-events: none;
   opacity: 0;
   mix-blend-mode: screen;
   /* 用一张 55% 宽的斜向柔光图在自身盒子里跑位，天然被盒子裁掉，不会漏到卡面外 */
-  background-image: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, 0.2) 50%, transparent 68%);
-  background-size: 55% 100%;
+  background-image: linear-gradient(100deg, transparent 18%, rgba(255, 255, 255, 0.13) 50%, transparent 82%);
+  background-size: 68% 100%;
   background-repeat: no-repeat;
   background-position: -60% 0;
+  /* 两端渐隐，避免光在示意图边缘被硬切 */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
   animation: rj-aq-sweep 3.6s cubic-bezier(0.42, 0, 0.28, 1) infinite;
 }
 @keyframes rj-aq-sweep {
