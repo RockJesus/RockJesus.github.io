@@ -819,6 +819,8 @@
       var cls = solo && i === soloZ - 1 ? ' class="is-solo"' : '';
       html += '<i' + cls + ' style="--c:' + cols[i] + ';--i:' + i + '" data-z="' + (i + 1) + '"' + nm + '></i>';
     }
+    /* 一道扫光横着掠过示意：光走到哪块，哪块就亮一下，不做整条一起呼吸 */
+    if (map) html += '<span class="rj-aq-sweep" aria-hidden="true"></span>';
     elPrev.innerHTML = html;
     elPrev.setAttribute('data-anim', prevAnim(look));
     elPrev.style.setProperty('--rj-aq-bri', String(curBri() / 100));

@@ -8434,6 +8434,37 @@ html #rightside-config-show #mobile-toc-button{
 .rj-aq-prev:not(.rj-aq-prev--map) i[data-z='10'] {
   margin-left: 4px;
 }
+/* 展开态的扫光：一条斜向柔光从左掠到右，光压在哪块上哪块就亮一下。
+   只在没有交互时跑——悬停看区名、单区试灯时都停下，别抢注意力 */
+.rj-aq-prev--map .rj-aq-sweep {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  /* 用一张 55% 宽的斜向柔光图在自身盒子里跑位，天然被盒子裁掉，不会漏到卡面外 */
+  background-image: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, 0.2) 50%, transparent 68%);
+  background-size: 55% 100%;
+  background-repeat: no-repeat;
+  background-position: -60% 0;
+  animation: rj-aq-sweep 3.6s cubic-bezier(0.42, 0, 0.28, 1) infinite;
+}
+@keyframes rj-aq-sweep {
+  0% { background-position: -60% 0; opacity: 0; }
+  12% { opacity: 1; }
+  58% { opacity: 1; }
+  64%, 100% { background-position: 160% 0; opacity: 0; }
+}
+.rj-aq-prev--map:hover .rj-aq-sweep,
+.rj-aq-prev--map:has(i.is-solo) .rj-aq-sweep {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rj-aq-prev--map .rj-aq-sweep {
+    display: none;
+  }
+}
 /* 图例行：只在展开（示意）态出现，平时是「档名 · N 区」，指到某块就换区名 */
 .rj-aq-zcap {
   display: none;
