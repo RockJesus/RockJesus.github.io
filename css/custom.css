@@ -2915,6 +2915,19 @@ a:hover { color: var(--rj-brand-2); }
   display: flex;
   animation: rjQrIn 0.22s ease;
 }
+/* 手机抽屉：分组不再铺紫色 hover 底（触屏 :hover 会粘住，点开的那一行像被选中），
+   改成展开态一圈淡描边 + 极浅品牌色底，收起时自动消失，状态即外观 */
+#sidebar #sidebar-menus .menus_items .site-page.group,
+#sidebar #sidebar-menus .menus_items .site-page.group:hover {
+  background: none;
+  border-radius: 12px;
+}
+#sidebar #sidebar-menus .menus_items .site-page.group:not(.hide),
+#sidebar #sidebar-menus .menus_items .site-page.group:not(.hide):hover {
+  background: color-mix(in srgb, var(--rj-brand) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rj-brand) 26%, transparent);
+}
+
 /* 手机抽屉：二维码菜单原本只靠 :hover 展开（桌面悬停才看得见），触屏没有 hover，
    「加入我们 / 打赏」在手机上永远点不开。这里让它跟随 group 的 .hide 开关：
    收起时隐藏，展开时与其它二级项一样竖排显示。 */
