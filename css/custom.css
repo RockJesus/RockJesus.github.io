@@ -8370,6 +8370,19 @@ html #rightside-config-show #mobile-toc-button{
   height: 5px;
   border-radius: 50%;
 }
+/* 悬停聚焦：指针落在哪块，其余压到三成，只留它在原位亮着 */
+.rj-aq-prev--map:has(i.is-hot) i {
+  opacity: 0.28;
+}
+.rj-aq-prev--map i.is-hot {
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 0 12px -1px var(--c, transparent);
+}
+.rj-aq-prev--map i {
+  cursor: help;
+}
 .rj-aq-prev--map i[data-z='7'] {
   left: 50%;
   margin-left: -10%;

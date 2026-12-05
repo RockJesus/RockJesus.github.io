@@ -668,6 +668,7 @@
   var BAND = ['#00F0F0', '#8B3CFF'];
   /* 17 R4 的 11 区不是 11 个键：4 段键盘 + 外星人头 + 顶盖 Logo + 触控板 +
      两侧 Tron 灯条 + 屏左右缘。名字与 alienfx 面板里的 ZONES 一一对应。 */
+  var MON_NAMES = ['背面 Logo', '编号灯', '电源键'];
   var ZONE_NAMES = ['键盘 · 左段', '键盘 · 中左', '键盘 · 中右', '键盘 · 右段',
                     '外星人头', '顶盖 Logo', '触控板',
                     'Tron 灯条 · 左', 'Tron 灯条 · 右', '屏左缘', '屏右缘'];
@@ -789,10 +790,13 @@
        键区、人头、触控板、两侧灯条、屏缘各在自己的位置亮，11 段平铺会讲错位置 */
     var map = cur === 'r4' && !!card && card.classList.contains('is-open');
     elPrev.classList.toggle('rj-aq-prev--map', map);
+    var names = cur === 'r4' ? ZONE_NAMES : cur === 'mon' ? MON_NAMES : null;
     var html = '';
     for (var i = 0; i < cols.length; i++) {
+      /* 鼠标那 7 段只知道是七组灯，协议里没有区名，就不编名字 */
+      var nm = names && names[i] ? ' title="' + names[i] + '"' : '';
       html += '<i style="--c:' + cols[i] + ';--i:' + i + '"' +
-        (map ? ' data-z="' + (i + 1) + '" title="' + ZONE_NAMES[i] + '"' : '') + '></i>';
+        (map ? ' data-z="' + (i + 1) + '"' : '') + nm + '></i>';
     }
     elPrev.innerHTML = html;
     elPrev.setAttribute('data-anim', prevAnim(look));
@@ -896,6 +900,17 @@
     elPrev = document.getElementById('rjAqPrev');
 
     setOpen(readOpen(), false);
+    if (elPrev) {
+      /* 悬停聚焦：11 块挨得近，指到哪块其余压暗，位置就不会认错 */
+      elPrev.addEventListener('pointerover', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'I') t.classList.add('is-hot');
+      });
+      elPrev.addEventListener('pointerout', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'I') t.classList.remove('is-hot');
+      });
+    }
     if (elHead) {
       elHead.addEventListener('click', function () {
         setOpen(!card.classList.contains('is-open'), true);
