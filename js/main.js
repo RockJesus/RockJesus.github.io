@@ -540,6 +540,9 @@ document.addEventListener('DOMContentLoaded', function () {
    */
   const clickFnOfSubMenu = () => {
     document.querySelectorAll('#sidebar-menus .site-page.group').forEach(function (item) {
+      /* 抽屉里二级菜单默认收起：灯控 2 + 加入我们 2 + 打赏 3 + 元宇宙 6 + 留言 3，
+         全展开会把抽屉撑到两屏，第一屏几乎只剩头像和分类数字。 */
+      item.classList.add('hide')
       item.addEventListener('click', function () {
         this.classList.toggle('hide')
       })
