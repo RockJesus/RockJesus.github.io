@@ -8370,6 +8370,48 @@ html #rightside-config-show #mobile-toc-button{
   height: 5px;
   border-radius: 50%;
 }
+/* 显示器：展开时也画一块屏背，三个区各就各位（背面 Logo 居中、编号灯底部中缝、电源键右下），
+   不再是三格平铺 */
+.rj-aq-prev--map.rj-aq-prev--mon::before {
+  left: 18%;
+  width: 64%;
+  top: 0;
+  height: 26px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.rj-aq-prev--map.rj-aq-prev--mon::after {
+  left: 40%;
+  width: 20%;
+  top: 27px;
+  height: 7px;
+  border-radius: 0 0 3px 3px;
+  background: rgba(255, 255, 255, 0.022);
+}
+.rj-aq-prev--map.rj-aq-prev--mon i[data-z='1'] {
+  left: 50%;
+  margin-left: -4px;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.rj-aq-prev--map.rj-aq-prev--mon i[data-z='2'] {
+  left: 50%;
+  margin-left: -9px;
+  top: 29px;
+  width: 18px;
+  height: 3px;
+  border-radius: 1.5px;
+}
+.rj-aq-prev--map.rj-aq-prev--mon i[data-z='3'] {
+  left: auto;
+  right: 20%;
+  top: 16px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
 /* 收起态灯带按同一套分区留刻度：键盘 4 段 / 人头+Logo+触控板 / 两侧灯条 / 屏缘，
    段与段之间在分组处多留一点空，扫一眼就知道和展开态是同一套分区 */
 .rj-aq-prev:not(.rj-aq-prev--map) i[data-z='5'],
@@ -8389,7 +8431,7 @@ html #rightside-config-show #mobile-toc-button{
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#rj-afx-quick .rj-aq-prev--map + .rj-aq-zcap {
+#rj-afx-quick .rj-aq-prev + .rj-aq-zcap {
   display: block;
 }
 .rj-aq-zcap.is-hot {

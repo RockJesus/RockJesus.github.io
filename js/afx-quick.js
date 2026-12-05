@@ -98,7 +98,7 @@
   };
 
   var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null, elConn = null, elOff = null;
-  var elHead = null, elHeadName = null, elHeadDot = null, elPrev = null, elCap = null;
+  var elHead = null, elHeadName = null, elHeadDot = null, elPrev = null, elCap = null, peekId = '', peekName = '';
   var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, cur = 'r4';
   var monPending = null;   /* 显示器登录要等一条输入回包 */
   var animTimer = 0, animBase = 100;   /* 呼吸 / 心跳的亮度循环 */
@@ -784,12 +784,20 @@
 
   function renderPrev() {
     if (!elPrev) return;
-    var look = lookNow();
+    paintPrev(lookNow());
+  }
+
+  /* 只重画灯带/示意，不碰状态：悬停预览时借它把某一档先演一遍 */
+  function paintPrev(look) {
     var cols = prevColors(look);
     /* 收起时是 8px 灯带（扫一眼现在什么光），展开时换成机位示意：
-       键区、人头、触控板、两侧灯条、屏缘各在自己的位置亮，11 段平铺会讲错位置 */
+       键区、人头、触控板、两侧灯条、屏缘各在自己的位置亮，11 段平铺会讲错位置；
+       显示器则画一块屏背，三个区各就各位 */
     var map = cur === 'r4' && !!card && card.classList.contains('is-open');
+    var monMap = cur === 'mon' && !!card && card.classList.contains('is-open');
+    if (monMap) map = true;
     elPrev.classList.toggle('rj-aq-prev--map', map);
+    elPrev.classList.toggle('rj-aq-prev--mon', monMap);
     var names = cur === 'r4' ? ZONE_NAMES : cur === 'mon' ? MON_NAMES : null;
     var html = '';
     for (var i = 0; i < cols.length; i++) {
@@ -800,7 +808,28 @@
     elPrev.innerHTML = html;
     elPrev.setAttribute('data-anim', prevAnim(look));
     elPrev.style.setProperty('--rj-aq-bri', String(curBri() / 100));
-    if (map) setCap('');
+    if (card && card.classList.contains('is-open')) setCap(peekName);
+  }
+
+  /* 悬停某个光效胶囊：先把那一档在灯带上演一遍，不用点下去才知道长什么样 */
+  function lookById(id) {
+    var list = FX[cur] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function peek(id) {
+    var look = id && lookById(id);
+    var act = curLook();
+    if (!look || (act && act.id === id)) {
+      if (!peekId) return;
+      peekId = ''; peekName = '';
+      renderPrev();
+      return;
+    }
+    peekId = id;
+    peekName = '预览 · ' + look.name;
+    paintPrev(look);
   }
 
   /* 图例行：平时显示「档名 · N 区」，指到某块就换成区名。
@@ -817,7 +846,7 @@
   function capDefault() {
     var look = lookNow();
     var n = prevColors(look).length;
-    var unit = cur === 'r4' ? ' 区' : ' 段';
+    var unit = cur === 'mouse' ? ' 段' : ' 区';
     return (look ? look.name : '未选') + ' · ' + n + unit;
   }
 
@@ -1058,9 +1087,23 @@
         markFx();
         /* 先让卡面认账：这颗胶囊、名字、灯带都立刻换成新档，
            硬件那边授权失败或没插设备也不影响「我选了什么」的反馈 */
+        peekId = '';
+        peekName = '';
         updateHead();
         renderPrev();
         applyLook(look);
+      });
+      /* 悬停先把这一档演一遍，移开再退回当前档 */
+      elGrid.addEventListener('pointerover', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('.rj-aq-fx') : null;
+        if (!btn || btn.disabled) return;
+        peek(btn.getAttribute('data-fx'));
+      });
+      elGrid.addEventListener('pointerout', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('.rj-aq-fx') : null;
+        if (!btn) return;
+        if (ev.relatedTarget && btn.contains(ev.relatedTarget)) return;
+        peek('');
       });
     }
 
