@@ -713,6 +713,21 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   const lazyloadImg = () => {
+    // vanilla-lazyload 是本地 vendor 文件，但 CDN 边缘偶发 503（2026-12-05 实测
+    // /light/ 上 LazyLoad is not defined）。拿不到构造器时直接把 lazy-src 写回 src，
+    // 让图片照常显示，而不是整页懒加载抛错、首屏图全空。
+    if (typeof LazyLoad !== 'function') {
+      // 主题给图片写的是 data-lazy-src（LazyLoad 的 data_src 名去掉 data- 前缀），
+      // src 是 1×1 占位 gif，所以必须无条件覆盖，不能判断 src 是否为空。
+      document.querySelectorAll('img[data-lazy-src]').forEach(img => {
+        const src = img.getAttribute('data-lazy-src')
+        if (!src) return
+        img.setAttribute('src', src)
+        img.removeAttribute('data-lazy-src')
+      })
+      console.warn('[lazyload] vendor 脚本未加载，已降级为直接显示原图')
+      return
+    }
     window.lazyLoadInstance = new LazyLoad({
       elements_selector: 'img',
       threshold: 0,
