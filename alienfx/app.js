@@ -1857,6 +1857,11 @@
 
   btnReconnect.addEventListener('click', function () { connectFlow('resume'); });
 
+  /* 侧栏「灯控台」卡的连接键借用面板这一套流程：授权弹窗、接口筛选、
+     可写判定都只留在面板一处，卡片不再自己 requestDevice 一遍。 */
+  window.__afxPanelConnect = function (mode) { return connectFlow(mode || 'vendor'); };
+  window.__afxPanelDisconnect = function () { if (!btnDisconnect.disabled) btnDisconnect.click(); };
+
   btnDisconnect.addEventListener('click', async function () {
     loopOff();
     ready = false;

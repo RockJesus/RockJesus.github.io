@@ -8002,12 +8002,18 @@ html #rightside-config-show #mobile-toc-button{
 #rj-afx-quick .item-headline {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+}
+/* 卡宽用容器查询判断：侧栏被拖窄时按卡本身的宽度降级，
+   与视口宽度无关（手机上卡是通栏，不该跟着降级） */
+#rj-afx-quick {
+  container-type: inline-size;
 }
 /* 窄侧栏（约 236px）里标题会被「无设备 / 回到面板」挤成一列竖排：
    标题不换行、状态让位并省略，标题行永远只占一行 */
 #rj-afx-quick .item-headline > span:not(.rj-aq-state) {
   flex: none;
+  margin-left: 0;
   white-space: nowrap;
 }
 #rj-afx-quick .item-headline svg.rj-aq-hd {
@@ -8017,14 +8023,15 @@ html #rightside-config-show #mobile-toc-button{
   color: var(--rj-brand-4);
 }
 .rj-aq-state {
-  margin-left: 8px;
+  margin-left: 0;
   display: inline-flex;
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   align-items: center;
   gap: 5px;
-  flex: 0 1 auto;
+  /* 状态角标按内容占宽、不参与压缩：挤掉它只会剩一个「已连…」，
+     真到放不下时让右边的入口胶囊先让位 */
+  flex: 0 0 auto;
   font-size: 10.5px;
   letter-spacing: 0.02em;
   color: var(--rj-text-dim);
@@ -8032,6 +8039,7 @@ html #rightside-config-show #mobile-toc-button{
 }
 .rj-aq-state::before {
   content: "";
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -8081,19 +8089,23 @@ html #rightside-config-show #mobile-toc-button{
   flex: 1;
   min-width: 0;
 }
-/* 连接 / 断开：同一行的哑光小按钮，不与「打开灯控台」抢注意力 */
+/* 连接设备 / 断开：紧跟在状态角标后面的哑光小胶囊。
+   放在标题行而不是分段行，是因为灯控台页的分段行整条会被收起，
+   而「连上设备」恰恰是那一页最需要的一颗键；透到面板那把授权去连，
+   卡片自己不开第二次接口。 */
 .rj-aq-conn {
   flex: none;
+  margin-left: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--rjp-white) 14%, transparent);
-  background: color-mix(in srgb, var(--rjp-white) 7%, transparent);
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 10.5px;
-  line-height: 1.5;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rjp-white) 16%, transparent);
+  background: color-mix(in srgb, var(--rjp-white) 8%, transparent);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 9.5px;
+  line-height: 1.8;
   letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
@@ -8383,12 +8395,14 @@ html #rightside-config-show #mobile-toc-button{
 
 /* 入口：标题行右上角的小胶囊，替掉原先占一整行的紫色大按钮，省下约 52px 高度 */
 .rj-aq-open {
-  flex: none;
+  /* 兜底：实在差几个像素时让胶囊自己收一点，而不是被卡边裁掉箭头 */
+  flex: 0 1 auto;
+  min-width: 24px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
   margin-left: auto;
-  padding: 2px 6px 2px 9px;
+  padding: 2px 5px 2px 8px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--rj-brand-3) 44%, transparent);
   background: color-mix(in srgb, var(--rj-brand) 26%, transparent);
@@ -8399,6 +8413,20 @@ html #rightside-config-show #mobile-toc-button{
 .rj-aq-open:hover {
   border-color: color-mix(in srgb, var(--rj-brand-3) 70%, transparent);
   background: color-mix(in srgb, var(--rj-brand) 44%, transparent);
+}
+/* 窄卡一级降级（≈280px 以下）：「打开 / 面板」只留箭头，省出 ~40px 给状态与连接键 */
+@container (max-width: 230px) {
+  #rj-afx-quick .rj-aq-open-t {
+    display: none;
+  }
+  #rj-afx-quick .rj-aq-open {
+    padding: 2px 5px;
+  }
+}
+@container (max-width: 190px) {
+  #rj-afx-quick .rj-aq-t {
+    display: none;
+  }
 }
 .rj-aq-open:active {
   transform: scale(0.97);
@@ -8436,10 +8464,8 @@ html #rightside-config-show #mobile-toc-button{
 #rj-afx-quick.is-console:not(.is-live) .rj-aq-bri {
   display: none;
 }
-/* 连接键始终留给面板：卡片只是借面板那只已打开的接口下发 */
-#rj-afx-quick.is-console .rj-aq-conn {
-  display: none;
-}
+/* 连接键不在这条隐藏名单里：灯控台页也要能从卡片直接连，
+   点击时交给面板的 connectFlow，卡片只借同一只接口下发 */
 #rj-afx-quick.is-console .rj-aq-devrow {
   margin: 0;
 }
@@ -8471,6 +8497,11 @@ html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick::before {
 }
 html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick :is(.item-headline, p, li, a, span) {
   text-shadow: none;
+}
+/* 主题的 `#aside-content .item-headline span { margin-left: 6px }` 还在给标题、状态角标、
+   连接键各塞 6px；它们已靠 gap 排布，这里按同形状选择器压回 0，否则 289px 的卡会超宽 */
+html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .item-headline > span {
+  margin-left: 0;
 }
 [data-theme='light'] #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick {
   background-color: rgba(7, 7, 11, 0.88) !important;

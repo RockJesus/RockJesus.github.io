@@ -334,14 +334,14 @@
     syncConn();
   }
 
-  /* 连接按钮跟着当前设备走：未连 → 连接，已连 → 断开 */
+  /* 连接按钮跟着当前设备走：未连 → 连接设备，已连 → 断开 */
   function syncConn() {
     if (!elConn) return;
     var on = online(cur);
-    elConn.textContent = on ? '断开' : '连接';
+    elConn.textContent = on ? '断开' : '连接设备';
     elConn.classList.toggle('is-on', on);
     elConn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    elConn.setAttribute('aria-label', (on ? '断开' : '连接') + label(cur));
+    elConn.setAttribute('aria-label', on ? '断开' + label(cur) : '连接' + label(cur) + '设备');
     elConn.disabled = !!busy || !hidOk();
   }
 
@@ -575,6 +575,20 @@
       elConn.addEventListener('click', function () {
         if (busy) return;
         var which = cur;
+        /* 灯控台页：面板才是握着授权和 picker 的那一方，
+           卡片的「连接设备 / 断开」原样转给面板，自己不开第二次接口 */
+        if (onConsolePage) {
+          if (online(which) || panelDev) {
+            if (typeof window.__afxPanelDisconnect === 'function') window.__afxPanelDisconnect();
+            return;
+          }
+          if (typeof window.__afxPanelConnect === 'function') {
+            setState('连接中…', 'connecting');
+            window.__afxPanelConnect('vendor');
+            setTimeout(function () { if (!panelDev) panelRecheck(); }, 2500);
+            return;
+          }
+        }
         if (online(which)) {
           var d = which === 'r4' ? devR4 : which === 'mouse' ? devMouse : devMon;
           try { if (d && d.close) d.close(); } catch (e) { /* 设备先拔了就算了 */ }
