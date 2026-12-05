@@ -1,26 +1,29 @@
-/* 侧栏「灯控台」快捷卡 · 预设 / 亮度 / 入口（键盘 17 R4 + 鼠标 AW558 + 显示器 AW3423DWF）
+/* 侧栏「灯控台」快捷卡 · 光效预设 / 亮度 / 入口（键盘 17 R4 + 鼠标 AW558 + 显示器 AW3423DWF）
  *
  * 为什么单独一支：灯控台 app.js 是 108KB 的单页控制台，绑了一整套面板 DOM，
- * 不能挂到全站每个页面。侧栏只需要「一键换色 + 拉亮度」这两件事，所以这里只带两条最小写链路，
- * 帧格式与 app.js 逐字节一致：
+ * 不能挂到全站每个页面。侧栏只需要「点一下就出一个光的味道 + 拉亮度」这两件事，
+ * 所以这里只带三条最小写链路，帧格式与 app.js 逐字节一致：
  *
  *   17 R4 内置灯（APIv3 / 12B Output，ReportID 2）
  *     0x08 01 → 0x0E 节奏 → 逐灯 0x03 → 0x08 01 → 0x04 00 → 0x09 00 → 0x05 00
  *     亮度 0x1C + 百分制 + 0x01（硬件下限 20%，见 BRIGHT_MIN）
+ *     呼吸 / 心跳这类动态靠「只发改亮度帧」实现：11 区颜色发一次，之后每 60ms 一条 0x1C，
+ *     比每帧重发 11 条色帧省一个数量级
  *
  *   AW558 鼠标（0x5A 族 / 64B，ReportID 0，先 Output 拒了再 Feature）
- *     颜色 03 01 <r> <g> <b>          —— 亮度靠 RGB 直接缩放出效果（固件没有独立亮度命令）
- *     模式 03 04 09 00 01 01 00 01    —— mode 9 常亮 + color 1 单色，与 app.js awApply 同序
+ *     颜色 03 01 <r> <g> <b>           —— 亮度靠 RGB 直接缩放出效果（固件没有独立亮度命令）
+ *     双色 03 02 …  / 七彩 03 03 …     —— 渐变、光谱、旋转要用
+ *     模式 03 04 <mode> 00 <color> <tempo> 00 01 —— 与 app.js mModes 同序
  *
  *   AW3423DWF 显示器（187C:100E，APIv9 / 192B Output）
  *     登录 40 E1 01 → 收回包算 key → 40 E1 02 + key@64
  *     上色 40 C6 … 51 87 D0 04 / ledId / RGB / 64 / id2，三区（Logo·编号·电源键）
  *     登录要等 inputreport 回包，所以这支脚本给它挂了 inputreport 监听
  *
- * 选色后把 base/bright 合并进 alienfx.prefs.v1（灯控台读同一份键）；
- * AW558 另存 baseMouse/brightMouse，显示器另存 baseMon/brightMon，键名对 app.js 无副作用。
+ * 预设按设备分类，不是「挑颜色」：键盘给 11 区分区光效，鼠标给固件自带的 8 种官方灯效，
+ * 显示器三区直色只能给氛围组合。选中项与亮度合并进 alienfx.prefs.v1（灯控台读同一份键）。
  *
- * 权限：WebHID 的授权按源记忆，点一次色块允许后，同源页面不必再弹窗。
+ * 权限：WebHID 的授权按源记忆，点一次光效允许后，同源页面不必再弹窗。
  */
 (function () {
   'use strict';
@@ -52,15 +55,52 @@
   var MOUSE_MIN = 0;      /* 固件没有独立亮度命令，0% 即 RGB 全 0 = 熄灯 */
   var MOUSE_GAP = 24;     /* app.js mouseApply 的帧间空档 */
 
+  /* 官方 Spectrum / Rotary 固定七彩（AWCC 元数据 0xFFFF0000 … 0xFF800080） */
+  var AW_RAINBOW = [[255, 0, 0], [255, 165, 0], [255, 255, 0], [0, 128, 0],
+                    [0, 192, 255], [0, 0, 255], [128, 0, 128]];
+
   /* ---------- AW3423DWF 显示器（187C:100E，OpenRGB 登录握手） ---------- */
   var MON = { vid: 0x187c, pid: 0x100e };
   var MON_MIN = 0;        /* 协议没有亮度命令，同样按 RGB 缩放 */
   var MON_IDS = [0x01, 0x02, 0x08];   /* 背面 Logo / 编号灯 / 电源键 */
   var MON_KEY = [0xf5, 0x3f, 0xc1, 0x39, 0x44, 0x3a, 0x31, 0x79, 0x0d, 0xb1, 0x82, 0x76];
 
+  /* ---------- 光效预设表 ----------
+   * dot 是按钮上的那枚小球（可以给整条渐变），zones 决定 11 区怎么铺色，
+   * anim 有值时走亮度动画；鼠标条目直接对着固件 mode/color 下发。 */
+  var FX = {
+    r4: [
+      { id: 'cyan',     name: '常亮',   hint: '常亮 · 11 区统一青色（出厂观感）', dot: '#00F0F0', base: '#00F0F0', zones: 'solid' },
+      { id: 'breathe',  name: '呼吸',   hint: '呼吸 · 青色缓慢起伏（只发改亮度帧）', dot: '#00F0F0', base: '#00F0F0', zones: 'solid', anim: 'breathe' },
+      { id: 'heart',    name: '心跳',   hint: '心跳 · 红色双脉冲', dot: '#F00000', base: '#F00000', zones: 'solid', anim: 'heart' },
+      { id: 'duo',      name: '双区',   hint: '双区 · 左侧 5 区青 / 右侧 6 区紫', dot: 'linear-gradient(90deg,#00F0F0,#8B3CFF)', zones: 'duo' },
+      { id: 'spectrum', name: '光谱',   hint: '光谱 · 11 区彩虹渐变', dot: 'linear-gradient(90deg,#ff0000,#ffd400,#00e676,#00b0ff,#b388ff)', zones: 'spectrum' },
+      { id: 'cyber',    name: '赛博',   hint: '赛博 · 紫 / 青 / 紫 三带', dot: 'linear-gradient(90deg,#8B3CFF,#00F0F0,#8B3CFF)', zones: 'cyber' }
+    ],
+    mouse: [
+      { id: 'morph',   name: '渐变',   hint: '渐变 Morph · 青↔紫 双色流动', dot: 'linear-gradient(90deg,#00F0F0,#8B3CFF)', dual: ['#00F0F0', '#8B3CFF'], mode: 3, color: 2 },
+      { id: 'pulse',   name: '脉冲',   hint: '脉冲 Pulse · 天蓝单色脉动', dot: '#28A0F0', base: '#28A0F0', mode: 1, color: 1 },
+      { id: 'solid',   name: '常亮',   hint: '常亮 Color · 青色', dot: '#00F0F0', base: '#00F0F0', mode: 9, color: 1 },
+      { id: 'breath',  name: '呼吸',   hint: '呼吸 Breathing · 紫色', dot: '#8B3CFF', base: '#8B3CFF', mode: 2, color: 1 },
+      { id: 'spectrum', name: '光谱',  hint: '光谱 Spectrum · 七彩循环', dot: 'linear-gradient(90deg,#ff0000,#ffd400,#00e676,#00b0ff,#b388ff)', seven: true, mode: 4, color: 3 },
+      { id: 'fire',    name: '烟花',   hint: '烟花 Fireworks · 橙色', dot: '#F08000', base: '#F08000', mode: 6, color: 1 },
+      { id: 'blue',    name: '原厂',   hint: '原厂 Static · 固定 00F0F0 蓝青', dot: '#00F0F0', fixed: '#00F0F0', mode: 9, color: 1 },
+      { id: 'rotate',  name: '旋转',   hint: '旋转 Rotary · 七彩旋转', dot: 'linear-gradient(90deg,#00b0ff,#00e676,#ffd400,#ff6d00)', seven: true, mode: 8, color: 3 }
+    ],
+    mon: [
+      { id: 'cyan',    name: '常亮',   hint: '常亮 · 三区统一青色', dot: '#00F0F0', zones: ['#00F0F0', '#00F0F0', '#00F0F0'] },
+      { id: 'aurora',  name: '极光',   hint: '极光 · 青 / 紫 / 青 三区', dot: 'linear-gradient(90deg,#00F0F0,#8B3CFF,#00F0F0)', zones: ['#00F0F0', '#8B3CFF', '#00F0F0'] },
+      { id: 'lava',    name: '熔岩',   hint: '熔岩 · 红 / 橙 / 黄 三区', dot: 'linear-gradient(90deg,#F00000,#F08000,#C8F400)', zones: ['#F00000', '#F08000', '#C8F400'] },
+      { id: 'ice',     name: '冰白',   hint: '冰白 · 冷白 / 冰蓝 / 纯白', dot: 'linear-gradient(90deg,#DCEBFF,#7FD8FF,#FFFFFF)', zones: ['#DCEBFF', '#7FD8FF', '#FFFFFF'] },
+      { id: 'neon',    name: '霓虹',   hint: '霓虹 · 紫红 / 青 / 紫 三区', dot: 'linear-gradient(90deg,#B400B4,#00F0F0,#8B3CFF)', zones: ['#B400B4', '#00F0F0', '#8B3CFF'] },
+      { id: 'sunset',  name: '落日',   hint: '落日 · 橙 / 玫红 / 紫 三区', dot: 'linear-gradient(90deg,#F08000,#B40078,#3200F0)', zones: ['#F08000', '#B40078', '#3200F0'] }
+    ]
+  };
+
   var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null, elConn = null, elOff = null;
   var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, cur = 'r4';
   var monPending = null;   /* 显示器登录要等一条输入回包 */
+  var animTimer = 0, animBase = 100;   /* 呼吸 / 心跳的亮度循环 */
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -72,6 +112,17 @@
 
   function hex2rgb(h) {
     return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  }
+
+  /* 等分色环：光谱带用它铺 11 区，省一张手写色表 */
+  function hueHex(t) {
+    var h = (t % 1) * 6, i = Math.floor(h), f = h - i;
+    var q = 1 - f, p = 0;
+    var table = [[1, f, p], [q, 1, p], [p, 1, f], [p, q, 1], [f, p, 1], [1, p, q]];
+    var c = table[i % 6];
+    return '#' + c.map(function (v) {
+      return ('0' + Math.round(Math.min(255, Math.max(0, v * 255))).toString(16)).slice(-2);
+    }).join('');
   }
 
   /* ---------- 帧构造 ---------- */
@@ -93,17 +144,29 @@
     return new Uint8Array(out.slice(0, 64));
   }
 
-  /* 亮度按 RGB 缩放：mSingle(c, aw.bri) 同款算法 */
-  function mouseColor(c, bri) {
+  function scaleRgb(c, bri) {
     var k = Math.min(Math.max(bri, 0), 100) / 100;
-    return mouseFrame([0x5a, 0x03, 0x01].concat(c.map(function (v) {
-      return Math.min(255, Math.max(0, Math.round(v * k)));
-    })));
+    return c.map(function (v) { return Math.min(255, Math.max(0, Math.round(v * k))); });
   }
 
-  /* 常亮（mode 9）+ 单色（color 1）+ 中速（tempo 1） */
-  function mouseModes() {
-    return mouseFrame([0x5a, 0x03, 0x04, 0x09, 0x00, 0x01, 0x01, 0x00, 0x01]);
+  /* 亮度按 RGB 缩放：mSingle(c, aw.bri) 同款算法 */
+  function mouseColor(c, bri) {
+    return mouseFrame([0x5a, 0x03, 0x01].concat(scaleRgb(c, bri)));
+  }
+
+  function mouseDual(a, b, bri) {
+    return mouseFrame([0x5a, 0x03, 0x02].concat(scaleRgb(a, bri), scaleRgb(b, bri)));
+  }
+
+  function mouseSeven(list, bri) {
+    var body = [0x5a, 0x03, 0x03];
+    for (var i = 0; i < 7; i++) body = body.concat(scaleRgb(list[i] || list[list.length - 1], bri));
+    return mouseFrame(body);
+  }
+
+  /* 模式帧：mode 9 常亮 / 3 渐变 / 1 脉冲 / 2 呼吸 / 4 光谱 / 6 烟花 / 8 旋转；tempo 1 = 中速 */
+  function mouseModes(mode, color) {
+    return mouseFrame([0x5a, 0x03, 0x04, mode, 0x00, color, 0x01, 0x00, 0x01]);
   }
 
   /* ---------- 下发 ---------- */
@@ -149,15 +212,73 @@
     }
   }
 
-  async function paintR4(hex, bri) {
-    await sessionR4(ZONES.map(function (z) { return colorFrame(z, hex2rgb(hex)); }));
+  /* ---------- 亮度动画（呼吸 / 心跳） ---------- */
+
+  function stopAnim() {
+    if (animTimer) window.clearInterval(animTimer);
+    animTimer = 0;
+  }
+
+  function startAnim(kind, bri) {
+    stopAnim();
+    animBase = Math.max(bri, BRIGHT_MIN);
+    var t0 = (window.performance && performance.now ? performance.now() : Date.now());
+    animTimer = window.setInterval(function () {
+      if (document.hidden || !online('r4')) { stopAnim(); return; }
+      var t = ((window.performance && performance.now ? performance.now() : Date.now()) - t0) / 1000, v;
+      if (kind === 'breathe') {
+        v = 0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 2.6);      /* 2.6s 一次完整呼吸 */
+      } else {
+        var ph = t % 1.6;                                      /* 1.6s 一轮双脉冲 */
+        v = ph < 0.18 ? Math.sin(ph / 0.18 * Math.PI)
+          : (ph > 0.4 && ph < 0.58 ? Math.sin((ph - 0.4) / 0.18 * Math.PI) : 0);
+      }
+      var b = Math.round(BRIGHT_MIN + (animBase - BRIGHT_MIN) * v);
+      sendOut([0x1c, b, 0x01]).catch(function () { stopAnim(); });
+    }, 60);
+  }
+
+  if (document.addEventListener) {
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stopAnim(); });
+  }
+
+  /* ---------- 光效落地 ---------- */
+
+  function r4Zones(look) {
+    var out = [], n = ZONES.length;
+    for (var i = 0; i < n; i++) {
+      if (look.zones === 'duo') out.push(i < 5 ? '#00F0F0' : '#8B3CFF');
+      else if (look.zones === 'cyber') out.push(i < 4 || i > 6 ? '#8B3CFF' : '#00F0F0');
+      else if (look.zones === 'spectrum') out.push(hueHex(i / n));
+      else out.push(look.base || '#00F0F0');
+    }
+    return out;
+  }
+
+  async function paintR4(look, bri) {
+    if (look.anim) {
+      /* 先铺一层底色，再让亮度自己动；不重发色帧 */
+      await sessionR4(ZONES.map(function (z) { return colorFrame(z, hex2rgb(look.base)); }));
+      await sendOut([0x1c, bri, 0x01]);
+      startAnim(look.anim, bri);
+      return;
+    }
+    stopAnim();
+    var cols = r4Zones(look);
+    await sessionR4(ZONES.map(function (z, i) { return colorFrame(z, hex2rgb(cols[i])); }));
     await sendOut([0x1c, bri, 0x01]);
   }
 
-  async function paintMouse(hex, bri) {
-    await mouseSend(mouseColor(hex2rgb(hex), bri));
-    await sleep(MOUSE_GAP);
-    await mouseSend(mouseModes());
+  async function paintMouse(look, bri) {
+    var frames = [];
+    if (look.dual) frames.push(mouseDual(hex2rgb(look.dual[0]), hex2rgb(look.dual[1]), bri));
+    else if (look.seven) frames.push(mouseSeven(AW_RAINBOW, bri));
+    else frames.push(mouseColor(hex2rgb(look.fixed || look.base), bri));
+    frames.push(mouseModes(look.mode, look.color));
+    for (var i = 0; i < frames.length; i++) {
+      await mouseSend(frames[i]);
+      await sleep(MOUSE_GAP);
+    }
   }
 
   /* ---------- 显示器下发（与 app.js monSendColor 逐字节一致） ---------- */
@@ -258,11 +379,27 @@
     await sleep(200);
   }
 
-  async function paintMon(hex, bri) {
-    var rgb = hex2rgb(hex);
-    var k = Math.min(Math.max(bri, 0), 100) / 100;   /* 按 RGB 缩放当亮度 */
-    var c = rgb.map(function (v) { return Math.min(255, Math.max(0, Math.round(v * k))); });
-    for (var i = 0; i < MON_IDS.length; i++) await monSendColor(MON_IDS[i], c);
+  /* 三区各上各的色，亮度按 RGB 等比缩放 */
+  async function paintMon(look, bri) {
+    for (var i = 0; i < MON_IDS.length; i++) {
+      var hex = look.zones[i] || look.zones[look.zones.length - 1];
+      await monSendColor(MON_IDS[i], scaleRgb(hex2rgb(hex), bri));
+    }
+  }
+
+  async function paintBlank(which) {
+    if (which === 'r4') {
+      stopAnim();
+      var black = ZONES.map(function (z) { return colorFrame(z, [0, 0, 0]); });
+      await sessionR4(black);
+      await sendOut([0x1c, BRIGHT_MIN, 0x01]);
+    } else if (which === 'mouse') {
+      await mouseSend(mouseColor([0, 0, 0], 0));
+      await sleep(MOUSE_GAP);
+      await mouseSend(mouseModes(9, 1));
+    } else {
+      await paintMon({ zones: ['#000000', '#000000', '#000000'] }, 0);
+    }
   }
 
   /* ---------- 设备 ---------- */
@@ -383,17 +520,20 @@
     if (!dev) {
       panelDev = null;
       card.classList.remove('is-live');
+      stopAnim();
       if (onConsolePage) panelRecheck();
       else idleState();
       return;
     }
     panelDev = dev;
-    if (dev.vendorId === R4.vid && dev.productId === R4.pid) { devR4 = dev; setTab('r4'); }
-    else if (dev.vendorId === MOUSE.vid && dev.productId === MOUSE.pid) { devMouse = dev; setTab('mouse'); }
-    else if (dev.vendorId === MON.vid && dev.productId === MON.pid) { wireMon(dev); devMon = dev; setTab('mon'); }
+    var which = '';
+    if (dev.vendorId === R4.vid && dev.productId === R4.pid) { devR4 = dev; which = 'r4'; }
+    else if (dev.vendorId === MOUSE.vid && dev.productId === MOUSE.pid) { devMouse = dev; which = 'mouse'; }
+    else if (dev.vendorId === MON.vid && dev.productId === MON.pid) { wireMon(dev); devMon = dev; which = 'mon'; }
     else return;
     card.classList.add('is-live');
     setState('已连接', 'ready');
+    setTab(which);
   }
 
   function minBri(which) {
@@ -423,13 +563,68 @@
     return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '';
   }
 
-  function markSwatch(hex) {
-    var list = elGrid ? elGrid.querySelectorAll('.rj-aq-sw') : [];
+  function fxKey(which) {
+    return which === 'r4' ? 'fxR4' : which === 'mouse' ? 'fxMouse' : 'fxMon';
+  }
+
+  function lookOf(which, id) {
+    var list = FX[which] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function curLook() {
+    return lookOf(cur, readPrefs()[fxKey(cur)]);
+  }
+
+  /* 当前设备的「主色」：给面板的 base 键留个同步值，也让亮度走 RGB 缩放时有色可用 */
+  function lookHex(look) {
+    if (!look) return '#00F0F0';
+    if (look.base) return look.base;
+    if (look.fixed) return look.fixed;
+    if (look.dual) return look.dual[0];
+    if (look.zones && look.zones.length) return look.zones[0];
+    return '#00F0F0';
+  }
+
+  function markFx() {
+    var id = readPrefs()[fxKey(cur)] || '';
+    var list = elGrid ? elGrid.querySelectorAll('.rj-aq-fx') : [];
     for (var i = 0; i < list.length; i++) {
-      var on = String(list[i].getAttribute('data-color')).toLowerCase() === String(hex).toLowerCase();
+      var on = list[i].getAttribute('data-fx') === id;
       list[i].classList.toggle('is-on', on);
       list[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+  }
+
+  /* 按当前标签重铺光效按钮：键盘 6 个分区光效、鼠标 8 种固件灯效、显示器 6 种三区组合 */
+  function renderPresets() {
+    if (!elGrid) return;
+    elGrid.innerHTML = '';
+    var list = FX[cur] || [];
+    /* 列数跟着条目数走（6 → 3 列、8 → 4 列），两行刚好铺满，不留半行空格 */
+    elGrid.setAttribute('data-n', String(list.length));
+    list.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rj-aq-fx';
+      b.setAttribute('data-fx', p.id);
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', '光效 ' + p.name);
+      b.setAttribute('title', p.hint || p.name);
+      b.style.setProperty('--rj-aq-c', p.dot || '#00F0F0');
+      var dot = document.createElement('i');
+      dot.className = 'rj-aq-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      var t = document.createElement('span');
+      t.className = 'rj-aq-fx-t';
+      t.textContent = p.name;
+      b.appendChild(dot);
+      b.appendChild(t);
+      if (!hidOk()) b.disabled = true;
+      elGrid.appendChild(b);
+    });
+    markFx();
   }
 
   function setTab(which) {
@@ -444,6 +639,8 @@
       }
     }
     if (elBri) elBri.min = String(minBri(cur));
+    if (cur !== 'r4') stopAnim();
+    renderPresets();
     restore();
     syncConn();
   }
@@ -475,15 +672,17 @@
     }, 1400);
   }
 
-  function apply(hex) {
+  /* 点一枚光效：连上就下发，没连就先授权；动画类会在这里起步 */
+  function applyLook(look) {
+    if (!look) return;
     var bri = curBri();
     var which = cur;
     run(async function () {
       setState('发送中…', 'sending');
       await openDevice(which);
-      if (which === 'r4') await paintR4(hex, bri);
-      else if (which === 'mouse') await paintMouse(hex, bri);
-      else await paintMon(hex, bri);
+      if (which === 'r4') await paintR4(look, bri);
+      else if (which === 'mouse') await paintMouse(look, bri);
+      else await paintMon(look, bri);
       setState('已连接', 'ready');
     });
   }
@@ -516,10 +715,6 @@
       if (elConn) { elConn.disabled = true; elConn.setAttribute('title', '这个浏览器不支持 WebHID'); }
       if (elOff) elOff.disabled = true;
       if (elBri) elBri.disabled = true;
-      if (elGrid) {
-        var sws = elGrid.querySelectorAll('.rj-aq-sw');
-        for (var si = 0; si < sws.length; si++) sws[si].disabled = true;
-      }
       if (elTabs) {
         var tbs = elTabs.querySelectorAll('.rj-aq-tab');
         for (var ti = 0; ti < tbs.length; ti++) tbs[ti].disabled = true;
@@ -591,6 +786,7 @@
         }
         if (online(which)) {
           var d = which === 'r4' ? devR4 : which === 'mouse' ? devMouse : devMon;
+          stopAnim();
           try { if (d && d.close) d.close(); } catch (e) { /* 设备先拔了就算了 */ }
           if (which === 'r4') devR4 = null;
           else if (which === 'mouse') devMouse = null;
@@ -609,12 +805,15 @@
 
     if (elGrid) {
       elGrid.addEventListener('click', function (ev) {
-        var btn = ev.target.closest ? ev.target.closest('.rj-aq-sw') : null;
-        if (!btn) return;
-        var hex = btn.getAttribute('data-color');
-        markSwatch(hex);
-        savePrefs(cur === 'r4' ? { base: hex } : cur === 'mouse' ? { baseMouse: hex } : { baseMon: hex });
-        apply(hex);
+        var btn = ev.target.closest ? ev.target.closest('.rj-aq-fx') : null;
+        if (!btn || btn.disabled) return;
+        var look = lookOf(cur, btn.getAttribute('data-fx'));
+        if (!look) return;
+        var patch = { base: lookHex(look) };
+        patch[fxKey(cur)] = look.id;
+        savePrefs(patch);
+        markFx();
+        applyLook(look);
       });
     }
 
@@ -627,19 +826,20 @@
         if (busy || !hidOk()) return;
         run(async function () {
           setState('关灯中…', 'sending');
-          var patch = {};
+          stopAnim();
           var painted = false;
-          if (online('r4')) { await paintR4('#000000', BRIGHT_MIN); patch.base = '#000000'; painted = true; }
-          if (online('mouse')) { await paintMouse('#000000', 0); patch.baseMouse = '#000000'; painted = true; }
-          if (online('mon')) { await paintMon('#000000', 0); patch.baseMon = '#000000'; painted = true; }
+          if (online('r4')) { await paintBlank('r4'); painted = true; }
+          if (online('mouse')) { await paintBlank('mouse'); painted = true; }
+          if (online('mon')) { await paintBlank('mon'); painted = true; }
           if (!painted) {
             await openDevice(cur);
-            if (cur === 'r4') { await paintR4('#000000', BRIGHT_MIN); patch.base = '#000000'; }
-            else if (cur === 'mouse') { await paintMouse('#000000', 0); patch.baseMouse = '#000000'; }
-            else { await paintMon('#000000', 0); patch.baseMon = '#000000'; }
+            await paintBlank(cur);
           }
-          markSwatch('#000000');
-          savePrefs(patch);
+          savePrefs({ base: '#000000' });
+          var p = {};
+          p[fxKey('r4')] = ''; p[fxKey('mouse')] = ''; p[fxKey('mon')] = '';
+          savePrefs(p);
+          markFx();
           setState('已连接', 'ready');
           flashOff();
         });
@@ -654,11 +854,17 @@
       window.clearTimeout(briTimer);
       briTimer = window.setTimeout(function () {
         if (!online(which)) return;
+        var look = lookOf(which, readPrefs()[fxKey(which)]);
         run(async function () {
           setState('发送中…', 'sending');
-          if (which === 'r4') await sendOut([0x1c, v, 0x01]);
-          else if (which === 'mouse') await paintMouse(activeHex(), v);
-          else await paintMon(activeHex(), v);
+          if (which === 'r4') {
+            if (look && look.anim) { startAnim(look.anim, v); setState('已连接', 'ready'); return; }
+            await sendOut([0x1c, v, 0x01]);
+          } else if (which === 'mouse') {
+            await paintMouse(look || FX.mouse[2], v);
+          } else {
+            await paintMon(look || FX.mon[0], v);
+          }
           setState('已连接', 'ready');
         });
       }, 170);
@@ -671,9 +877,12 @@
       run(async function () {
         setState('连接中…', 'connecting');
         await openDevice(which);
-        if (which === 'r4') await sendOut([0x1c, curBri(), 0x01]);
-        else if (which === 'mouse') await paintMouse(activeHex(), curBri());
-        else await paintMon(activeHex(), curBri());
+        var look = lookOf(which, readPrefs()[fxKey(which)]);
+        if (which === 'r4') {
+          if (look) await paintR4(look, curBri());
+          else await sendOut([0x1c, curBri(), 0x01]);
+        } else if (which === 'mouse') await paintMouse(look || FX.mouse[2], curBri());
+        else await paintMon(look || FX.mon[0], curBri());
         setState('已连接', 'ready');
       });
     });
@@ -688,19 +897,11 @@
     }
   }
 
-  function activeHex() {
-    var p = readPrefs();
-    var h = hexOk(cur === 'r4' ? p.base : cur === 'mouse' ? p.baseMouse : p.baseMon);
-    if (h) return h;
-    var on = elGrid ? elGrid.querySelector('.rj-aq-sw.is-on') : null;
-    return on ? on.getAttribute('data-color') : '#0000F0';
-  }
-
   /* 首屏与 pjax 换页都会重建侧栏，绑定按元素存活情况重来 */
   function restore() {
     var p = readPrefs();
-    /* 没存过就清空选中态：与其瞎猜一个「当前色」，不如什么都不标 */
-    markSwatch(hexOk(cur === 'r4' ? p.base : cur === 'mouse' ? p.baseMouse : p.baseMon) || '');
+    /* 没选过就清空选中态：与其瞎猜一个「当前光效」，不如什么都不标 */
+    markFx();
     var bv = cur === 'r4' ? p.bright : cur === 'mouse' ? p.brightMouse : p.brightMon;
     var lo = minBri(cur);
     var v = typeof bv === 'number' ? Math.max(lo, Math.min(100, bv)) : 100;

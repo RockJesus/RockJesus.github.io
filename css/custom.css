@@ -8179,56 +8179,81 @@ html #rightside-config-show #mobile-toc-button{
   outline-offset: 1px;
 }
 
-/* 12 色：6 × 2，AWCC 官方顺序（蓝 → 天蓝 → 黑 → 绿 → 橙 → 红 → 紫） */
+/* 光效预设：小球 + 名字的小胶囊，一个按钮就是一种光（青 / 呼吸 / 光谱 …），不再挑单色。
+   auto-fill 让窄侧栏自己降列数：230px 宽 4 列、190px 宽 3 列，不用另写断点 */
 .rj-aq-presets {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 5px;
 }
-.rj-aq-sw {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  padding: 0;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--rjp-white) 26%, transparent), transparent 58%),
-    var(--rj-aq-c);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 34%, transparent),
-    0 2px 6px color-mix(in srgb, var(--rj-ink-shadow) 30%, transparent);
+/* 6 枚走 3 列、8 枚走 4 列：两行铺满，右缘不留半截空格 */
+.rj-aq-presets[data-n='6'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rj-aq-presets[data-n='8'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rj-aq-fx {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: color-mix(in srgb, var(--rjp-white) 7%, transparent);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 9.5px;
+  line-height: 1.15;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
   transition: transform var(--rj-dur-base) var(--rj-ease-out),
+              background var(--rj-dur-base) var(--rj-ease-out),
               box-shadow var(--rj-dur-base) var(--rj-ease-out),
               border-color var(--rj-dur-base) var(--rj-ease-out);
 }
-.rj-aq-sw:hover {
-  transform: translateY(-1px) scale(1.04);
-  border-color: rgba(255, 255, 255, 0.34);
+/* 那枚小球就是「这一档光」的缩略图：纯色给色点，渐变给色带 */
+.rj-aq-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rj-aq-c);
+  box-shadow: 0 0 6px -1px rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(0, 0, 0, 0.25);
 }
-.rj-aq-sw:focus-visible {
+.rj-aq-fx-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rj-aq-fx:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: color-mix(in srgb, var(--rjp-white) 12%, transparent);
+  color: #fff;
+}
+.rj-aq-fx:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--rj-brand) 72%, transparent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
-.rj-aq-sw:active {
+.rj-aq-fx:active {
   transform: scale(0.97);
 }
-/* 黑灯没有亮面可看，补一圈内描边，否则像破了个洞 */
-.rj-aq-sw[data-color='#000000'] {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--rjp-white) 16%, transparent), transparent 58%),
-    #07070b;
-  border-color: color-mix(in srgb, var(--rjp-white) 26%, transparent);
-}
-/* 选中：与面板 .swatch.on 完全同一套——1px 白边 + 2px 紫环 + 紫晕 */
-.rj-aq-sw.is-on {
+/* 选中：与面板 .swatch.on / .mode.on 同一套——1px 白边 + 2px 紫环 + 紫晕 */
+.rj-aq-fx.is-on {
   border-color: #fff;
+  background: color-mix(in srgb, var(--rjp-white) 13%, transparent);
+  color: #fff;
   box-shadow:
     0 0 0 2px rgba(168, 85, 247, 0.5),
-    0 0 14px -4px rgba(168, 85, 247, 0.8),
-    inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 40%, transparent);
+    0 0 14px -4px rgba(168, 85, 247, 0.8);
+}
+.rj-aq-fx.is-on .rj-aq-dot {
+  box-shadow: 0 0 9px -1px rgba(255, 255, 255, 0.7), inset 0 0 0 0.5px rgba(0, 0, 0, 0.25);
 }
 
 /* 亮度：滑杆轨道走品牌紫 → 白，拇指是白珠 + 紫晕，跟灯控台里的亮度条一致 */
@@ -8365,7 +8390,7 @@ html #rightside-config-show #mobile-toc-button{
 
 /* 无 WebHID（Safari / Firefox / 手机内置浏览器）：整套控件置灰，
    不然点下去只会在 3 秒后弹一句「换 Chrome」，看着像坏按钮 */
-#rj-afx-quick.is-nohid .rj-aq-sw,
+#rj-afx-quick.is-nohid .rj-aq-fx,
 #rj-afx-quick.is-nohid .rj-aq-tab,
 #rj-afx-quick.is-nohid .rj-aq-conn,
 #rj-afx-quick.is-nohid .rj-aq-off,
@@ -8382,9 +8407,11 @@ html #rightside-config-show #mobile-toc-button{
 #rj-afx-quick.is-nohid .rj-aq-tab:hover {
   color: inherit;
 }
-#rj-afx-quick.is-nohid .rj-aq-sw:hover {
+#rj-afx-quick.is-nohid .rj-aq-fx:hover {
   transform: none;
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.13);
+  background: color-mix(in srgb, var(--rjp-white) 7%, transparent);
+  color: rgba(255, 255, 255, 0.82);
 }
 #rj-afx-quick.is-nohid .rj-aq-range:hover::-webkit-slider-thumb {
   transform: none;
@@ -8530,13 +8557,20 @@ html #aside-content .card-widget.rj-lg.rj-lg--ultra#rj-afx-quick .item-headline 
   color: #f87171 !important;
 }
 
-/* 手机：色块放宽到接近 44px 触控，滑杆加高 */
+/* 手机：光效胶囊放宽到接近 44px 触控，滑杆加高 */
 @media (max-width: 768px) {
   .rj-aq-presets {
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 7px;
   }
-  .rj-aq-sw {
+  .rj-aq-fx {
+    padding: 7px 7px;
     border-radius: 10px;
+    font-size: 10.5px;
+  }
+  .rj-aq-dot {
+    width: 9px;
+    height: 9px;
   }
   .rj-aq-range {
     height: 26px;
