@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.5.4</span>
+    <span class="rj-afx-console__ver">v4.5.5</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -337,6 +337,9 @@
   cursor:pointer;
   transition:background .18s linear, box-shadow .18s linear, filter .15s linear}
 .afx-root .zband i:hover{filter:brightness(1.28)}
+/* 拖动框选中的段：亮一档，松手才生效 */
+.afx-root .zband i.is-pick{box-shadow:inset 0 0 0 1px rgba(255,255,255,.75), 0 0 10px -2px var(--c, #b98bfb)}
+.afx-root .zband{touch-action:pan-y; user-select:none}
 /* 键盘选中：虚线框，不抢单区试灯那道实线白边 */
 .afx-root .zband i.is-sel{outline:1px dashed rgba(214,178,255,.9); outline-offset:2px}
 .afx-root .zband:focus-visible{outline:none; box-shadow:0 0 0 2px rgba(185,139,251,.32); border-radius:4px}
@@ -1152,7 +1155,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.5.4" defer></script>
+<script src="/alienfx/app.js?v=4.5.5" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;

@@ -1644,7 +1644,7 @@
   /* ---------- 通用应用 ---------- */
 
   function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
-  function bump() { sessions++; if (soloIdx >= 0) hintAt(soloIdx); else elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
+  function bump() { sessions++; if (soloList) hintSolo(); else elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
   function gapMs() { return parseInt($('gap').value, 10) || 0; }
 
   function computeColors() {
@@ -1707,28 +1707,42 @@
     } else {
       cols = computeColors();
     }
-    if (soloIdx >= 0 && state.on.filter(Boolean).length !== 1) { soloIdx = -1; soloSaved = null; }
+    if (soloList && state.on.filter(Boolean).length !== soloList.length) { soloList = null; soloSaved = null; }
     for (var k = 0; k < nodes.length && k < cols.length; k++) {
       nodes[k].style.setProperty('--c', rgb2hex(cols[k]));
-      nodes[k].classList.toggle('is-solo', k === soloIdx);
-      nodes[k].classList.toggle('is-sel', k === bandSel && k !== soloIdx);
+      nodes[k].classList.toggle('is-solo', soloHas(k));
+      nodes[k].classList.toggle('is-sel', k === bandSel && !soloHas(k));
     }
+    paintDrag();
     var bri = (parseInt($('brightness').value, 10) || 100) / 100;
     /* 试灯时盯着单块容易刺眼，预览整体压一档；硬件亮度不动 */
-    elBand.style.opacity = String((0.44 + 0.56 * bri) * (soloIdx >= 0 ? 0.82 : 1));
-    if (btnBandAll) btnBandAll.hidden = soloIdx < 0;
+    elBand.style.opacity = String((0.44 + 0.56 * bri) * (soloList ? 0.82 : 1));
+    if (btnBandAll) btnBandAll.hidden = !soloList;
   }
 
-  /* ---------- 灯带点按：单区试灯（只留这一段，其余压黑，再点复原） ---------- */
-  var soloIdx = -1, soloSaved = null;
-  var bandSel = -1;          /* 键盘选中的段，-1 表示没选 */
+  /* ---------- 灯带：点按单区试灯 / 按住拖过一串选连续多段 ---------- */
+  var soloList = null, soloSaved = null;   /* 试灯中的段，多段时是一整条连续区间 */
+  var bandSel = -1;                        /* 键盘/点按选中的主段，-1 表示没选 */
+  var dragA = -1, dragB = -1, dragging = false;
   var btnBandAll = $('btnBandAll');
+
+  function soloHas(i) { return !!soloList && soloList.indexOf(i) >= 0; }
 
   /* 选段同步到下面那排灯区卡：眼睛不用在灯带和 11 张卡之间来回找 */
   function syncSelCard() {
     if (!elZones) return;
     for (var i = 0; i < elZones.children.length; i++) {
-      elZones.children[i].classList.toggle('is-sel', i === bandSel);
+      elZones.children[i].classList.toggle('is-sel', soloHas(i) || i === bandSel);
+    }
+  }
+
+  /* 拖动过程中的实时框选，松手才真正生效 */
+  function paintDrag() {
+    var nodes = bandNodes();
+    if (!nodes) return;
+    var a = Math.min(dragA, dragB), b = Math.max(dragA, dragB);
+    for (var k = 0; k < nodes.length; k++) {
+      nodes[k].classList.toggle('is-pick', dragging && k >= a && k <= b);
     }
   }
 
@@ -1737,21 +1751,47 @@
   function hintAt(idx) {
     if (!(idx >= 0 && idx < ZONES.length)) { hintIdle(); return; }
     elHint.textContent = ('0' + (idx + 1)).slice(-2) + ' · ' + ZONES[idx].name +
-      (soloIdx === idx ? ' · 单区试灯中，再点复原' : ' · 点一下只亮这块');
+      (soloHas(idx) ? ' · 已点亮这一片，再点复原' : ' · 点一下只亮这块');
+  }
+  /* 试灯中的常驻提示：单段说名字，多段说区间 */
+  function hintSolo() {
+    if (!soloList) { hintIdle(); return; }
+    if (soloList.length > 1) {
+      var a = soloList[0], b = soloList[soloList.length - 1];
+      elHint.textContent = ('0' + (a + 1)).slice(-2) + '–' + ('0' + (b + 1)).slice(-2) +
+        ' · ' + soloList.length + ' 段 · 已点亮，再点复原';
+    } else {
+      hintAt(soloList[0]);
+    }
+  }
+  function hintRange(a, b) {
+    var n = b - a + 1;
+    elHint.textContent = ('0' + (a + 1)).slice(-2) + '–' + ('0' + (b + 1)).slice(-2) +
+      ' · ' + n + ' 段连续 · 松开只亮这一片';
   }
 
-  function bandSolo(idx) {
+  /* 一次点亮一段或一整条区间；同一组再点一次就复原 */
+  function bandPick(list) {
     if (active && active.kind !== KIND.BUILTIN) return;
-    if (idx < 0 || idx >= ZONES.length) return;
-    if (soloIdx === idx) {
+    list = (list || []).filter(function (i) { return i >= 0 && i < ZONES.length; })
+                       .sort(function (a, b) { return a - b; });
+    if (!list.length) return;
+    var same = !!soloList && soloList.length === list.length &&
+               soloList.every(function (v, i) { return v === list[i]; });
+    if (same) {
       if (soloSaved) state.on = soloSaved;
-      soloIdx = -1; soloSaved = null;
-      log('单区试灯结束 · 恢复 ' + state.on.filter(Boolean).length + ' / ' + ZONES.length + ' 区', 'dim');
+      soloList = null; soloSaved = null;
+      log('试灯结束 · 恢复 ' + state.on.filter(Boolean).length + ' / ' + ZONES.length + ' 区', 'dim');
     } else {
-      if (soloIdx < 0) soloSaved = state.on.slice();
-      soloIdx = idx;
-      for (var i = 0; i < ZONES.length; i++) state.on[i] = (i === idx);
-      log('单区试灯 · ' + ZONES[idx].name + ' · 其余压黑，再点这一段复原', 'dim');
+      if (!soloList) soloSaved = state.on.slice();
+      soloList = list;
+      for (var i = 0; i < ZONES.length; i++) state.on[i] = list.indexOf(i) >= 0;
+      if (list.length > 1) {
+        log('试灯 · ' + ZONES[list[0]].name + ' → ' + ZONES[list[list.length - 1]].name +
+            ' · ' + list.length + ' 段，其余压黑', 'dim');
+      } else {
+        log('单区试灯 · ' + ZONES[list[0]].name + ' · 其余压黑，再点这一段复原', 'dim');
+      }
     }
     renderZones();
     applyOnce();
@@ -1759,39 +1799,93 @@
     syncSelCard();
   }
 
+  function bandSolo(idx) { bandPick([idx]); }
+
   /* 试灯态下的一键复原：不用回去找那一段 */
   function bandAll() {
-    if (soloIdx < 0) return;
-    bandSolo(soloIdx);
+    if (!soloList) return;
+    bandPick(soloList.slice());
     hintIdle();
   }
   if (btnBandAll) btnBandAll.addEventListener('click', bandAll);
 
   if (elBand) {
+    /* 指针被捕获后 e.target 会变成容器本身，所以按坐标反查；落在间隙里就按几何折算 */
+    var bandIdxOf = function (e) {
+      var x = e.clientX, y = e.clientY;
+      var hit = document.elementFromPoint(x, y);
+      if (hit && hit.tagName === 'I' && elBand.contains(hit)) return parseInt(hit.dataset.z, 10) - 1;
+      var r = elBand.getBoundingClientRect();
+      if (!r.width || x < r.left - 4 || x > r.right + 4) return -1;
+      var i = Math.floor((x - r.left) / (r.width / ZONES.length));
+      return Math.max(0, Math.min(ZONES.length - 1, i));
+    };
+
     elBand.addEventListener('mouseover', function (e) {
-      var n = e.target && e.target.tagName === 'I' ? e.target : null;
-      if (!n) return;
-      hintAt(parseInt(n.dataset.z, 10) - 1);
+      var i = bandIdxOf(e);
+      if (i < 0 || dragging) return;
+      /* 悬停在已点亮的区间里，别把区间提示改回单段 */
+      if (soloList && soloHas(i) && soloList.length > 1) { hintSolo(); return; }
+      hintAt(i);
     });
     elBand.addEventListener('mouseleave', function () {
-      if (soloIdx >= 0) hintAt(soloIdx); else hintIdle();
+      if (dragging) return;
+      if (soloList) hintSolo(); else hintIdle();
     });
-    elBand.addEventListener('click', function (e) {
-      var n = e.target && e.target.tagName === 'I' ? e.target : null;
-      if (!n) return;
-      bandSel = parseInt(n.dataset.z, 10) - 1;
-      bandSolo(bandSel);
-      bandPaint(); syncSelCard();
-      if (soloIdx >= 0) hintAt(soloIdx); else hintIdle();
+
+    /* 按住横向拖过几段 = 一次点亮这一条；点一下 = 单段 */
+    elBand.addEventListener('pointerdown', function (e) {
+      var i = bandIdxOf(e);
+      if (i < 0) return;
+      if (active && active.kind !== KIND.BUILTIN) return;
+      if (e.button && e.button !== 0) return;
+      dragging = true; dragA = i; dragB = i; bandSel = i;
+      elBand.classList.add('is-drag');
+      try { elBand.setPointerCapture(e.pointerId); } catch (err) {}
+      elBand.focus({ preventScroll: true });
+      paintDrag(); syncSelCard();
+      hintAt(i);
+      e.preventDefault();
     });
+    elBand.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var i = bandIdxOf(e);
+      if (i < 0 || i === dragB) return;
+      dragB = i;
+      paintDrag();
+      var a = Math.min(dragA, dragB), b = Math.max(dragA, dragB);
+      if (a !== b) hintRange(a, b); else hintAt(i);
+    });
+    var bandDrop = function (e) {
+      if (!dragging) return;
+      var same = dragA === dragB;
+      var a = Math.min(dragA, dragB), b = Math.max(dragA, dragB);
+      dragging = false; dragA = -1; dragB = -1;
+      elBand.classList.remove('is-drag');
+      try { elBand.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (same) { bandPick([a]); } else { bandPick((function () { var r = []; for (var k = a; k <= b; k++) r.push(k); return r; })()); }
+      if (soloList) hintSolo(); else hintIdle();
+      paintDrag();
+    };
+    elBand.addEventListener('pointerup', bandDrop);
+    document.addEventListener('pointerup', function (e) { if (dragging) bandDrop(e); });
+    elBand.addEventListener('pointercancel', function (e) {
+      if (!dragging) return;
+      dragging = false; dragA = -1; dragB = -1;
+      elBand.classList.remove('is-drag');
+      try { elBand.releasePointerCapture(e.pointerId); } catch (err) {}
+      paintDrag();
+    });
+
     /* 键盘党：←/→ 选段，空格试灯，Esc 复原 */
     elBand.addEventListener('focus', function () {
       if (bandSel < 0) { bandSel = 0; bandPaint(); syncSelCard(); }
-      if (soloIdx >= 0) hintAt(soloIdx); else hintAt(bandSel);
+      if (soloList) hintSolo(); else hintAt(bandSel);
     });
     elBand.addEventListener('blur', function () {
+      if (dragging) return;
       bandSel = -1; bandPaint(); syncSelCard();
-      if (soloIdx >= 0) hintAt(soloIdx); else hintIdle();
+      if (soloList) hintSolo(); else hintIdle();
     });
     elBand.addEventListener('keydown', function (e) {
       var n = ZONES.length;
@@ -1805,12 +1899,11 @@
         e.preventDefault();
         if (active && active.kind !== KIND.BUILTIN) return;
         if (bandSel < 0) bandSel = 0;
-        bandSolo(bandSel);
-        bandPaint(); syncSelCard();
-        if (soloIdx >= 0) hintAt(soloIdx); else hintAt(bandSel);
+        bandPick([bandSel]);
+        if (soloList) hintSolo(); else hintAt(bandSel);
       } else if (e.key === 'Escape') {
         e.preventDefault();
-        if (soloIdx >= 0) { bandAll(); bandPaint(); syncSelCard(); }
+        if (soloList) { bandAll(); bandPaint(); syncSelCard(); }
       }
     });
   }
