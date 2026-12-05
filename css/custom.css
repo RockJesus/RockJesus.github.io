@@ -8396,7 +8396,7 @@ html #rightside-config-show #mobile-toc-button{
   color: #cfe9ff;
 }
 /* 悬停聚焦：指针落在哪块，其余压到三成，只留它在原位亮着 */
-.rj-aq-prev--map:has(i.is-hot) i {
+.rj-aq-prev--map:has(i.is-hot) i:not(.is-hot) {
   opacity: 0.28;
 }
 .rj-aq-prev--map i.is-hot {
