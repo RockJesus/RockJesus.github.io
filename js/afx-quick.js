@@ -98,7 +98,7 @@
   };
 
   var card = null, elState = null, elGrid = null, elBri = null, elVal = null, elOpen = null, elOpenT = null, elOpenS = null, elTabs = null, elConn = null, elOff = null;
-  var elHead = null, elHeadName = null, elHeadDot = null, elPrev = null;
+  var elHead = null, elHeadName = null, elHeadDot = null, elPrev = null, elCap = null;
   var devR4 = null, devMouse = null, devMon = null, busy = false, briTimer = 0, cur = 'r4';
   var monPending = null;   /* 显示器登录要等一条输入回包 */
   var animTimer = 0, animBase = 100;   /* 呼吸 / 心跳的亮度循环 */
@@ -795,12 +795,36 @@
     for (var i = 0; i < cols.length; i++) {
       /* 鼠标那 7 段只知道是七组灯，协议里没有区名，就不编名字 */
       var nm = names && names[i] ? ' title="' + names[i] + '"' : '';
-      html += '<i style="--c:' + cols[i] + ';--i:' + i + '"' +
-        (map ? ' data-z="' + (i + 1) + '"' : '') + nm + '></i>';
+      html += '<i style="--c:' + cols[i] + ';--i:' + i + '" data-z="' + (i + 1) + '"' + nm + '></i>';
     }
     elPrev.innerHTML = html;
     elPrev.setAttribute('data-anim', prevAnim(look));
     elPrev.style.setProperty('--rj-aq-bri', String(curBri() / 100));
+    if (map) setCap('');
+  }
+
+  /* 图例行：平时显示「档名 · N 区」，指到某块就换成区名。
+     不用浮标是因为它必然压在标签栏或预设上，来回闪更乱 */
+  function capEl() {
+    if (!elCap) {
+      elCap = document.createElement('div');
+      elCap.className = 'rj-aq-zcap';
+      if (elPrev && elPrev.parentNode) elPrev.parentNode.insertBefore(elCap, elPrev.nextSibling);
+    }
+    return elCap;
+  }
+
+  function capDefault() {
+    var look = lookNow();
+    var n = prevColors(look).length;
+    var unit = cur === 'r4' ? ' 区' : ' 段';
+    return (look ? look.name : '未选') + ' · ' + n + unit;
+  }
+
+  function setCap(text) {
+    var e = capEl();
+    e.textContent = text || capDefault();
+    e.classList.toggle('is-hot', !!text);
   }
 
   function setOpen(open, persist) {
@@ -901,14 +925,18 @@
 
     setOpen(readOpen(), false);
     if (elPrev) {
-      /* 悬停聚焦：11 块挨得近，指到哪块其余压暗，位置就不会认错 */
+      /* 悬停聚焦：11 块挨得近，指到哪块其余压暗，位置就不会认错；
+         区名用自己画的浮标跟手显示，不等原生 tooltip 那一秒 */
       elPrev.addEventListener('pointerover', function (e) {
         var t = e.target;
-        if (t && t.tagName === 'I') t.classList.add('is-hot');
+        if (!t || t.tagName !== 'I') return;
+        t.classList.add('is-hot');
+        setCap(t.title);
       });
       elPrev.addEventListener('pointerout', function (e) {
         var t = e.target;
         if (t && t.tagName === 'I') t.classList.remove('is-hot');
+        setCap('');
       });
     }
     if (elHead) {
