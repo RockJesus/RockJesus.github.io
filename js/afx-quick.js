@@ -863,7 +863,9 @@
     var look = lookNow();
     var n = prevColors(look).length;
     var unit = cur === 'mouse' ? ' 段' : ' 区';
-    return (look ? look.name : '未选') + ' · ' + n + unit;
+    var txt = (look ? look.name : '未选') + ' · ' + n + unit;
+    /* 这一路没连上就别装成实时状态：图例会明说是预览 */
+    return online(cur) ? txt : '预览 · ' + txt;
   }
 
   function setCap(text) {

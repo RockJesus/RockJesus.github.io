@@ -8486,6 +8486,10 @@ html #rightside-config-show #mobile-toc-button{
 #rj-afx-quick .rj-aq-prev + .rj-aq-zcap {
   display: block;
 }
+/* 折叠态没有示意图可读，图例行只剩「档名 · N 区」这种误导信息，收起来 */
+#rj-afx-quick:not(.is-open) .rj-aq-zcap {
+  display: none;
+}
 .rj-aq-zcap.is-hot {
   color: #cfe9ff;
 }
