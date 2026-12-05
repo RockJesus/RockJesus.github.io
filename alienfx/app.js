@@ -1801,6 +1801,13 @@
 
   function bandSolo(idx) { bandPick([idx]); }
 
+  /* 点/按空格：点在已点亮的段上就复原，否则切成这一段 */
+  function bandTap(idx) {
+    bandSel = idx;
+    if (soloList && soloHas(idx)) bandAll();
+    else bandPick([idx]);
+  }
+
   /* 试灯态下的一键复原：不用回去找那一段 */
   function bandAll() {
     if (!soloList) return;
@@ -1863,7 +1870,11 @@
       dragging = false; dragA = -1; dragB = -1;
       elBand.classList.remove('is-drag');
       try { elBand.releasePointerCapture(e.pointerId); } catch (err) {}
-      if (same) { bandPick([a]); } else { bandPick((function () { var r = []; for (var k = a; k <= b; k++) r.push(k); return r; })()); }
+      if (same) {
+        if (soloList && soloHas(a)) bandAll(); else bandTap(a);
+      } else {
+        bandPick((function () { var r = []; for (var k = a; k <= b; k++) r.push(k); return r; })());
+      }
       if (soloList) hintSolo(); else hintIdle();
       paintDrag();
     };
@@ -1899,7 +1910,7 @@
         e.preventDefault();
         if (active && active.kind !== KIND.BUILTIN) return;
         if (bandSel < 0) bandSel = 0;
-        bandPick([bandSel]);
+        bandTap(bandSel);
         if (soloList) hintSolo(); else hintAt(bandSel);
       } else if (e.key === 'Escape') {
         e.preventDefault();
