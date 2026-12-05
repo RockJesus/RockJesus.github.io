@@ -9055,3 +9055,31 @@ html.rj-idle *::before,
 html.rj-idle *::after {
   animation-play-state: paused !important;
 }
+
+/* ============================================================
+   移动端触控目标（P3）
+   侧栏 / 抽屉菜单里的链接在 390 宽下只有 26px 高，手指容易点错；
+   仅小屏把行高抬到 44px，桌面导航间距不动。
+   ============================================================ */
+@media (max-width: 768px){
+  #sidebar .site-page,
+  #sidebar .menus_item .site-page,
+  #nav #menus .site-page,
+  #nav .menus_item_child .site-page{
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  /* 侧栏统计数字（文章/标签/分类）也一并放大可点区域，但不改排布 */
+  #sidebar .site-data a{ min-height: 36px; display: inline-flex; align-items: center; }
+  /* 侧栏社交图标与分享图标 26–34px → 40px，手指点得中 */
+  #aside-content .card-info-social-icons .social-icon{
+    width: 40px; height: 40px; line-height: 40px;
+  }
+  .post_share .social-share .social-share-icon{
+    width: 40px !important; height: 40px !important;
+    line-height: 40px !important; font-size: 19px !important;
+  }
+  /* 目录条目 34px → 38px，仅小屏（移动端抽屉里） */
+  #mobile-toc .toc-link, #card-toc .toc-link{ min-height: 38px; display: flex; align-items: center; }
+}
