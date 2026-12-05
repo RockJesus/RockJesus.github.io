@@ -1713,6 +1713,8 @@
     if (soloList && state.on.filter(Boolean).length !== soloList.length) { soloList = null; soloSaved = null; }
     for (var k = 0; k < nodes.length && k < cols.length; k++) {
       nodes[k].style.setProperty('--c', rgb2hex(cols[k]));
+      /* 索引小格的灯点在灯带里跟随实时颜色（含 06 这种机位图上没有的区） */
+      if (elZones && elZones.children[k]) elZones.children[k].style.setProperty('--zc', rgb2hex(cols[k]));
       nodes[k].classList.toggle('is-solo', soloHas(k));
       nodes[k].classList.toggle('is-sel', k === bandSel && !soloHas(k));
     }
@@ -2138,8 +2140,13 @@
     var cols = (active && active.kind !== KIND.BUILTIN) ? null : computeColors();
     for (var i = 0; i < els.length; i++) {
       var z = parseInt(els[i].dataset.z, 10) - 1;
-      els[i].setAttribute('fill', cols ? rgb2hex(cols[z]) : flat);
-      els[i].style.opacity = String(state.on[z] ? 1 : 0.16);
+      var hex = cols ? rgb2hex(cols[z]) : flat;
+      var lit = state.on[z] && mode !== 'off';
+      els[i].setAttribute('fill', hex);
+      /* 没点的区暗下去；试某一片时，其余也压一档，跟灯带一致 */
+      els[i].style.opacity = String(lit ? (soloList && !soloHas(z) ? 0.3 : 1) : 0.16);
+      els[i].style.filter = lit ? 'drop-shadow(0 0 7px ' + hex + ')' : 'none';
+
       els[i].classList.toggle('is-solo', soloHas(z));
       els[i].classList.toggle('is-sel', z === bandSel && !soloHas(z));
       els[i].classList.toggle('is-focus', z === hoverZone);
@@ -2218,9 +2225,11 @@
   function bandTick(ts) {
     bandRaf = requestAnimationFrame(bandTick);
     if (document.hidden) return;
-    if (ts - bandAt < 90) return;
-    bandAt = ts;
     var moving = mode !== 'static' && mode !== 'off';   /* 没连设备也要能看动效预览 */
+    /* 静态档省电，90ms 一帧足够；动效档压到 40ms，机位图跟着灯带一起顺 */
+    if (ts - bandAt < (moving ? 40 : 90)) return;
+    bandAt = ts;
+
     var sig = mode + '|' + rgb2hex(baseRgb) + '|' + $('brightness').value + '|' +
               state.on.join('') + '|' + (active ? active.kind : '-');
     if (!moving && sig === bandSig) return;
