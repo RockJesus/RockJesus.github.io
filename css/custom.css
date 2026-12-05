@@ -8311,21 +8311,34 @@ html #rightside-config-show #mobile-toc-button{
 }
 .rj-aq-prev[data-anim='breathe'] i {
   animation: rj-aq-bre 3s ease-in-out infinite;
+  /* 90ms 一段，11 段铺满 0.9s，看得出光在往右走；再大就成追尾了 */
+  --stg: 90ms;
 }
 .rj-aq-prev[data-anim='heart'] i {
   animation: rj-aq-heart 3s ease-in-out infinite;
+  /* 心跳是整块键盘一起「咚」，不分段错峰，错开就散成杂音 */
+  --stg: 0ms;
 }
 .rj-aq-prev[data-anim='flow'] i {
   animation: rj-aq-flow 2.6s ease-in-out infinite;
+  --stg: 90ms;
 }
 .rj-aq-prev[data-anim='hue'] i {
   animation: rj-aq-hue 4.5s linear infinite;
+  --stg: 60ms;
 }
 .rj-aq-prev[data-anim='pulse'] i {
   animation: rj-aq-bre 1.7s ease-in-out infinite;
+  --stg: 50ms;
 }
 .rj-aq-prev[data-anim='flicker'] i {
   animation: rj-aq-flicker 1.5s steps(1, end) infinite;
+  --stg: 0ms;
+}
+/* 上面每条都用 animation 简写，简写会把 delay 重置成 0，
+   所以段间错峰必须在这之后单独声明，否则整条灯带还是同时亮同时灭 */
+.rj-aq-prev[data-anim] i {
+  animation-delay: calc(var(--i, 0) * var(--stg, 0ms));
 }
 @keyframes rj-aq-bre {
   0%, 100% { filter: brightness(0.52); }
@@ -8682,13 +8695,15 @@ html #rightside-config-show #mobile-toc-button{
 }
 
 /* 灯控台文章页：本页就有面板，卡片只留一句「回到面板」，不再重复发包 */
-#rj-afx-quick.is-console:not(.is-live) .rj-aq-presets,
-#rj-afx-quick.is-console:not(.is-live) .rj-aq-tabs,
-#rj-afx-quick.is-console:not(.is-live) .rj-aq-bri,
+/* 连上设备这条也去掉：面板页一旦连上就把整块预设铺开，卡面会从 86px 长到 170px，
+   而灯控台页本来就不该让人在侧栏里调光——长高只会把下面的面板挤下去 */
+#rj-afx-quick.is-console .rj-aq-presets,
+#rj-afx-quick.is-console .rj-aq-tabs,
+#rj-afx-quick.is-console .rj-aq-bri,
 /* 灯带和光效胶囊也一起收：面板握着实机颜色，卡片这边不知道现在是什么光，
    这时候挂一条「假预览」比不挂更误导 */
-#rj-afx-quick.is-console:not(.is-live) .rj-aq-fxhead,
-#rj-afx-quick.is-console:not(.is-live) .rj-aq-prev {
+#rj-afx-quick.is-console .rj-aq-fxhead,
+#rj-afx-quick.is-console .rj-aq-prev {
   display: none;
 }
 /* 连接键不在这条隐藏名单里：灯控台页也要能从卡片直接连，
