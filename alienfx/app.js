@@ -482,6 +482,15 @@
     return rec;
   }
 
+  /* 侧栏「灯控台」快捷卡和面板同在一个页面里。面板已经把接口 open 了，
+     卡片再 open 一次必然失败（同一 Device 不能重复打开），所以这里把当前接口
+     交给卡片接管——同源同 realm，传的就是同一个 HIDDevice 对象，卡片直接写。 */
+  function shareActive() {
+    var dev = (active && ready) ? active.dev : null;
+    window.__afxPanelDevice = dev;
+    try { window.dispatchEvent(new CustomEvent('afx:panel', { detail: dev })); } catch (e) { /* 忽略 */ }
+  }
+
   async function activate(rec) {
     loopOff();
     ready = false;
@@ -548,6 +557,7 @@
         else if (rec.kind === KIND.V7) { await v7Color(baseRgb); }
         setStatus('就绪 · ' + KIND_LABEL[rec.kind], 'on');
       }
+      shareActive();
     } catch (e) { fail(e); }
   }
 
@@ -1855,6 +1865,7 @@
       devs = devs.filter(function (r) { return r.dev !== active.dev; });
       active = null;
     }
+    shareActive();
     btnInit.disabled = true;
     btnProbe.disabled = true;
     btnScan.disabled = true;

@@ -361,6 +361,41 @@
     else setState('未连接', 'idle');
   }
 
+  /* 灯控台页：面板连上后，卡片接管面板那只已打开的接口（同一个 HIDDevice 对象），
+     不用再弹一次授权、也不会二次 open 失败；面板断开就交还，卡片收回一句状态。 */
+  var panelDev = null, onConsolePage = false;
+
+  /* 面板没连时的角标：授权过任何一只就说「本页已开」，否则「无设备」 */
+  function panelRecheck() {
+    var wait = function () { setState('无设备', 'idle'); };
+    navigator.hid.getDevices().then(function (list) {
+      var hit = (list || []).some(function (x) {
+        return (x.vendorId === R4.vid && x.productId === R4.pid) ||
+               (x.vendorId === MOUSE.vid && x.productId === MOUSE.pid) ||
+               (x.vendorId === MON.vid && x.productId === MON.pid);
+      });
+      setState(hit ? '本页已开' : '无设备', hit ? 'ready' : 'idle');
+    }).catch(wait);
+  }
+
+  function panelSync(dev) {
+    if (!card) return;
+    if (!dev) {
+      panelDev = null;
+      card.classList.remove('is-live');
+      if (onConsolePage) panelRecheck();
+      else idleState();
+      return;
+    }
+    panelDev = dev;
+    if (dev.vendorId === R4.vid && dev.productId === R4.pid) { devR4 = dev; setTab('r4'); }
+    else if (dev.vendorId === MOUSE.vid && dev.productId === MOUSE.pid) { devMouse = dev; setTab('mouse'); }
+    else if (dev.vendorId === MON.vid && dev.productId === MON.pid) { wireMon(dev); devMon = dev; setTab('mon'); }
+    else return;
+    card.classList.add('is-live');
+    setState('已连接', 'ready');
+  }
+
   function minBri(which) {
     return which === 'r4' ? BRIGHT_MIN : 0;
   }
@@ -470,6 +505,7 @@
     elOff = document.getElementById('rjAqOff');
 
     var onConsole = !!document.getElementById('afxRoot');
+    onConsolePage = onConsole;
     var noHid = !hidOk();
     card.classList.toggle('is-console', onConsole);
     card.classList.toggle('is-nohid', noHid);
@@ -497,32 +533,22 @@
       if (elOpen) elOpen.setAttribute('aria-label', '回到灯控面板');
       if (noHid) setState('不支持', 'off');
       else {
-        setState('本页已开', 'ready');
-        /* 本页虽然开着面板，但浏览器里没授权过任何设备时，说「本页已开」是虚的，
-           改成直说「无设备」，让人知道点面板去授权；面板里连上之后再翻回来 */
-        var recheckDev = function () {
-          var wait = function () { setState('无设备', 'idle'); };
-          navigator.hid.getDevices().then(function (list) {
-            var hit = (list || []).some(function (x) {
-              return (x.vendorId === R4.vid && x.productId === R4.pid) ||
-                     (x.vendorId === MOUSE.vid && x.productId === MOUSE.pid) ||
-                     (x.vendorId === MON.vid && x.productId === MON.pid);
-            });
-            setState(hit ? '本页已开' : '无设备', hit ? 'ready' : 'idle');
-          }).catch(wait);
-        };
-        recheckDev();
+        /* 面板已经连过（比如切换主题重新 bind）就直接接管，否则先报状态 */
+        if (window.__afxPanelDevice) panelSync(window.__afxPanelDevice);
+        else panelRecheck();
         if (navigator.hid.addEventListener) {
-          navigator.hid.addEventListener('connect', recheckDev);
-          navigator.hid.addEventListener('disconnect', recheckDev);
+          navigator.hid.addEventListener('connect', function () { if (!panelDev) panelRecheck(); });
+          navigator.hid.addEventListener('disconnect', function () { if (!panelDev) panelRecheck(); });
         }
-        /* 面板那两枚连接键点过之后，授权设备才进 getDevices，隔一拍再读一次 */
+        /* 面板那几枚连接键点过之后，授权设备才进 getDevices，隔一拍再读一次 */
         document.addEventListener('click', function (ev) {
-          var t = ev.target && ev.target.closest ? ev.target.closest('#btnConnect, #btnConnectAll') : null;
-          if (t) setTimeout(recheckDev, 1500);
+          var t = ev.target && ev.target.closest ? ev.target.closest('#btnConnect, #btnConnectAll, #btnReconnect') : null;
+          if (t) setTimeout(function () { if (!panelDev) panelRecheck(); }, 1500);
         }, true);
       }
     }
+
+    window.addEventListener('afx:panel', function (ev) { panelSync(ev.detail || null); });
 
     setTab(card.getAttribute('data-dev') || 'r4');
 
@@ -574,7 +600,6 @@
         var hex = btn.getAttribute('data-color');
         markSwatch(hex);
         savePrefs(cur === 'r4' ? { base: hex } : cur === 'mouse' ? { baseMouse: hex } : { baseMon: hex });
-        if (onConsole) return;
         apply(hex);
       });
     }
@@ -627,7 +652,7 @@
 
     /* 松开滑杆时若还没授权，就地补一次授权并下发（拖动过程中不弹窗打断手感） */
     elBri.addEventListener('change', function () {
-      if (onConsole || online(cur)) return;
+      if (onConsolePage || online(cur)) return;
       var which = cur;
       run(async function () {
         setState('连接中…', 'connecting');
