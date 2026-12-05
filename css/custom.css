@@ -8438,7 +8438,10 @@ html #rightside-config-show #mobile-toc-button{
    只在没有交互时跑——悬停看区名、单区试灯时都停下，别抢注意力 */
 .rj-aq-prev--map .rj-aq-sweep {
   position: absolute;
-  inset: -1px;
+  top: -1px;
+  bottom: -1px;
+  left: 13%;
+  right: 13%;
   pointer-events: none;
   opacity: 0;
   mix-blend-mode: screen;
@@ -8451,8 +8454,8 @@ html #rightside-config-show #mobile-toc-button{
 }
 @keyframes rj-aq-sweep {
   0% { background-position: -60% 0; opacity: 0; }
-  12% { opacity: 1; }
-  58% { opacity: 1; }
+  12% { background-position: -30% 0; opacity: 1; }
+  58% { background-position: 160% 0; opacity: 1; }
   64%, 100% { background-position: 160% 0; opacity: 0; }
 }
 .rj-aq-prev--map:hover .rj-aq-sweep,
