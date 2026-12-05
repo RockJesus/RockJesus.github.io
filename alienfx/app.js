@@ -1674,6 +1674,59 @@
     return out;
   }
 
+  /* ---------- 坞底灯带：把 11 个可寻址位平铺成一条实时预览 ----------
+     侧栏那张卡是用 11 段 <i> 铺出来的；这里复用同一份 computeColors()，
+     预览和真正下发的帧同源，模式 / 基色 / 亮度 / 单区开关都跟着走。 */
+  var elBand = $('zband');
+  var BAND_TICKS = [4, 7, 9];   /* 键盘|人头、触控板|Tron、Tron|屏缘 三处分组刻度 */
+  var bandRaf = 0, bandAt = 0, bandSig = '';
+
+  function bandNodes() {
+    if (!elBand) return null;
+    if (!elBand.children.length) {
+      var html = '';
+      for (var i = 0; i < ZONES.length; i++) {
+        html += '<i data-z="' + (i + 1) + '"' +
+                (BAND_TICKS.indexOf(i + 1) >= 0 ? ' data-tick="1"' : '') + '></i>';
+      }
+      elBand.innerHTML = html;
+    }
+    return elBand.children;
+  }
+
+  function bandPaint() {
+    var nodes = bandNodes();
+    if (!nodes) return;
+    var cols;
+    if (active && active.kind !== KIND.BUILTIN) {
+      /* 鼠标 / 显示器 / 旧版外设：协议里没有分区，整条就是一个基色 */
+      var flat = mode === 'off' ? [0, 0, 0] : baseRgb;
+      cols = [];
+      for (var j = 0; j < nodes.length; j++) cols.push(flat);
+    } else {
+      cols = computeColors();
+    }
+    for (var k = 0; k < nodes.length && k < cols.length; k++) {
+      nodes[k].style.setProperty('--c', rgb2hex(cols[k]));
+    }
+    var bri = (parseInt($('brightness').value, 10) || 100) / 100;
+    elBand.style.opacity = String(0.44 + 0.56 * bri);
+  }
+
+  /* 会动的档位逐帧刷；静态档只在状态真的变了才重画，别空转 */
+  function bandTick(ts) {
+    bandRaf = requestAnimationFrame(bandTick);
+    if (document.hidden) return;
+    if (ts - bandAt < 90) return;
+    bandAt = ts;
+    var moving = mode !== 'static' && mode !== 'off';   /* 没连设备也要能看动效预览 */
+    var sig = mode + '|' + rgb2hex(baseRgb) + '|' + $('brightness').value + '|' +
+              state.on.join('') + '|' + (active ? active.kind : '-');
+    if (!moving && sig === bandSig) return;
+    bandSig = sig;
+    bandPaint();
+  }
+
   async function applyOnce() {
     if (!ready || busy || !active) return;
     busy = true;
@@ -2489,6 +2542,8 @@
   for (var i = 0; i < ZONES.length; i++) { if (state.on[i] === undefined) state.on[i] = true; state.rgb[i] = baseRgb.slice(); }
   for (var j = 0; j < pz.count; j++) pz.on[j] = true;
   renderZones();
+  /* 灯带先画一帧（没连设备也有基色可看），之后交给 rAF 只刷会动的档 */
+  if (elBand) { bandPaint(); bandTick(0); }
   if (restoredPrefs) {
     var mb = document.querySelector('#modes button[aria-pressed="true"]');
     log('已恢复上次配置 · ' + (mb ? mb.textContent : mode) + ' · ' + rgb2hex(baseRgb) +

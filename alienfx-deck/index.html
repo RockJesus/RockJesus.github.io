@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.5.0</span>
+    <span class="rj-afx-console__ver">v4.5.1</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -321,6 +321,20 @@
   box-shadow:0 0 0 2px rgba(168,85,247,.45),0 0 14px -5px rgba(168,85,247,.85)}
 .afx-root #awEffects button[aria-pressed="true"]::before{opacity:1;
   box-shadow:0 0 8px 0 rgba(255,255,255,.75)}
+/* ---------- 坞底 11 段灯带（侧栏卡那条的放大版） ---------- */
+.afx-root .zband{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3px;
+  height:8px; margin-top:10px; opacity:1;   /* 透明度由 JS 按亮度写，不靠 calc 乘法（Chrome 不认） */
+  transition:opacity .2s ease}
+.afx-root .zband:empty{display:none}
+.afx-root .zband i{position:relative; border-radius:2.5px; background:var(--c,#26262f);
+  box-shadow:0 0 6px -3px var(--c,transparent), inset 0 1px 0 rgba(255,255,255,.14);
+  transition:background .18s linear, box-shadow .18s linear}
+/* 三处分组刻度：键盘|人头、触控板|Tron、Tron|屏缘 */
+.afx-root .zband i[data-tick]::after{content:""; position:absolute; right:-2px; top:-3px; width:1px; height:14px;
+  border-radius:1px; background:rgba(255,255,255,.20); pointer-events:none}
+/* 收成一条时灯带留着——它就是用来看「现在什么光」的 */
+.afx-root .dock.is-min .zband{margin-top:8px}
+@media (prefers-reduced-motion:reduce){ .afx-root .zband i{transition:none} }
 
 /* ---------- 控制行 ---------- */
 .afx-root .row{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:11px}
@@ -716,6 +730,9 @@
         <button data-mode="off">全部熄灭</button>
       </div>
 
+      <!-- 11 段实时灯带：与侧栏卡同一条，配色直接取 computeColors()，和下发帧同源 -->
+      <div class="zband" id="zband" aria-hidden="true"></div>
+
       <div class="row main">
         <div class="grp">
           <label for="picker">基色</label>
@@ -1093,7 +1110,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.5.0" defer></script>
+<script src="/alienfx/app.js?v=4.5.1" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;
