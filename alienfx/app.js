@@ -511,6 +511,7 @@
       rec.kind === KIND.V2 || rec.kind === KIND.V5 || rec.kind === KIND.V6 || rec.kind === KIND.V7;
     renderDevList();
     renderZones();
+    renderTargets();
     var isMouse = rec.kind === KIND.MOUSE5A;
     var isMon = rec.kind === KIND.MONITOR;
     var isSimple = rec.kind === KIND.V2 || rec.kind === KIND.V5 || rec.kind === KIND.V6 || rec.kind === KIND.V7;
@@ -1643,7 +1644,7 @@
   /* ---------- 通用应用 ---------- */
 
   function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
-  function bump() { sessions++; elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
+  function bump() { sessions++; if (soloIdx >= 0) hintAt(soloIdx); else elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
   function gapMs() { return parseInt($('gap').value, 10) || 0; }
 
   function computeColors() {
@@ -1706,12 +1707,102 @@
     } else {
       cols = computeColors();
     }
+    if (soloIdx >= 0 && state.on.filter(Boolean).length !== 1) { soloIdx = -1; soloSaved = null; }
     for (var k = 0; k < nodes.length && k < cols.length; k++) {
       nodes[k].style.setProperty('--c', rgb2hex(cols[k]));
+      nodes[k].classList.toggle('is-solo', k === soloIdx);
     }
     var bri = (parseInt($('brightness').value, 10) || 100) / 100;
     elBand.style.opacity = String(0.44 + 0.56 * bri);
   }
+
+  /* ---------- 灯带点按：单区试灯（只留这一段，其余压黑，再点复原） ---------- */
+  var soloIdx = -1, soloSaved = null;
+
+  /* 悬停提示走标题右侧那条 hint，不另做浮标——浮标必压模式条 */
+  function hintIdle() { elHint.textContent = '已下发 ' + sessions + ' 次会话'; }
+  function hintAt(idx) {
+    if (!(idx >= 0 && idx < ZONES.length)) { hintIdle(); return; }
+    elHint.textContent = ('0' + (idx + 1)).slice(-2) + ' · ' + ZONES[idx].name +
+      (soloIdx === idx ? ' · 单区试灯中，再点复原' : ' · 点一下只亮这块');
+  }
+
+  function bandSolo(idx) {
+    if (active && active.kind !== KIND.BUILTIN) return;
+    if (idx < 0 || idx >= ZONES.length) return;
+    if (soloIdx === idx) {
+      if (soloSaved) state.on = soloSaved;
+      soloIdx = -1; soloSaved = null;
+      log('单区试灯结束 · 恢复 ' + state.on.filter(Boolean).length + ' / ' + ZONES.length + ' 区', 'dim');
+    } else {
+      if (soloIdx < 0) soloSaved = state.on.slice();
+      soloIdx = idx;
+      for (var i = 0; i < ZONES.length; i++) state.on[i] = (i === idx);
+      log('单区试灯 · ' + ZONES[idx].name + ' · 其余压黑，再点这一段复原', 'dim');
+    }
+    renderZones();
+    applyOnce();
+    bandPaint();
+  }
+
+  if (elBand) {
+    elBand.addEventListener('mouseover', function (e) {
+      var n = e.target && e.target.tagName === 'I' ? e.target : null;
+      if (!n) return;
+      hintAt(parseInt(n.dataset.z, 10) - 1);
+    });
+    elBand.addEventListener('mouseleave', function () {
+      if (soloIdx >= 0) hintAt(soloIdx); else hintIdle();
+    });
+    elBand.addEventListener('click', function (e) {
+      var n = e.target && e.target.tagName === 'I' ? e.target : null;
+      if (!n) return;
+      bandSolo(parseInt(n.dataset.z, 10) - 1);
+      if (soloIdx >= 0) hintAt(soloIdx); else hintIdle();
+    });
+  }
+
+  /* ---------- 灯控对象：键盘 / 鼠标 / 显示器，一键切目标 ---------- */
+  var TGT = [
+    { key: 'builtin', label: '键盘', kinds: [KIND.BUILTIN, KIND.PERI65, KIND.LEGACY34, KIND.V2, KIND.V5, KIND.V6] },
+    { key: 'mouse', label: '鼠标', kinds: [KIND.MOUSE5A] },
+    { key: 'monitor', label: '显示器', kinds: [KIND.MONITOR] }
+  ];
+
+  function tgtDevs(def) {
+    return devs.filter(function (r) { return def.kinds.indexOf(r.kind) >= 0; });
+  }
+
+  function renderTargets() {
+    var btns = document.querySelectorAll('#tgts button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i], def = null;
+      for (var j = 0; j < TGT.length; j++) if (TGT[j].key === b.dataset.t) def = TGT[j];
+      if (!def) continue;
+      var have = tgtDevs(def);
+      var on = !!(active && def.kinds.indexOf(active.kind) >= 0);
+      b.dataset.have = have.length ? '1' : '0';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = !have.length && !on;
+      b.title = have.length
+        ? have.length + ' 个已授权接口 · ' + have[0].name
+        : '没有已授权的' + def.label + '，先点「全部 HID」授权';
+    }
+  }
+
+  [].forEach.call(document.querySelectorAll('#tgts button'), function (b) {
+    b.addEventListener('click', function () {
+      var def = null;
+      for (var j = 0; j < TGT.length; j++) if (TGT[j].key === b.dataset.t) def = TGT[j];
+      if (!def) return;
+      var have = tgtDevs(def);
+      if (!have.length) { log('没有已授权的' + def.label + '，先点「全部 HID」授权', 'err'); return; }
+      var rec = pickBest(have);
+      if (rec === active) return;
+      log('切换灯控对象 · ' + def.label + ' · ' + rec.name, 'dim');
+      activate(rec);
+    });
+  });
 
   /* 会动的档位逐帧刷；静态档只在状态真的变了才重画，别空转 */
   function bandTick(ts) {
@@ -2544,6 +2635,7 @@
   renderZones();
   /* 灯带先画一帧（没连设备也有基色可看），之后交给 rAF 只刷会动的档 */
   if (elBand) { bandPaint(); bandTick(0); }
+  renderTargets();
   if (restoredPrefs) {
     var mb = document.querySelector('#modes button[aria-pressed="true"]');
     log('已恢复上次配置 · ' + (mb ? mb.textContent : mode) + ' · ' + rgb2hex(baseRgb) +
@@ -2561,7 +2653,7 @@
         setStatus('设备已拔出', 'err');
         log('设备断开', 'err');
       }
-      renderDevList(); renderZones();
+      renderDevList(); renderZones(); renderTargets();
     });
 
     navigator.hid.addEventListener('connect', function (ev) {
@@ -2569,6 +2661,7 @@
       var nm = (prof && prof.name) || ev.device.productName || 'HID 设备';
       log('设备接入 · ' + nm + ' · ' + usageLabel(ev.device) + '，点「重连已授权设备」接上', 'dim');
       btnReconnect.hidden = false;
+      renderTargets();
     });
 
     /* 已授权过的接口直接在页面加载时打开并接续，不再让用户每次重新点选择框 */

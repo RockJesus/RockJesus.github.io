@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.5.1</span>
+    <span class="rj-afx-console__ver">v4.5.2</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -322,16 +322,36 @@
 .afx-root #awEffects button[aria-pressed="true"]::before{opacity:1;
   box-shadow:0 0 8px 0 rgba(255,255,255,.75)}
 /* ---------- 坞底 11 段灯带（侧栏卡那条的放大版） ---------- */
+.afx-root .zband-wrap{position:relative; margin-top:10px}
 .afx-root .zband{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3px;
-  height:8px; margin-top:10px; opacity:1;   /* 透明度由 JS 按亮度写，不靠 calc 乘法（Chrome 不认） */
+  height:8px; opacity:1;   /* 透明度由 JS 按亮度写，不靠 calc 乘法（Chrome 不认） */
   transition:opacity .2s ease}
 .afx-root .zband:empty{display:none}
 .afx-root .zband i{position:relative; border-radius:2.5px; background:var(--c,#26262f);
   box-shadow:0 0 6px -3px var(--c,transparent), inset 0 1px 0 rgba(255,255,255,.14);
-  transition:background .18s linear, box-shadow .18s linear}
+  cursor:pointer;
+  transition:background .18s linear, box-shadow .18s linear, filter .15s linear}
+.afx-root .zband i:hover{filter:brightness(1.28)}
+/* 单区试灯时给一个白描边，和旁边压黑的段区分开 */
+.afx-root .zband i.is-solo{box-shadow:0 0 0 1px rgba(255,255,255,.62), 0 0 12px -2px var(--c,transparent)}
 /* 三处分组刻度：键盘|人头、触控板|Tron、Tron|屏缘 */
 .afx-root .zband i[data-tick]::after{content:""; position:absolute; right:-2px; top:-3px; width:1px; height:14px;
   border-radius:1px; background:rgba(255,255,255,.20); pointer-events:none}
+/* ---------- 灯控对象：键盘 / 鼠标 / 显示器 ---------- */
+.afx-root .tgts{display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:11px 0 0}
+.afx-root .tgts .afxh{margin-right:2px; flex:0 0 auto}
+.afx-root .tgts button{display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 11px;
+  border-radius:999px; font-size:11.8px; color:#c9c9dc; cursor:pointer;
+  background:color-mix(in srgb,#fff 4%,transparent); border:1px solid rgba(255,255,255,.08);
+  transition:background .16s ease, color .16s ease, border-color .16s ease}
+.afx-root .tgts button .d{width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.2)}
+.afx-root .tgts button[data-have="1"] .d{background:#7ee0a8; box-shadow:0 0 7px -1px rgba(126,224,168,.85)}
+.afx-root .tgts button[aria-pressed="true"]{color:#fff; border-color:transparent;
+  background:linear-gradient(120deg,#9b4df3,#7150ef 52%,#3f8bf0)}
+.afx-root .tgts button[aria-pressed="true"] .d{background:#fff; box-shadow:0 0 8px 0 rgba(255,255,255,.8)}
+.afx-root .tgts button:disabled{opacity:.4; cursor:default}
+.afx-root .tgts button:hover:not(:disabled):not([aria-pressed="true"]){color:#fff;
+  background:color-mix(in srgb,#fff 9%,transparent); border-color:rgba(255,255,255,.2)}
 /* 收成一条时灯带留着——它就是用来看「现在什么光」的 */
 .afx-root .dock.is-min .zband{margin-top:8px}
 @media (prefers-reduced-motion:reduce){ .afx-root .zband i{transition:none} }
@@ -714,6 +734,14 @@
     </div>
     <div class="prog" id="prog"><i></i></div>
 
+    <!-- 灯控对象：几台设备同时授权时，在这里直接切目标，不用滚到下面的设备列表 -->
+    <div class="tgts" id="tgts">
+      <span class="afxh">灯控对象</span>
+      <button data-t="builtin" data-have="0" aria-pressed="false" disabled><i class="d"></i>键盘</button>
+      <button data-t="mouse" data-have="0" aria-pressed="false" disabled><i class="d"></i>鼠标</button>
+      <button data-t="monitor" data-have="0" aria-pressed="false" disabled><i class="d"></i>显示器</button>
+    </div>
+
     <div id="fxCard">
       <div class="dockhead">
         <div class="afxh">灯效模式</div>
@@ -730,8 +758,10 @@
         <button data-mode="off">全部熄灭</button>
       </div>
 
-      <!-- 11 段实时灯带：与侧栏卡同一条，配色直接取 computeColors()，和下发帧同源 -->
-      <div class="zband" id="zband" aria-hidden="true"></div>
+      <!-- 11 段实时灯带：与侧栏卡同一条，配色直接取 computeColors()，和下发帧同源；点某段做单区试灯 -->
+      <div class="zband-wrap">
+        <div class="zband" id="zband" aria-hidden="true"></div>
+      </div>
 
       <div class="row main">
         <div class="grp">
@@ -1110,7 +1140,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.5.1" defer></script>
+<script src="/alienfx/app.js?v=4.5.2" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;
