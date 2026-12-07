@@ -688,6 +688,21 @@
      · 成立的最小 tick：08 01 写开始 → 11×（03 颜色 + 04 锁存）→ 08 01 / 04 / 09 / 05 提交，
        不每 tick 发 07 04 复位、也不发 0E 节奏（复位和节奏只在进入动效/重连时发一次）。
        16 帧一 tick，真机约 4 次/秒（原来 29 帧 2.1 次/秒），饱和度和呼吸都正常。 */
+  /// 静态一次完整会话：复位 → 写开始 → 节奏 → 每区「颜色 + 锁存」→ 提交。
+  /// 动效 tick 不走它（tick 用 builtinAnim），但常亮 / 全亮 / 全灭 / 单区点击 / 第 12 区试探
+  /// 全都只能走完整会话，否则设备停在存储槽主题。v4.7.3 清长开会话链路时把它一起删了，
+  /// 于是那一版起所有静态操作都抛 `builtinSession is not defined`（本轮真机日志抓到）。
+  async function builtinSession(frames) {
+    var seq = [[0x07, 0x04], [0x08, DATA_ID], tempoFrame()];
+    for (var j = 0; j < frames.length; j++) { seq.push(frames[j]); seq.push([0x04, 0]); }
+    seq.push([0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]);
+    recordSession(seq);
+    await sendRetry([0x07, 0x04]);
+    await sleep(80);
+    for (var k = 1; k < seq.length; k++) await sendRetry(seq[k]);
+    bump();
+  }
+
   /// 进入动效前练一次「复位 + 节奏」：复位把设备从「播存储槽主题」拉出来，
   /// 0E 把节奏设成毫秒档；之后每个 tick 只做颜色 + 提交，这两帧不再重复。
   async function builtinPrelude() {
@@ -730,14 +745,15 @@
     return chain;
   }
 
-  /// 动效 tick = 08 01 写开始 → 11 条颜色 → 一条 04 锁存 → 08 01 / 04 / 09 / 05 提交，共 17 帧。
+  /// 动效 tick = 08 01 写开始 → 11 条颜色 → 一条 04 锁存 → 08 01 / 04 / 05 提交，共 16 帧。
   /// 踩过的坑（都别再试）：
   ///   · 长开会话、只发颜色和锁存、不提交 → 设备不执行，停在存储槽主题（全白、发淡）。
   ///   · 每条颜色后面都跟 04 锁存 → 27 帧一 tick，真机 310ms，约 3 次/秒。
-  ///   · 23 帧一次性全部并发 → 真机报「下发失败」。
-  /// 17 帧串行约 232ms（4.3 次/秒）；USB 事务无法并行，再快只能减帧。
-  /// 调试开关：window.__afxNoSave 去掉 09（不落存储槽，省 flash 磨损与 1 帧）、
-  ///          window.__afxSlim 再去掉 tail 的 08/04（只留 05 提交）。
+  ///   · 23 帧一次性全部并发 → 真机报「下发失败」；批内并发对 USB 也没用，事务照样串行。
+  /// · tick 里带 09（写存储槽）时整 tick 251ms（3.6 次/秒）：那一帧要写 flash，单帧就吃掉约 100ms，
+  ///   而且每秒 4~8 次写 flash 纯属磨损。动效不需要落盘，去掉后 144ms（7.0 次/秒）。
+  /// 调试开关：window.__afxSave09 把 09 加回来（默认不加）、
+  ///          window.__afxSlim 去掉 tail 的 08/04（只留 05 提交，实测 123ms ≈ 8.0 次/秒）。
   async function builtinAnim(frames) {
     if (!frames.length) return;
     var head = [[0x08, DATA_ID]];
@@ -746,7 +762,7 @@
     var tail = [];
     if (!window.__afxSlim) {
       tail.push([0x08, DATA_ID], [0x04, 0]);
-      if (!window.__afxNoSave) tail.push([0x09, 0]);
+      if (window.__afxSave09) tail.push([0x09, 0]);
     }
     tail.push([0x05, 0]);
     recordSession(head.concat(tail));
