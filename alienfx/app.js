@@ -72,6 +72,9 @@
   /// 第 12 区候选：AWCC 自己的 device-init 里确实出现过 chain 1 · mask 0x000100（颜色 0000F0 / FF9900），
   /// 而我方 11 区表里没有这一位；同一 mask 空间里 AWCC 还发过 chain 2 · 0x0FFEFF（除 bit8 外全灭）做清场，
   /// 说明 bit8 是一个能单独控制的真实地址。它到底是 1×5 宏键还是别的灯，机器侧看不出来，只能点给人眼看。
+  /// 2026-12-08 在 17 R4 上实测：chain 1 · 0x000100 发绿、chain 13 · 0x0F0210 发蓝，宏键与电源键均无变化。
+  /// 与 AlienMAC 的结论一致——宏键 brightnessOnly（只吃亮度），电源键由 0x08 电源状态块驱动（蓝=电池、橙=外接电源），
+  /// 两者都不接受实时设色。故 bit8 对 17 R4 的灯效无作用，默认不并入表。
   /// 默认不并入灯区表；用户在页面上记下后才在下次加载时启用（localStorage，跨机不跟随）。
   var Z12 = { chain: 1, mask: 0x000100, name: '第 12 区（候选）' };
   var Z12_KEY = 'alienfx.z12.v1';
@@ -2327,11 +2330,21 @@
     return c;
   }
 
+  /* 17 R4 实测：宏键只跟亮度、电源键是电源状态灯，二者都不吃实时颜色 */
+  var ZONE_NOTE = '<b style="color:#a5a5bd;font-weight:600">11 区之外还有两处灯不吃颜色</b>：1×5 宏键在 AWCC 官方表里只跟亮度（brightnessOnly），电源键由 <code>0x08</code> 电源状态块驱动——<strong style="color:#6ba8ff">蓝</strong>是电池、<strong style="color:#ff9900">橙</strong>是外接电源。实测 <code>chain 1 · 0x000100</code> 与 <code>chain 13 · 0x0F0210</code> 下发均无变化，所以它们不随本页改色，不是漏发。';
+  function zoneNote(show) {
+    var p = $('zoneNote');
+    if (!p) return;
+    if (show && !p.innerHTML) p.innerHTML = ZONE_NOTE;
+    p.hidden = !show;
+  }
+
   function renderZones() {
     elZones.innerHTML = '';
     if (active && active.kind === KIND.MOUSE5A) return;
     if (active && (active.kind === KIND.V2 || active.kind === KIND.V5 || active.kind === KIND.V6 || active.kind === KIND.V7)) return;
     if (!active || active.kind === KIND.BUILTIN) {
+      zoneNote(true);
       elZoneTitle.textContent = '灯区 · ' + ZONES.length + ' 个可寻址位';
       ZONES.forEach(function (z, i) {
         elZones.appendChild(zChip(
@@ -2347,6 +2360,7 @@
           }));
       });
     } else {
+      zoneNote(false);
       elZoneTitle.textContent = '外设分区 · 1–' + pz.count + '（逐区试）';
       for (var i = 0; i < pz.count; i++) {
         (function (idx) {
