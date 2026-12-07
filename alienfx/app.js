@@ -3070,7 +3070,7 @@
    * 只读 HID 描述符与浏览器型号，不碰序列号 / 唯一 ID / 位置 / 任何个人数据；
    * 用户在浏览器弹窗里授权过哪台，就只报哪台。 */
   var RP_SCHEMA = 'afx.device-report/1';
-  var RP_REPO = 'https://github.com/RockJesus/rockjesus-blog';
+  var RP_REPO = 'https://github.com/RockJesus/AlienMAC';
   var rpLast = null;
 
   function rpHex(n, w) {
@@ -3166,9 +3166,8 @@
     var rep = await rpCollect();
     if (!rep.devices.length) throw new Error('还没授权过设备：先点「连接 Alienware 设备」授权一次，再回来上报');
     rpLast = rep;
-    $('rpJson').hidden = false;
+    $('rpWrap').hidden = false;
     $('rpJson').value = JSON.stringify(rep, null, 2);
-    $('rpActs').hidden = false;
     $('reportHint').textContent = rep.devices.length + ' 个接口 · ' + rpName(rep) + '.json';
     return rep;
   }
@@ -3180,8 +3179,9 @@
       log('上报包已复制 · ' + text.length + ' 字符', 'ok');
       return true;
     } catch (e) {
+      $('rpWrap').hidden = false;
       var ta = $('rpJson');
-      ta.hidden = false; ta.focus(); ta.select();
+      ta.focus(); ta.select();
       log('浏览器没给剪贴板权限：已全选，Ctrl/Cmd+C 手动复制', 'dim');
       return false;
     }
@@ -3201,6 +3201,7 @@
       else log('弹窗被浏览器拦下：点「只开 GitHub」手动打开', 'err');
     }).catch(function (e) {
       if (win && !win.closed) win.close();
+      $('reportHint').textContent = (e && e.message) ? e.message : '上报失败：看下面日志';
       fail(e);
     });
   });

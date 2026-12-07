@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.6.4</span>
+    <span class="rj-afx-console__ver">v4.6.5</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -563,6 +563,22 @@
 .afx-root .rpt:focus{border-color:rgba(168,85,247,.55); box-shadow:0 0 0 2px rgba(168,85,247,.14)}
 .afx-root .rpt[hidden]{display:none}
 .afx-root .rprow{margin-top:11px; gap:8px; flex-wrap:wrap}
+.afx-root .rpbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  margin-top:11px; padding:9px 12px; border-radius:13px;
+  border:1px solid rgba(168,85,247,.26);
+  background:linear-gradient(100deg,rgba(168,85,247,.13),rgba(34,211,238,.07) 58%,rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.afx-root .rpbar .rpgo{border-color:rgba(168,85,247,.5); color:#e9d5ff;
+  background:rgba(168,85,247,.16)}
+.afx-root .rpbar .rpgo:hover{background:rgba(168,85,247,.26)}
+.afx-root .rpbar #reportHint{font-size:11.2px; color:rgba(255,255,255,.56)}
+.afx-root .rpwrap{margin-top:9px}
+.afx-root .rpwrap[hidden]{display:none}
+@media (max-width:560px){
+  .afx-root .rpbar{gap:8px 10px}
+  .afx-root .rpbar #reportHint{order:3; flex-basis:100%; font-size:11px; line-height:1.5}
+  .afx-root .rpbar .spacer{display:none}
+}
 .afx-root .prog{height:3px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden;
   margin-top:10px; display:none}
 .afx-root .prog.on{display:block}
@@ -797,6 +813,23 @@
       </span>
     </div>
     <div class="prog" id="prog"><i></i></div>
+
+    <!-- 设备上报：新机型的第一步。常驻在状态栏下方，不用先滚到折叠的「设备」卡里找 -->
+    <div class="rpbar" id="rpBar">
+      <span class="afxh">新机型？</span>
+      <button class="mini rpgo" id="btnReport">上报我的设备</button>
+      <span class="val" id="reportHint">连上后点这里：生成描述符包，并开好一份 GitHub 工单</span>
+      <span class="spacer"></span>
+      <button class="mini" id="btnRpGh">只开工单</button>
+    </div>
+    <div class="rpwrap" id="rpWrap" hidden>
+      <textarea class="rpt" id="rpJson" readonly spellcheck="false" aria-label="设备描述符上报包"></textarea>
+      <div class="row rprow" id="rpActs">
+        <button class="mini" id="btnRpCopy">复制 JSON</button>
+        <button class="mini" id="btnRpDl">下载 .json</button>
+        <span class="val" id="rpNote">也可以把这份文件直接发我</span>
+      </div>
+    </div>
 
     <!-- 灯控对象：几台设备同时授权时，在这里直接切目标，不用滚到下面的设备列表 -->
     <div class="tgts" id="tgts">
@@ -1145,19 +1178,6 @@ KEY 05</textarea>
           <button class="mini" id="btnScan" disabled>逐区扫描</button>
         </div>
         <pre class="probe" id="probeOut"></pre>
-
-        <!-- 设备上报：把 VID/PID + 完整描述符变成一份能直接贴进工单的 JSON，
-             新机型靠这一份就能判族、写用例、并进代码 -->
-        <div class="row rprow">
-          <button class="mini" id="btnReport">上报我的设备</button>
-          <span class="val" id="reportHint">一键生成描述符包并开好工单，粘一下就发出</span>
-        </div>
-        <textarea class="rpt" id="rpJson" hidden readonly spellcheck="false" aria-label="设备描述符上报包"></textarea>
-        <div class="row rprow" id="rpActs" hidden>
-          <button class="mini" id="btnRpCopy">复制 JSON</button>
-          <button class="mini" id="btnRpDl">下载 .json</button>
-          <button class="mini" id="btnRpGh">只开 GitHub</button>
-        </div>
         </div>
       </details>
 
@@ -1229,7 +1249,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.6.4" defer></script>
+<script src="/alienfx/app.js?v=4.6.5" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;
@@ -1404,10 +1424,10 @@ KEY 05</textarea>
 <li>页面识别出协议族后，直接在灯区条上拖颜色、调亮度</li>
 <li>想换机器：断开重连即可，同一页面可以依次连接多台设备</li>
 </ol>
-<h3 id="手上是新机型：一键把描述符发给我"><a href="#手上是新机型：一键把描述符发给我" class="headerlink" title="手上是新机型：一键把描述符发给我"></a>手上是新机型：一键把描述符发给我</h3><p>不用截图、不用手抄 PID。控制台「设备」卡里有个 <strong>「上报我的设备」</strong>：</p>
+<h3 id="手上是新机型：一键把描述符发给我"><a href="#手上是新机型：一键把描述符发给我" class="headerlink" title="手上是新机型：一键把描述符发给我"></a>手上是新机型：一键把描述符发给我</h3><p>不用截图、不用手抄 PID。控制台状态栏下面常驻一个 <strong>「上报我的设备」</strong>：</p>
 <ol>
 <li>先点「连接 Alienware 设备」授权一次（只授权你自己的那台）</li>
-<li>点「上报我的设备」——页面会把 VID&#x2F;PID、每个接口的 usage 和三类报告的总长度打成一段 JSON，自动复制、并开好一个 GitHub 工单，正文已经填好，你只需补一句现象然后提交</li>
+<li>点「上报我的设备」——页面会把 VID&#x2F;PID、每个接口的 usage 和三类报告的总长度打成一段 JSON，自动复制、并在 <a target="_blank" rel="noopener" href="https://github.com/RockJesus/AlienMAC/issues/new?template=device-report.yml">AlienMAC 仓库</a> 开好一份工单，正文已经填好，你只需补一句现象然后提交</li>
 <li>弹窗被拦的话，下面会露出同样的 JSON，点「下载 .json」发我也一样</li>
 </ol>
 <p>这段 JSON 只有描述符和浏览器型号，<strong>不含序列号、UUID、位置或任何个人数据</strong>；解析脚本就在仓库 <code>tools/afx-intake.py</code>，谁都能看它到底读了什么。拿到之后这边做三件事：按长度判族 → 确定该不该补档 → 用同一份描述符生成虚拟设备跑一遍回归，确认这一族真的能下发，再决定要不要动帧格式。</p>
