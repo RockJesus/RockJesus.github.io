@@ -698,37 +698,60 @@
     await sleep(46);
   }
 
-  /// 一组帧按 8 条一批并发下发：单帧 USB 往返 8–21ms，16 帧纯串行 250ms，
-  /// 8 条一批实测 137ms；整批 16 条一起发反而变慢（218ms）且偶发「下发失败」，所以固定 8。
-  /// WebHID 对同一设备的报文按调用顺序排队，批内顺序仍然保持。
-  function burst(list, size) {
+  /// 下发一帧，瞬时失败（设备端点忙时 sendReport 会抛）退 12ms 再发一次。
+  async function sendRetry(payload) {
+    try { await sendOut(payload); return; }
+    catch (e) {
+      window.__afxErr = (window.__afxErr || 0) + 1;
+      await sleep(12);
+      await sendOut(payload);
+    }
+  }
+
+  /// 一批批下发。真机结论：WebHID 对同一设备按调用顺序排队，批内并发只是省 JS 调度，
+  /// USB 事务照样一条条走 —— 16 帧并发和串行实测都是 232ms，并发还会偶发「下发失败」。
+  /// 所以默认 size=1（串行、稳定）；提速只能靠减帧，不能靠并发。
+  /// 调试入口 window.__afxBurstCfg = { size, gap } 可临时改批大小与批间间隔。
+  function burstCfg() {
+    var c = window.__afxBurstCfg || {};
+    return { size: Math.max(1, parseInt(c.size, 10) || 1), gap: Math.max(0, parseInt(c.gap, 10) || 0) };
+  }
+
+  function burst(list) {
+    var cfg = burstCfg();
     var chain = Promise.resolve();
-    for (var j = 0; j < list.length; j += size) {
-      var slice = list.slice(j, j + size);
-      // 关键：sendOut 必须在这一批真正轮到时才调用。之前把 ps 在循环里直接建出来，
-      // 等于一 tick 内 16 条全部同时发出（实测 232ms、约 3.8 次/秒），分块只排了「等待」顺序。
-      chain = chain.then(function (s) {
-        return Promise.all(s.map(function (f) { return sendOut(f); }));
+    for (var j = 0; j < list.length; j += cfg.size) {
+      var slice = list.slice(j, j + cfg.size);
+      chain = chain.then(async function (s) {
+        if (cfg.gap) await sleep(cfg.gap);
+        await Promise.all(s.map(function (f) { return sendRetry(f); }));
       }.bind(null, slice));
     }
     return chain;
   }
 
-  /// 动效 tick = 08 01 写开始 → 11 条颜色 → 一条 04 锁存 → 08 01 / 04 / 09 / 05 提交，共 16 帧。
+  /// 动效 tick = 08 01 写开始 → 11 条颜色 → 一条 04 锁存 → 08 01 / 04 / 09 / 05 提交，共 17 帧。
   /// 踩过的坑（都别再试）：
   ///   · 长开会话、只发颜色和锁存、不提交 → 设备不执行，停在存储槽主题（全白、发淡）。
   ///   · 每条颜色后面都跟 04 锁存 → 27 帧一 tick，真机 310ms，约 3 次/秒。
   ///   · 23 帧一次性全部并发 → 真机报「下发失败」。
-  /// 16 帧分批 8 条并发：head 13 帧走 8+5 两批、tail 4 帧一批，共 3 批。颜色与呼吸幅度已真机验收。
+  /// 17 帧串行约 232ms（4.3 次/秒）；USB 事务无法并行，再快只能减帧。
+  /// 调试开关：window.__afxNoSave 去掉 09（不落存储槽，省 flash 磨损与 1 帧）、
+  ///          window.__afxSlim 再去掉 tail 的 08/04（只留 05 提交）。
   async function builtinAnim(frames) {
     if (!frames.length) return;
     var head = [[0x08, DATA_ID]];
     for (var i = 0; i < frames.length; i++) head.push(frames[i]);
     head.push([0x04, 0]);
-    var tail = [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]];
+    var tail = [];
+    if (!window.__afxSlim) {
+      tail.push([0x08, DATA_ID], [0x04, 0]);
+      if (!window.__afxNoSave) tail.push([0x09, 0]);
+    }
+    tail.push([0x05, 0]);
     recordSession(head.concat(tail));
-    await burst(head, 8);    // 颜色批先落地
-    await burst(tail, 8);    // 提交批一定在颜色之后
+    await burst(head);    // 颜色批先落地
+    await burst(tail);    // 提交批一定在颜色之后
     bump();
   }
 
