@@ -523,6 +523,7 @@
      * 原本被判只读的接口即使换了族也还是只读（反过来也一样），只能刷新页面才恢复。 */
     rec.writable = writable(rec);
     active = rec;
+    wireArmed = false;   // 新连接一律先复位，别让设备继续播存储槽里的旧主题
     btnDisconnect.disabled = false;
     sessions = 0;
     elHint.textContent = '已下发 0 次会话';
@@ -626,6 +627,7 @@
   async function replayInit() {
     var frames = await loadInit();
     if (!frames.length) throw new Error('初始化帧为空');
+    wireArmed = false;   // 初始化序列跑完设备回到「播主题」状态，后面第一帧颜色必须重新复位
     elProg.classList.add('on');
     var g = Math.max(gapMs(), 1);
     for (var i = 0; i < frames.length; i++) {
@@ -678,18 +680,31 @@
     };
   }
 
+  /* 复位过没有：没复位就发的颜色帧，设备会当「主题还在播」直接吞掉，
+     关会话后又按存储槽重画一遍 —— 真机表现为「只有一部分亮 / 颜色对不上」。
+     动效档每 40ms 跑一次会话，复位只在第一次（以及重新连接后）发一次，别每帧都复位闪一下。 */
+  var wireArmed = false;
+
   async function builtinSession(frames) {
     if (!frames.length) return;
     var g = gapMs();
-    // 与 AWCC 一致：08 01 写开始 → 0E 节奏 → 46ms 空档 → 逐灯 03 → 08/04/09/05 收尾
-    var seq = [[0x08, DATA_ID], tempoFrame()]
-      .concat(frames, [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
+    // AWCC / AlienMAC 实测会话：07 04 复位 → 08 01 写开始 → 0E 节奏 → 46ms 空档
+    //   → 逐灯 (03 颜色 + 04 锁存) → 08 / 04 / 09 / 05 收尾，缺任何一环设备都不执行
+    var seq = [];
+    if (!wireArmed) seq.push([0x07, 0x04]);
+    seq.push([0x08, DATA_ID], tempoFrame());
+    frames.forEach(function (f) { seq.push(f); seq.push([0x04, 0]); });
+    seq = seq.concat([[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
     recordSession(seq);
+    var resetIdx = wireArmed ? -1 : 0;
+    var tempoIdx = wireArmed ? 1 : 2;
     for (var i = 0; i < seq.length; i++) {
       await sendOut(seq[i]);
-      if (i === 1) await sleep(46);
+      if (i === resetIdx) await sleep(80);   // 复位后给控制器一点时间再开会话
+      else if (i === tempoIdx) await sleep(46);
       else if (g) await sleep(g);
     }
+    wireArmed = true;
     bump();
   }
 
@@ -714,8 +729,8 @@
     try {
       for (var ch = 0; ch < 16; ch++) {
         var one = [{ chain: ch, mask: 0x000001 }];
-        var seq = [[0x08, DATA_ID], tempoFrame()].concat(one.map(function (z) { return colorFrame(z, cyan); }),
-                  [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
+        var seq = [[0x07, 0x04], [0x08, DATA_ID], tempoFrame()].concat(one.map(function (z) { return colorFrame(z, cyan); }),
+                  [[0x04, 0], [0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
         for (var i = 0; i < seq.length; i++) { await sendOut(seq[i]); await sleep(gapMs() || 1); }
         bump();
         setStatus('宏键试探 · chain ' + ch + ' / 15', 'busy');
