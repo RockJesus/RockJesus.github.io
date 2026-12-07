@@ -2441,6 +2441,8 @@
      可写判定都只留在面板一处，卡片不再自己 requestDevice 一遍。 */
   window.__afxPanelConnect = function (mode) { return connectFlow(mode || 'vendor'); };
   window.__afxPanelDisconnect = function () { if (!btnDisconnect.disabled) btnDisconnect.click(); };
+  /* 设备上报包也给外部（回归脚本 / 别的页面）取用：不必真的去点按钮、弹新窗 */
+  window.__afxPanelReport = function () { return rpBuild(); };
 
   btnDisconnect.addEventListener('click', async function () {
     loopOff();
@@ -3061,6 +3063,168 @@
       $('tryOut').textContent = 'feature 回读: ' + hexStr(arr);
       log('feature 回读 · ' + hexStr(arr), 'dim');
     } catch (e) { $('tryOut').textContent = '读失败：' + (e.message || e); }
+  });
+
+  /* ---------- 设备档案上报 ----------
+   * 手上是别的型号的人，点一下就把「描述符指纹」交过来：这边能据此判族、补档案、写回归用例。
+   * 只读 HID 描述符与浏览器型号，不碰序列号 / 唯一 ID / 位置 / 任何个人数据；
+   * 用户在浏览器弹窗里授权过哪台，就只报哪台。 */
+  var RP_SCHEMA = 'afx.device-report/1';
+  var RP_REPO = 'https://github.com/RockJesus/rockjesus-blog';
+  var rpLast = null;
+
+  function rpHex(n, w) {
+    return '0x' + (n || 0).toString(16).toUpperCase().padStart(w || 4, '0');
+  }
+
+  function rpColSizes(col, which) {
+    var out = [];
+    (col[which] || []).forEach(function (rep) {
+      var bits = 0;
+      (rep.items || []).forEach(function (it) { bits += (it.reportCount || 0) * (it.reportSize || 0); });
+      out.push((rep.reportId || 0) + ':' + (bits > 0 ? Math.round(bits / 8) + 1 : 0) + 'B');
+    });
+    return out;
+  }
+
+  /* 一台设备的指纹：VID/PID、名称、每个 collection 的 usage 与三类报告总长。
+   * 这几项就够判族——长度决定 APIv2/v3/v4/v6，usage 决定能不能写。 */
+  function rpFingerprint(d) {
+    var cols = [];
+    try {
+      (d.collections || []).forEach(function (c) {
+        cols.push({
+          u: rpHex(c.usagePage) + '/' + rpHex(c.usage, 2),
+          out: rpColSizes(c, 'outputReports'),
+          feat: rpColSizes(c, 'featureReports'),
+          in: rpColSizes(c, 'inputReports')
+        });
+      });
+    } catch (e) { /* 描述符读不全也让包发得出去 */ }
+    var rec = null;
+    for (var i = 0; i < devs.length; i++) { if (devs[i].dev === d) { rec = devs[i]; break; } }
+    var kind = rec ? rec.kind : detectKind(d);
+    var probe = rec || { kind: kind, out: reportSizes(d, 'outputReports'), feat: reportSizes(d, 'featureReports'), dev: d };
+    return {
+      vid: rpHex(d.vendorId), pid: rpHex(d.productId),
+      name: String(d.productName || '').slice(0, 64),
+      kind: kind, writable: writable(probe),
+      collections: cols
+    };
+  }
+
+  async function rpCollect() {
+    var all = [];
+    try { if (navigator.hid && navigator.hid.getDevices) all = await navigator.hid.getDevices(); } catch (e) { all = []; }
+    devs.forEach(function (r) { if (all.indexOf(r.dev) < 0) all.push(r.dev); });
+    return {
+      schema: RP_SCHEMA,
+      at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+      ua: String(navigator.userAgent || '').slice(0, 180),
+      platform: String(navigator.platform || ''),
+      devices: all.map(rpFingerprint)
+    };
+  }
+
+  function rpTitle(rep) {
+    var d = rep.devices[0] || {};
+    return '设备上报 · ' + (d.name || '未知 HID') + ' · ' + (d.vid || '?') + ':' + (d.pid || '?') + ' · ' + (d.kind || 'unknown');
+  }
+
+  function rpBody(rep, compact) {
+    return [
+      '### 机器',
+      '- 型号（我这边看到的）：' + (rep.devices.map(function (d) { return d.name || '未知'; }).join(' / ') || '—'),
+      '- 系统：' + (rep.platform || '—'),
+      '',
+      '### 控制台读到的描述符（自动生成，别改）',
+      '```json',
+      compact,
+      '```',
+      '',
+      '### 现象',
+      '- 识别出的协议族：' + (rep.devices.map(function (d) {
+        return d.kind + (d.writable ? '（可写）' : '（只读）');
+      }).join(' / ') || '—'),
+      '- 上色 / 亮度有没有反应：',
+      '- 日志里有没有报错：'
+    ].join('\n');
+  }
+
+  function rpUrl(rep, withBody) {
+    var u = RP_REPO + '/issues/new?title=' + encodeURIComponent(rpTitle(rep));
+    if (withBody) u += '&body=' + encodeURIComponent(rpBody(rep, JSON.stringify(rep)));
+    return u;
+  }
+
+  function rpName(rep) {
+    var d = rep.devices[0] || {};
+    return ('afx-' + (d.vid || '0x0') + '-' + (d.pid || '0x0')).replace(/[^A-Za-z0-9._-]/g, '');
+  }
+
+  async function rpBuild() {
+    var rep = await rpCollect();
+    if (!rep.devices.length) throw new Error('还没授权过设备：先点「连接 Alienware 设备」授权一次，再回来上报');
+    rpLast = rep;
+    $('rpJson').hidden = false;
+    $('rpJson').value = JSON.stringify(rep, null, 2);
+    $('rpActs').hidden = false;
+    $('reportHint').textContent = rep.devices.length + ' 个接口 · ' + rpName(rep) + '.json';
+    return rep;
+  }
+
+  async function rpCopy(rep) {
+    var text = JSON.stringify(rep, null, 2);
+    try {
+      await navigator.clipboard.writeText(text);
+      log('上报包已复制 · ' + text.length + ' 字符', 'ok');
+      return true;
+    } catch (e) {
+      var ta = $('rpJson');
+      ta.hidden = false; ta.focus(); ta.select();
+      log('浏览器没给剪贴板权限：已全选，Ctrl/Cmd+C 手动复制', 'dim');
+      return false;
+    }
+  }
+
+  /* 一键上报：同步开窗（await 之后再 open 会被拦），包生成好再导航过去 */
+  $('btnReport').addEventListener('click', function () {
+    var win = window.open('', '_blank');
+    rpBuild().then(function (rep) {
+      rpCopy(rep);
+      var url = rpUrl(rep, true);
+      if (url.length > 7500) {
+        url = rpUrl(rep, false);
+        log('工单正文超过 URL 上限：已复制，进工单后 Ctrl/Cmd+V 粘贴', 'dim');
+      }
+      if (win && !win.closed) win.location.href = url;
+      else log('弹窗被浏览器拦下：点「只开 GitHub」手动打开', 'err');
+    }).catch(function (e) {
+      if (win && !win.closed) win.close();
+      fail(e);
+    });
+  });
+
+  $('btnRpCopy').addEventListener('click', function () {
+    var p = rpLast ? Promise.resolve(rpLast) : rpBuild();
+    p.then(function (rep) { return rpCopy(rep); }).catch(fail);
+  });
+
+  $('btnRpDl').addEventListener('click', function () {
+    var p = rpLast ? Promise.resolve(rpLast) : rpBuild();
+    p.then(function (rep) {
+      var blob = new Blob([JSON.stringify(rep, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = rpName(rep) + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      log('已下载 ' + a.download, 'ok');
+    }).catch(fail);
+  });
+
+  $('btnRpGh').addEventListener('click', function () {
+    window.open(RP_REPO + '/issues/new?template=device-report.yml', '_blank');
   });
 
   /* ---------- 启动 ---------- */
