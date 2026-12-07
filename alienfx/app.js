@@ -698,19 +698,35 @@
     await sleep(46);
   }
 
+  /// 一组帧按 8 条一批并发下发：单帧 USB 往返 8–21ms，16 帧纯串行 250ms，
+  /// 8 条一批实测 137ms；整批 16 条一起发反而变慢（218ms）且偶发「下发失败」，所以固定 8。
+  /// WebHID 对同一设备的报文按调用顺序排队，批内顺序仍然保持。
+  function burst(list, size) {
+    var ps = [];
+    for (var i = 0; i < list.length; i++) ps.push(sendOut(list[i]));
+    var chain = Promise.resolve();
+    for (var j = 0; j < ps.length; j += size) {
+      var slice = ps.slice(j, j + size);
+      chain = chain.then(function (s) { return Promise.all(s); }.bind(null, slice));
+    }
+    return chain;
+  }
+
   /// 动效 tick = 08 01 写开始 → 11 条颜色 → 一条 04 锁存 → 08 01 / 04 / 09 / 05 提交，共 16 帧。
   /// 踩过的坑（都别再试）：
   ///   · 长开会话、只发颜色和锁存、不提交 → 设备不执行，停在存储槽主题（全白、发淡）。
   ///   · 每条颜色后面都跟 04 锁存 → 27 帧一 tick，真机 310ms，约 3 次/秒。
-  ///   · 组内并发下发（Promise.all）→ 真机直接报「下发失败」，帧被拒，别并发。
-  /// 16 帧串行真机约 180ms，约 5.5 次/秒，颜色/饱和度正常（已真机验收）。
+  ///   · 23 帧一次性全部并发 → 真机报「下发失败」。
+  /// 16 帧分批 8 条并发，真机约 140ms，约 7 次/秒；颜色与呼吸幅度已真机验收。
   async function builtinAnim(frames) {
     if (!frames.length) return;
-    var seq = [[0x08, DATA_ID]];
-    for (var i = 0; i < frames.length; i++) seq.push(frames[i]);
-    seq = seq.concat([[0x04, 0], [0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
-    recordSession(seq);
-    for (var j = 0; j < seq.length; j++) await sendOut(seq[j]);
+    var head = [[0x08, DATA_ID]];
+    for (var i = 0; i < frames.length; i++) head.push(frames[i]);
+    head.push([0x04, 0]);
+    var tail = [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]];
+    recordSession(head.concat(tail));
+    await burst(head, 8);    // 颜色批先落地
+    await burst(tail, 8);    // 提交批一定在颜色之后
     bump();
   }
 
