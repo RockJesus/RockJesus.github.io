@@ -2441,6 +2441,9 @@
      可写判定都只留在面板一处，卡片不再自己 requestDevice 一遍。 */
   window.__afxPanelConnect = function (mode) { return connectFlow(mode || 'vendor'); };
   window.__afxPanelDisconnect = function () { if (!btnDisconnect.disabled) btnDisconnect.click(); };
+  /* 侧栏卡片要发包前先叫停面板的动画循环：两边写同一只接口，
+     面板那边还在按帧刷，卡片刚上的颜色下一秒就被盖掉 */
+  window.__afxPanelHold = function () { loopOff(); };
   /* 设备上报包也给外部（回归脚本 / 别的页面）取用：不必真的去点按钮、弹新窗 */
   window.__afxPanelReport = function () { return rpBuild(); };
 
@@ -3070,7 +3073,7 @@
    * 只读 HID 描述符与浏览器型号，不碰序列号 / 唯一 ID / 位置 / 任何个人数据；
    * 用户在浏览器弹窗里授权过哪台，就只报哪台。 */
   var RP_SCHEMA = 'afx.device-report/1';
-  var RP_REPO = 'https://github.com/RockJesus/AlienMAC';
+  var RP_REPO = 'https://github.com/RockJesus/rockjesus-blog';
   var rpLast = null;
 
   function rpHex(n, w) {

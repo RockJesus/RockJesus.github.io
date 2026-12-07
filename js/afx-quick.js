@@ -979,9 +979,15 @@
   }
 
   /* 点一枚光效：连上就下发，没连就先授权；动画类会在这里起步 */
+  function holdPanel() {
+    /* 灯控台页：面板和卡片共用同一只接口，发包前先停掉面板的动画循环 */
+    if (onConsolePage && typeof window.__afxPanelHold === 'function') window.__afxPanelHold();
+  }
+
   function applyLook(look) {
     if (!look) return;
     var bri = curBri();
+    holdPanel();
     var which = cur;
     run(async function () {
       setState('发送中…', 'sending');
@@ -1230,6 +1236,7 @@
       window.clearTimeout(briTimer);
       briTimer = window.setTimeout(function () {
         if (!online(which)) return;
+        holdPanel();
         var look = lookOf(which, readPrefs()[fxKey(which)]);
         run(async function () {
           setState('发送中…', 'sending');
