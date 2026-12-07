@@ -1483,9 +1483,8 @@
   // —— 自动播放：先正常带声播放；被浏览器拦截时转"静音自动播放"（muted 自动播放始终被允许），
   //    首次点击/按键任意处即恢复音量 —— 实现"打开网站后自动播放，无需先点击" ——
   //    注：APlayer 1.10.1 的 play() 不返回 Promise，须直接驱动 audio 元素（UI 由 audio 事件自动同步）
-  // —— 一次「解除静音并确保真的在播」的动作 ——
-  // 静音态下往往连静音起播都被浏览器拒（audio.paused 仍为 true），
-  // 只解静音会出现「点了页面却还是没声音」，所以这里解静音 + 必要时补一次 play。
+  // —— 一次「确保真的在播」的动作：首次点击/按键时起播（v4.6.2 起被策略拦下就停在暂停态） ——
+  // 这里解静音 + 必要时补一次 play；起播一律走 rjBootFadeIn，从 0 渐入。
   function rjKickSound() {
     try {
       var cur = (typeof liveAp !== 'undefined' && liveAp) ? liveAp : (window.aplayers || [])[0];
@@ -1500,6 +1499,7 @@
       document.body.setAttribute('data-rj-unmuted', JSON.stringify({ m: a.muted, v: a.volume }));
     } catch (e) {}
   }
+  // 被自动播放策略拦下后：等用户第一次点击/按键自己开始播（不替他静音起播）
   function unmuteLater(ap) {
     var restore = function () {
       var cur = (typeof liveAp !== 'undefined' && liveAp) ? liveAp : ap;
@@ -1513,32 +1513,56 @@
     document.addEventListener('keydown', restore);
     document.addEventListener('touchstart', restore);
   }
+  // v4.6.2：随机换曲会走 ap.list.switch()，等于给 audio 重新挂一次 src（一次新的 load）。
+  // 换曲后立刻 play() 会被这次 load 打断（AbortError: interrupted by a new load request），
+  // 表现是「进站没声音、控制台也不报 NotAllowedError」，极难察觉。
+  // 所以等这一首真正 ready（canplay / loadeddata）再起播，最多等 1.2s；
+  // 换曲前就已经在响的（热替换续播）直接起播，不多等。
+  function rjPlayWhenReady(ap, silent) {
+    var a = ap.audio;
+    if (!a) return;
+    if (!a.paused || a.readyState >= 2) { autoPlay(ap, silent); return; }
+    var done = false, tm = null;
+    function go() {
+      if (done) return;
+      done = true;
+      a.removeEventListener('canplay', go);
+      a.removeEventListener('loadeddata', go);
+      if (tm) { clearTimeout(tm); tm = null; }
+      autoPlay(ap, silent);
+    }
+    a.addEventListener('canplay', go);
+    a.addEventListener('loadeddata', go);
+    tm = setTimeout(go, 1200);
+  }
   function autoPlay(ap, silent) {
     var a = ap.audio;
     if (!a) return;
     try {
       a.muted = false;
-      // 首次起播一律从 0 音量淡入（等真出声才开始算），被自动播放策略拦下时走下面的静音起播
+      // 首次起播一律从 0 音量淡入（等真出声才开始算）
       rjBootFadeIn(a);
       var p = a.play();
       if (p && p.catch) {
         p.catch(function () {
           try {
-            // 静音兜底起播：刻意保留 rjBootFadeLock —— 装饰层那条淡入与「自动解静音」都被它挡住，
-            // 否则一 play 就被抢着解静音，等于绕过浏览器策略直接出声。首次点击 rjKickSound 解静音时再从头渐入。
-            a.muted = true;
-            a.volume = 0;
-            document.body.setAttribute('data-rj-muted', '1');
-            var p2 = a.play();
-            if (p2 && p2.catch) p2.catch(function () {});
+            // v4.6.2：被自动播放策略拦下时「暂停」，不做静音兜底起播。
+            // 静音起播等于背地里放歌，用户一点击就被突然解静音；停在暂停态、给一条明确提示，
+            // 等用户自己按下第一次点击再从头渐入，才符合「不要吓到人」。
+            rjCancelFade(a);
+            a.muted = false;
+            a.volume = 0;                 // 后续起播从 0 开始，别留满音量
+            try { ap.pause(); } catch (e1) {}
+            try { a.pause(); } catch (e2) {}
             if (!silent) showMutedTip();
             unmuteLater(ap);
-          } catch (e2) {
+          } catch (e3) {
             if (!silent) showTip('♪ 点击页面任意处开启音乐');
           }
         });
       }
     } catch (e) {
+      try { rjCancelFade(a); a.volume = 0; } catch (e2) {}
       if (!silent) showTip('♪ 点击页面任意处开启音乐');
     }
   }
@@ -1581,7 +1605,7 @@
       }
     }
     // 把「同曲同进度」写进续播状态，交给 init 的续播逻辑执行（同一条路径，不重复造轮子）
-    // v4.6.1：init 不再自己读 state.time（刷新一律从头播），所以这里必须显式带 resumeTime，
+    // v4.6.2：init 不再自己读 state.time（刷新一律从头播），所以这里必须显式带 resumeTime，
     // 否则热替换会把正在听的歌拽回 0 秒。
     var keepTime = (idx >= 0 && (wasPlaying || curTime > 3)) ? curTime : 0;
     try {
@@ -1661,23 +1685,24 @@
     }
 
     var saved = readState();
-    // v4.6.1：刷新 / 首次进站不再续播上次进度，一律从头播。
+    // v4.6.2：刷新 / 首次进站不再续播上次进度、也不再沿用上次那首，一律随机 + 从头播。
     // 原因：续播会让人在毫无预期时听到「半句歌词突然响起」，配合满音量就是「吓一跳」。
     // 只有「没刷新页面的歌单热替换」（hotSwap）才按 opts.resumeTime 续上原位，
     // 否则每 10 分钟换一次歌单，正在听的歌就会被拽回 0 秒。
     var resumeTime = (opts && typeof opts.resumeTime === 'number' && isFinite(opts.resumeTime))
       ? Math.min(Math.max(opts.resumeTime, 0), 3600) : 0;
 
-    // —— 打开：仍沿用上次听的那首（不切歌），但从 0 秒起播；没有记忆就随机挑一首 ——
-    //    续播 seek 必须「一次性 + 校验仍是同一首」：旧版把 seek 挂在 loadeddata 上，
-    //    而 loadeddata 每次换歌都会再触发 → 听新歌会从旧歌的进度开始（"换歌不重头"）
+    // —— 打开：每次进站随机挑一首，从头播 ——
+    //    v4.6.2：不再沿用上次听的那首（刷新也换歌）。只有「歌单热替换」会带 opts.resumeTime，
+    //    那条路径必须找回正在听的那首并续上进度，否则每 10 分钟换歌单就把用户的歌拽回去。
     try {
       var bootIdx = -1;
       var savedIdx = (saved && typeof saved.idx === 'number') ? saved.idx : -1;
-      if (savedIdx >= 0 && savedIdx < ap.list.audios.length && rjIsPlayable(ap, savedIdx)) {
+      var keepTrack = (opts && typeof opts.resumeTime === 'number' && isFinite(opts.resumeTime));
+      if (keepTrack && savedIdx >= 0 && savedIdx < ap.list.audios.length && rjIsPlayable(ap, savedIdx)) {
         bootIdx = savedIdx;
-      } else if (savedIdx >= 0 && savedIdx < ap.list.audios.length) {
-        // 上次听的那首现在解析不出地址（版权/会员变动）→ 就近换一首能播的，不续进度
+      } else if (keepTrack && savedIdx >= 0 && savedIdx < ap.list.audios.length) {
+        // 热替换前听的那首现在解析不出地址（版权/会员变动）→ 就近换一首能播的，不续进度
         bootIdx = rjFindPlayable(ap, savedIdx, 1);
         resumeTime = 0;
       }
@@ -1696,7 +1721,7 @@
         }
       }
       // 热替换且替换前处于暂停态时静默：只换列表/曲位，不替用户按下播放键
-      if (!(opts && opts.silent)) autoPlay(ap, false);
+      if (!(opts && opts.silent)) rjPlayWhenReady(ap, false);
     } catch (e) {
       showTip('♪ 点击页面任意处开启音乐');
     }
@@ -1718,12 +1743,10 @@
     document.addEventListener('pjax:complete', function () {
       var c = document.getElementById('site-player');
       if (!c || c.querySelector('.aplayer-body')) return;
-      var st = readState();
       // 用 liveList（热替换后的最新列表），不能用 init 时的闭包快照
       var list = liveList;
-      var idx = st && typeof st.idx === 'number' && st.idx >= 0 && st.idx < list.length ? st.idx : -1;
-      // 记忆里的曲目若已不可播，退到第一首能播的，别让 pjax 后重建出个空 src
-      if (idx >= 0 && !list[idx].url) idx = -1;
+      // v4.6.2：站内翻页同样是「重新进一页」，随机换一首（不沿用上一页听的那首）
+      var idx = rjRandomPlayable({ list: { audios: list } });
       if (idx < 0) {
         for (var q = 0; q < list.length; q++) { if (list[q].url) { idx = q; break; } }
       }
@@ -1746,9 +1769,9 @@
       window.aplayers.push(nap);
       decorate(nap, c, list);
       nap.list.switch(idx);
-      // v4.6.1：pjax 后重建也从头播（同首、0 秒），不再 seek 回 st.time。
+      // v4.6.2：pjax 后重建也随机换一首、从 0 秒播，不再 seek 回上次进度。
       // 站内翻页本来就是「重新进一页」，半句歌词突然接上同样是吓人的来源。
-      autoPlay(nap, true);
+      rjPlayWhenReady(nap, true);
     });
   }
 
