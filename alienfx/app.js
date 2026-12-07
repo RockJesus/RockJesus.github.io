@@ -526,7 +526,6 @@
      * 原本被判只读的接口即使换了族也还是只读（反过来也一样），只能刷新页面才恢复。 */
     rec.writable = writable(rec);
     active = rec;
-    wireOpen = false;   // 新连接一律先复位，别让设备继续播存储槽里的旧主题
     btnDisconnect.disabled = false;
     sessions = 0;
     elHint.textContent = '已下发 0 次会话';
@@ -630,7 +629,6 @@
   async function replayInit() {
     var frames = await loadInit();
     if (!frames.length) throw new Error('初始化帧为空');
-    wireOpen = false;   // 初始化序列跑完设备回到「播主题」状态，后面第一帧颜色必须重新复位
     elProg.classList.add('on');
     var g = Math.max(gapMs(), 1);
     for (var i = 0; i < frames.length; i++) {
@@ -683,74 +681,31 @@
     };
   }
 
-  /* 会话是否还开着：08 01（写开始）已发、05 00（提交）还没发。
-     动效档改成「长开会话」：开始动效时开一次（07 04 复位 + 08 01 + 0E 节奏），
-     之后每个 tick 只发 11 条颜色帧 + 一条 04 锁存，停止动效时再补 08/04/05 收尾。
-     每 tick 帧数从 29 帧降到 12 帧：真机单帧约 16ms，会话频率从 ~2.1 次/秒抬到 ~5 次/秒。 */
-  var wireOpen = false;
-
-  async function wireOpenSession() {
-    await sendOut([0x07, 0x04]);      // 复位：不复位设备还在播存储槽主题，颜色帧会被吞
+  /* 动效档的提速结论（真机逐轮测过，别再走弯路）
+     · 「长开会话、每 tick 只补颜色帧」不行：没有 05 提交，设备根本不执行，灯停在存储槽主题
+       （表现为全白、不动、饱和度不对）。
+     · 「11 条颜色 + 一条锁存」不行：锁存必须逐帧跟，否则全亮但发淡、没有明暗。
+     · 成立的最小 tick：08 01 写开始 → 11×（03 颜色 + 04 锁存）→ 08 01 / 04 / 09 / 05 提交，
+       不每 tick 发 07 04 复位、也不发 0E 节奏（复位和节奏只在进入动效/重连时发一次）。
+       16 帧一 tick，真机约 4 次/秒（原来 29 帧 2.1 次/秒），饱和度和呼吸都正常。 */
+  /// 进入动效前练一次「复位 + 节奏」：复位把设备从「播存储槽主题」拉出来，
+  /// 0E 把节奏设成毫秒档；之后每个 tick 只做颜色 + 提交，这两帧不再重复。
+  async function builtinPrelude() {
+    await sendOut([0x07, 0x04]);
     await sleep(80);
-    await sendOut([0x08, DATA_ID]);   // 写开始
-    await sendOut(tempoFrame());      // 0E 节奏
-    await sleep(46);
-    wireOpen = true;
-  }
-
-  /// persist=false 就跳过 09 00（落存储槽）：动效每秒上屏 5 次，没必要每次都写一遍 flash
-  async function wireCloseSession(persist) {
-    if (!wireOpen) return;
-    wireOpen = false;                 // 先翻标志，重复调用不会重发一遍收尾帧
-    if (!active) return;              // 设备已经摘掉了，没有接口可收尾                 // 先翻标志，重复调用不会重发一遍收尾帧
     await sendOut([0x08, DATA_ID]);
-    await sendOut([0x04, 0]);
-    if (persist) await sendOut([0x09, 0]);
-    await sendOut([0x05, 0]);
+    await sendOut(tempoFrame());
+    await sleep(46);
   }
 
-  async function builtinSession(frames) {
+  async function builtinAnim(frames) {
     if (!frames.length) return;
-    if (wireOpen) await wireCloseSession(false);   // 静态点击前先收掉还开着的动效会话
-    var g = gapMs();
-    // AWCC / AlienMAC 实测会话：07 04 复位 → 08 01 写开始 → 0E 节奏 → 46ms 空档
-    //   → 逐灯 (03 颜色 + 04 锁存) → 08 / 04 / 09 / 05 收尾，缺任何一环设备都不执行
-    var seq = [];
-    // 每次会话都先复位：设备收完一帧会话（05 00）后会回到「播存储槽主题」的状态，
-    // 不复位就继续发颜色帧，会被直接吞掉 —— 真机表现为「点了没反应、还是原始灯效」。
-    seq.push([0x07, 0x04]);
-    seq.push([0x08, DATA_ID], tempoFrame());
+    var seq = [[0x08, DATA_ID]];
     frames.forEach(function (f) { seq.push(f); seq.push([0x04, 0]); });
     seq = seq.concat([[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
     recordSession(seq);
-    var resetIdx = 0;
-    var tempoIdx = 2;
-    for (var i = 0; i < seq.length; i++) {
-      await sendOut(seq[i]);
-      if (i === resetIdx) await sleep(80);   // 复位后给控制器一点时间再开会话
-      else if (i === tempoIdx) await sleep(46);
-      else if (g) await sleep(g);
-    }
+    for (var i = 0; i < seq.length; i++) await sendOut(seq[i]);
     bump();
-  }
-
-  /* 动效档的极简会话：会话开着就只发颜色帧，颜色逐条跟 04 锁存
-     —— 真机实测「11 条颜色 + 一条锁存」不成立：灯全亮但饱和度和呼吸都没了，
-     说明控制器是「收一条 03 立刻由 04 提交上屏」，锁存必须逐帧跟。
-     省掉的是每 tick 的 07 04 复位 + 08/09/05 收尾，帧数 29 → 22，频率仍能从 2.1 抬到 5 次/秒左右。 */
-  async function builtinAnim(frames) {
-    if (!frames.length) return;
-    if (!wireOpen) await wireOpenSession();
-    for (var i = 0; i < frames.length; i++) { await sendOut(frames[i]); await sendOut([0x04, 0]); }
-    recordSession(frames.concat([[0x04, 0]]));
-    bump();
-  }
-
-  /// 收掉还开着的动效会话；先把正在出的那一 tick 等完，免得收尾帧和颜色帧交叉
-  async function wireSettle() {
-    if (!wireOpen) return;
-    for (var i = 0; i < 40 && busy; i++) await sleep(10);
-    await wireCloseSession(false);
   }
 
   /// 第 12 个灯区「1x5 Macro Keys」在 AWCC 表里是 mask 0x00000001 且 brightnessOnly，
@@ -2371,19 +2326,22 @@
     timer = setTimeout(function () { animTick(token); }, Math.max(0, period - dt));
   }
 
-  async function loopOn() {
-    await loopOff();   // 等动效会话收尾帧走完，再紧跟着开新会话，避免两路帧交叉
+  function loopOn() {
+    loopOff();
     if (!active) return;
     if (active.kind !== KIND.BUILTIN) { applyOnce(); return; }
     if (mode === 'static' || mode === 'off') { applyOnce(); return; }
     animToken++;
-    animTick(animToken);
+    var tok = animToken;
+    (async function () {
+      await builtinPrelude();
+      if (tok === animToken) animTick(tok);   // 复位期间被切档/断开就不接着发了
+    })();
   }
 
   function loopOff() {
     animToken++;
     if (timer) { clearTimeout(timer); timer = null; }
-    return wireSettle();
   }
 
   /* ---------- 灯区渲染 ---------- */
@@ -2669,7 +2627,6 @@
 
   btnDisconnect.addEventListener('click', async function () {
     loopOff();
-    await wireSettle();   // 先把还开着的动效会话收尾（跳过 09，不写存储槽），再关接口
     ready = false;
     if (active) {
       try { await active.dev.close(); } catch (e) { /* ignore */ }
