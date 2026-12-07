@@ -207,6 +207,7 @@
     ap.pause = function () {
       var a = ap.audio;
       if (!a || a.paused) { rjOrigPause(); return; }
+      rjCancelFade(a);                 // 首播渐入途中被暂停：先收掉那条曲线，交给下面的淡出，避免两条互写
       rjPendingPause = true;
       rjFadeTo(0, RJ_FADE_OUT, function () {
         if (!rjPendingPause) return;      // 淡出途中又点了播放：放弃这次暂停
@@ -230,6 +231,9 @@
     ap.on('play', function () {
       rjPendingPause = false;             // 新的播放意图作废挂起的淡出暂停
       var a = ap.audio; if (!a) return;
+      // 首播 / 解静音的渐入由 rjBootFadeIn 独占，这里让路（否则两条曲线抢写 volume，1.5s 会被压成 0.5s）。
+      // 让路时连「自动解静音」也一起跳过：静音兜底起播正是靠 muted 才被浏览器放行，抢着解静音会立刻出声。
+      if (rjBootFadeLock) return;
       // 「进度在走却没声音」最常见就是 muted 残留：只要用户确实按了播放，
       // 就保证没被静音卡住（用户主动拖到 0 时尊重其静音意图）
       if (a.muted && rjUserVol > 0) a.muted = false;
@@ -1409,7 +1413,43 @@
   // 所以这条路径必须单独做淡入 —— 否则「打开网站第一次听到音乐」永远是瞬起，
   // 也就成了「渐变没生效」的主因（2026-11-04 实测确认）。
   var RJ_FADE_FLOOR = 0.0001;
-  function rjFadeVolume(audio, target, ms, done) {
+  // 首次进入 / 刷新页面：从 0 音量对数淡入，别让人一打开就被满音量砸一下。
+  // 1.5s 是「明显听得出渐强、又不至于让人等声音」的折中；对数域等 dB 变化，听感才是匀速。
+  var RJ_BOOT_FADE = 1500;
+  // 首播渐入「独占音量曲线」：装饰层 ap.on('play') 里还有一条 520ms 淡入，
+  // 两条同时写 audio.volume 会互相抢 —— 实测把 1.5s 渐入压成 0.5s，等于没渐入。
+  // 这个锁打开期间，装饰层那条淡入让路。
+  var rjBootFadeLock = false;
+  // 淡入要等「真出声」再起步：preload:'none' 时 play() 可能先 resolve、音频还在缓冲，
+  // 若按墙钟计时，等声音落地时早已淡到满音量 —— 等于没渐入。所以挂在 playing/timeupdate。
+  // tok 用来作废旧淡入（切到静音起播、或另一次淡入接管时），避免两条曲线抢写 volume。
+  function rjCancelFade(audio) {
+    if (!audio) return;
+    audio.__rjFadeTok = (audio.__rjFadeTok || 0) + 1;
+    rjBootFadeLock = false;
+  }
+  function rjBootFadeIn(audio) {
+    if (!audio) return;
+    var tok = (audio.__rjFadeTok = (audio.__rjFadeTok || 0) + 1);
+    rjBootFadeLock = true;
+    var fired = false;
+    function start() {
+      if (fired || audio.__rjFadeTok !== tok) return;
+      fired = true;
+      audio.removeEventListener('playing', start);
+      audio.removeEventListener('timeupdate', start);
+      try { audio.volume = 0; } catch (e) {}
+      rjFadeVolume(audio, rjGV, RJ_BOOT_FADE, function () {
+        if (audio.__rjFadeTok === tok) rjBootFadeLock = false;
+      }, tok);
+    }
+    // 先压到 0：play() 到出声之间哪怕有一帧，也不能是满音量
+    try { audio.volume = 0; } catch (e) {}
+    audio.addEventListener('playing', start);
+    audio.addEventListener('timeupdate', start);
+    if (!audio.paused && audio.currentTime > 0) start();  // 已经在响（如 muted 起播后解静音）
+  }
+  function rjFadeVolume(audio, target, ms, done, tok) {
     if (!audio) { if (done) done(); return; }
     var from = Math.max(0, Math.min(1, audio.volume));
     var to = Math.max(0, Math.min(1, target));
@@ -1419,6 +1459,7 @@
     var t0 = Date.now(), timer = null;
     (function step() {
       if (!audio) { return; }
+      if (tok !== undefined && audio.__rjFadeTok !== tok) { if (timer) clearTimeout(timer); return; }  // 已被新淡入接管
       var k = Math.min(1, (Date.now() - t0) / ms);
       audio.volume = Math.max(0, Math.min(1, Math.exp(lgFrom + (lgTo - lgFrom) * k)));
       if (k < 1) timer = setTimeout(step, 20);
@@ -1451,8 +1492,8 @@
       var a = cur && cur.audio;
       if (!a) return;
       a.muted = false;
-      a.volume = Math.min(RJ_FADE_FLOOR, rjGV) || RJ_FADE_FLOOR;
-      rjFadeVolume(a, rjGV, 520);
+      // 解静音也走同一套渐入：用户只是点了一下页面，不该被满音量突然顶上
+      rjBootFadeIn(a);
       if (a.paused) {
         try { if (cur.play) cur.play(); else a.play(); } catch (e) {}
       }
@@ -1477,18 +1518,14 @@
     if (!a) return;
     try {
       a.muted = false;
-      // 先压到不可闻，再起播淡入：这样首次自动播放也是渐入
-      a.volume = RJ_FADE_FLOOR;
+      // 首次起播一律从 0 音量淡入（等真出声才开始算），被自动播放策略拦下时走下面的静音起播
+      rjBootFadeIn(a);
       var p = a.play();
-      if (p && p.then) {
-        p.then(function () { rjFadeVolume(a, rjGV, 520); }).catch(function () {});
-      } else {
-        // 老浏览器没有 Promise：直接起播后立刻淡入（play 是同步启动的）
-        rjFadeVolume(a, rjGV, 520);
-      }
       if (p && p.catch) {
         p.catch(function () {
           try {
+            // 静音兜底起播：刻意保留 rjBootFadeLock —— 装饰层那条淡入与「自动解静音」都被它挡住，
+            // 否则一 play 就被抢着解静音，等于绕过浏览器策略直接出声。首次点击 rjKickSound 解静音时再从头渐入。
             a.muted = true;
             a.volume = 0;
             document.body.setAttribute('data-rj-muted', '1');
@@ -1544,17 +1581,20 @@
       }
     }
     // 把「同曲同进度」写进续播状态，交给 init 的续播逻辑执行（同一条路径，不重复造轮子）
+    // v4.6.1：init 不再自己读 state.time（刷新一律从头播），所以这里必须显式带 resumeTime，
+    // 否则热替换会把正在听的歌拽回 0 秒。
+    var keepTime = (idx >= 0 && (wasPlaying || curTime > 3)) ? curTime : 0;
     try {
       localStorage.setItem('rjPlayerState', JSON.stringify({
         idx: idx,
-        time: (idx >= 0 && (wasPlaying || curTime > 3)) ? curTime : 0
+        time: keepTime
       }));
     } catch (e) {}
     try { ap.destroy(); } catch (e) {}
     if (container) container.innerHTML = '';
     window.aplayers = (window.aplayers || []).filter(function (x) { return x !== ap; });
     liveAp = null;
-    init(nextList, { silent: !wasPlaying, collapsed: wasCollapsed });
+    init(nextList, { silent: !wasPlaying, collapsed: wasCollapsed, resumeTime: keepTime });
   }
   function startAutoRefresh() {
     // 轮询体独立成函数：控制台可 window.__rjPlaylistPoll() 手动触发检查（测试/调试用）
@@ -1621,9 +1661,14 @@
     }
 
     var saved = readState();
-    var resumeTime = saved && typeof saved.time === 'number' ? Math.min(Math.max(saved.time, 0), 3600) : 0;
+    // v4.6.1：刷新 / 首次进站不再续播上次进度，一律从头播。
+    // 原因：续播会让人在毫无预期时听到「半句歌词突然响起」，配合满音量就是「吓一跳」。
+    // 只有「没刷新页面的歌单热替换」（hotSwap）才按 opts.resumeTime 续上原位，
+    // 否则每 10 分钟换一次歌单，正在听的歌就会被拽回 0 秒。
+    var resumeTime = (opts && typeof opts.resumeTime === 'number' && isFinite(opts.resumeTime))
+      ? Math.min(Math.max(opts.resumeTime, 0), 3600) : 0;
 
-    // —— 打开：优先续播上次歌曲（同曲同进度、不切歌），否则随机挑一首；随后自动播放 ——
+    // —— 打开：仍沿用上次听的那首（不切歌），但从 0 秒起播；没有记忆就随机挑一首 ——
     //    续播 seek 必须「一次性 + 校验仍是同一首」：旧版把 seek 挂在 loadeddata 上，
     //    而 loadeddata 每次换歌都会再触发 → 听新歌会从旧歌的进度开始（"换歌不重头"）
     try {
@@ -1700,18 +1745,9 @@
       });
       window.aplayers.push(nap);
       decorate(nap, c, list);
-      var pjTrack = list[idx];
       nap.list.switch(idx);
-      if (st && st.time > 3) {
-        // 同首播：续播只生效一次，换歌后一律从头播
-        var pjDone = false;
-        nap.on('loadeddata', function () {
-          if (pjDone) return;
-          if (!pjTrack || nap.list.audios[nap.list.index] !== pjTrack) return;
-          pjDone = true;
-          try { nap.seek(st.time); } catch (e) {}
-        });
-      }
+      // v4.6.1：pjax 后重建也从头播（同首、0 秒），不再 seek 回 st.time。
+      // 站内翻页本来就是「重新进一页」，半句歌词突然接上同样是吓人的来源。
       autoPlay(nap, true);
     });
   }
