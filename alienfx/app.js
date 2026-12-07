@@ -694,20 +694,21 @@
     // AWCC / AlienMAC 实测会话：07 04 复位 → 08 01 写开始 → 0E 节奏 → 46ms 空档
     //   → 逐灯 (03 颜色 + 04 锁存) → 08 / 04 / 09 / 05 收尾，缺任何一环设备都不执行
     var seq = [];
-    if (!wireArmed) seq.push([0x07, 0x04]);
+    // 每次会话都先复位：设备收完一帧会话（05 00）后会回到「播存储槽主题」的状态，
+    // 不复位就继续发颜色帧，会被直接吞掉 —— 真机表现为「点了没反应、还是原始灯效」。
+    seq.push([0x07, 0x04]);
     seq.push([0x08, DATA_ID], tempoFrame());
     frames.forEach(function (f) { seq.push(f); seq.push([0x04, 0]); });
     seq = seq.concat([[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
     recordSession(seq);
-    var resetIdx = wireArmed ? -1 : 0;
-    var tempoIdx = wireArmed ? 1 : 2;
+    var resetIdx = 0;
+    var tempoIdx = 2;
     for (var i = 0; i < seq.length; i++) {
       await sendOut(seq[i]);
       if (i === resetIdx) await sleep(80);   // 复位后给控制器一点时间再开会话
       else if (i === tempoIdx) await sleep(46);
       else if (g) await sleep(g);
     }
-    wireArmed = true;
     bump();
   }
 
