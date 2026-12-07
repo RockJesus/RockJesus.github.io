@@ -702,12 +702,14 @@
   /// 8 条一批实测 137ms；整批 16 条一起发反而变慢（218ms）且偶发「下发失败」，所以固定 8。
   /// WebHID 对同一设备的报文按调用顺序排队，批内顺序仍然保持。
   function burst(list, size) {
-    var ps = [];
-    for (var i = 0; i < list.length; i++) ps.push(sendOut(list[i]));
     var chain = Promise.resolve();
-    for (var j = 0; j < ps.length; j += size) {
-      var slice = ps.slice(j, j + size);
-      chain = chain.then(function (s) { return Promise.all(s); }.bind(null, slice));
+    for (var j = 0; j < list.length; j += size) {
+      var slice = list.slice(j, j + size);
+      // 关键：sendOut 必须在这一批真正轮到时才调用。之前把 ps 在循环里直接建出来，
+      // 等于一 tick 内 16 条全部同时发出（实测 232ms、约 3.8 次/秒），分块只排了「等待」顺序。
+      chain = chain.then(function (s) {
+        return Promise.all(s.map(function (f) { return sendOut(f); }));
+      }.bind(null, slice));
     }
     return chain;
   }
@@ -717,7 +719,7 @@
   ///   · 长开会话、只发颜色和锁存、不提交 → 设备不执行，停在存储槽主题（全白、发淡）。
   ///   · 每条颜色后面都跟 04 锁存 → 27 帧一 tick，真机 310ms，约 3 次/秒。
   ///   · 23 帧一次性全部并发 → 真机报「下发失败」。
-  /// 16 帧分批 8 条并发，真机约 140ms，约 7 次/秒；颜色与呼吸幅度已真机验收。
+  /// 16 帧分批 8 条并发：head 13 帧走 8+5 两批、tail 4 帧一批，共 3 批。颜色与呼吸幅度已真机验收。
   async function builtinAnim(frames) {
     if (!frames.length) return;
     var head = [[0x08, DATA_ID]];
