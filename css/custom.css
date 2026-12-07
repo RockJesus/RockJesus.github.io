@@ -8913,13 +8913,18 @@ html #rightside-config-show #mobile-toc-button{
   color: #fff;
 }
 
-/* 灯控台文章页：本页就有面板，卡片不装「当前档名 + 灯带预览」——
-   面板握着实机颜色，卡片这边不知道现在是什么光，挂一条假预览比不挂更误导。
-   但目标切换、光效胶囊、亮度这三件留着：连上之后侧栏就是一排能按的键，
-   不然卡片只剩「已连接」三个字，看着像坏了。 */
-#rj-afx-quick.is-console .rj-aq-fxhead,
+/* 灯控台文章页：本页就有面板，卡片不挂灯带预览——
+   那条 8px 灯带在窄侧栏里跟面板顶部的 11 段重复，还容易看成「面板的缩小版」。
+   但「当前档」那一行留着：面板改了档 / 卡片点了胶囊，两边现在共用一份状态
+   （app.js 的 __afxPanelMirror ⇄ afx-quick.js 的 __afxQuickMirror），
+   这一行就是同步到底有没有生效的落点；面板设了卡片里没有的档，它写「面板 · 波动」。
+   目标切换、光效胶囊、亮度三件也留着：连上之后侧栏就是一排能按的键。 */
 #rj-afx-quick.is-console .rj-aq-prev {
   display: none;
+}
+/* 灯带没了，档名那一行别顶着双倍下边距 */
+#rj-afx-quick.is-console .rj-aq-fxhead {
+  margin-bottom: 2px;
 }
 /* 折叠只对普通文章页生效：这里没有「当前档」那一行可点，
    再按 is-open 收就走进了死路，胶囊永远打不开。

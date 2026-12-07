@@ -67,25 +67,27 @@
 
   /* ---------- 光效预设表 ----------
    * dot 是按钮上的那枚小球（可以给整条渐变），zones 决定 11 区怎么铺色，
-   * anim 有值时走亮度动画；鼠标条目直接对着固件 mode/color 下发。 */
+   * anim 有值时走亮度动画；鼠标条目直接对着固件 mode/color 下发。
+   * pmode / awid 是给面板的对照键：面板那边按 #modes 的 data-mode 与
+   * AW_EFFECTS 的 EffectID 认档，卡片和面板来回同步全靠它对上号。 */
   var FX = {
     r4: [
-      { id: 'cyan',     name: '常亮',   hint: '常亮 · 11 区统一青色（出厂观感）', dot: '#00F0F0', base: '#00F0F0', zones: 'solid' },
-      { id: 'breathe',  name: '呼吸',   hint: '呼吸 · 青色缓慢起伏（只发改亮度帧）', dot: '#00F0F0', base: '#00F0F0', zones: 'solid', anim: 'breathe' },
-      { id: 'heart',    name: '心跳',   hint: '心跳 · 红色双脉冲', dot: '#F00000', base: '#F00000', zones: 'solid', anim: 'heart' },
-      { id: 'duo',      name: '双区',   hint: '双区 · 左侧 5 区青 / 右侧 6 区紫', dot: 'linear-gradient(90deg,#00F0F0,#8B3CFF)', zones: 'duo' },
-      { id: 'spectrum', name: '光谱',   hint: '光谱 · 11 区彩虹渐变', dot: 'linear-gradient(90deg,#ff0000,#ffd400,#00e676,#00b0ff,#b388ff)', zones: 'spectrum' },
-      { id: 'cyber',    name: '赛博',   hint: '赛博 · 紫 / 青 / 紫 三带', dot: 'linear-gradient(90deg,#8B3CFF,#00F0F0,#8B3CFF)', zones: 'cyber' }
+      { id: 'cyan',     name: '常亮',   hint: '常亮 · 11 区统一青色（出厂观感）', dot: '#00F0F0', base: '#00F0F0', zones: 'solid', pmode: 'static' },
+      { id: 'breathe',  name: '呼吸',   hint: '呼吸 · 青色缓慢起伏（只发改亮度帧）', dot: '#00F0F0', base: '#00F0F0', zones: 'solid', anim: 'breathe', pmode: 'breathe' },
+      { id: 'heart',    name: '心跳',   hint: '心跳 · 红色双脉冲', dot: '#F00000', base: '#F00000', zones: 'solid', anim: 'heart', pmode: 'heartbeat' },
+      { id: 'duo',      name: '双区',   hint: '双区 · 左侧 5 区青 / 右侧 6 区紫', dot: 'linear-gradient(90deg,#00F0F0,#8B3CFF)', zones: 'duo', pmode: 'static' },
+      { id: 'spectrum', name: '光谱',   hint: '光谱 · 11 区彩虹渐变', dot: 'linear-gradient(90deg,#ff0000,#ffd400,#00e676,#00b0ff,#b388ff)', zones: 'spectrum', pmode: 'rainbow' },
+      { id: 'cyber',    name: '赛博',   hint: '赛博 · 紫 / 青 / 紫 三带', dot: 'linear-gradient(90deg,#8B3CFF,#00F0F0,#8B3CFF)', zones: 'cyber', pmode: 'cyber' }
     ],
     mouse: [
-      { id: 'morph',   name: '渐变',   hint: '渐变 Morph · 青↔紫 双色流动', dot: 'linear-gradient(90deg,#00F0F0,#8B3CFF)', dual: ['#00F0F0', '#8B3CFF'], mode: 3, color: 2 },
-      { id: 'pulse',   name: '脉冲',   hint: '脉冲 Pulse · 天蓝单色脉动', dot: '#28A0F0', base: '#28A0F0', mode: 1, color: 1 },
-      { id: 'solid',   name: '常亮',   hint: '常亮 Color · 青色', dot: '#00F0F0', base: '#00F0F0', mode: 9, color: 1 },
-      { id: 'breath',  name: '呼吸',   hint: '呼吸 Breathing · 紫色', dot: '#8B3CFF', base: '#8B3CFF', mode: 2, color: 1 },
-      { id: 'spectrum', name: '光谱',  hint: '光谱 Spectrum · 七彩循环', dot: 'linear-gradient(90deg,#ff0000,#ffd400,#00e676,#00b0ff,#b388ff)', seven: true, mode: 4, color: 3 },
-      { id: 'fire',    name: '烟花',   hint: '烟花 Fireworks · 橙色', dot: '#F08000', base: '#F08000', mode: 6, color: 1 },
-      { id: 'blue',    name: '原厂',   hint: '原厂 Static · 固定 00F0F0 蓝青', dot: '#00F0F0', fixed: '#00F0F0', mode: 9, color: 1 },
-      { id: 'rotate',  name: '旋转',   hint: '旋转 Rotary · 七彩旋转', dot: 'linear-gradient(90deg,#00b0ff,#00e676,#ffd400,#ff6d00)', seven: true, mode: 8, color: 3 }
+      { id: 'morph',   name: '渐变',   hint: '渐变 Morph · 青↔紫 双色流动', dot: 'linear-gradient(90deg,#00F0F0,#8B3CFF)', dual: ['#00F0F0', '#8B3CFF'], mode: 3, color: 2, awid: 1 },
+      { id: 'pulse',   name: '脉冲',   hint: '脉冲 Pulse · 天蓝单色脉动', dot: '#28A0F0', base: '#28A0F0', mode: 1, color: 1, awid: 2 },
+      { id: 'solid',   name: '常亮',   hint: '常亮 Color · 青色', dot: '#00F0F0', base: '#00F0F0', mode: 9, color: 1, awid: 4 },
+      { id: 'breath',  name: '呼吸',   hint: '呼吸 Breathing · 紫色', dot: '#8B3CFF', base: '#8B3CFF', mode: 2, color: 1, awid: 7 },
+      { id: 'spectrum', name: '光谱',  hint: '光谱 Spectrum · 七彩循环', dot: 'linear-gradient(90deg,#ff0000,#ffd400,#00e676,#00b0ff,#b388ff)', seven: true, mode: 4, color: 3, awid: 8 },
+      { id: 'fire',    name: '烟花',   hint: '烟花 Fireworks · 橙色', dot: '#F08000', base: '#F08000', mode: 6, color: 1, awid: 14 },
+      { id: 'blue',    name: '原厂',   hint: '原厂 Static · 固定 00F0F0 蓝青', dot: '#00F0F0', fixed: '#00F0F0', mode: 9, color: 1, awid: 19 },
+      { id: 'rotate',  name: '旋转',   hint: '旋转 Rotary · 七彩旋转', dot: 'linear-gradient(90deg,#00b0ff,#00e676,#ffd400,#ff6d00)', seven: true, mode: 8, color: 3, awid: 27 }
     ],
     mon: [
       { id: 'cyan',    name: '常亮',   hint: '常亮 · 三区统一青色', dot: '#00F0F0', zones: ['#00F0F0', '#00F0F0', '#00F0F0'] },
@@ -559,6 +561,10 @@
     card.classList.add('is-live');
     setState('已连接', 'ready');
     setTab(which);
+    /* 面板切到这只设备之后，把它当前的档位/亮度也搬进卡片，别让卡片还挂着上一台的脸 */
+    if (typeof window.__afxPanelSync === 'function') {
+      try { window.__afxPanelSync(); } catch (e) { /* 面板还没就绪 */ }
+    }
   }
 
   function minBri(which) {
@@ -715,6 +721,8 @@
   }
 
   function lookNow() {
+    /* 面板设了一档卡片里没有的光效时，extLook 临时顶上来；卡片自己一点就作废 */
+    if (extLook) return extLook;
     return curLook() || (FX[cur] || [])[0] || null;
   }
 
@@ -744,6 +752,8 @@
     if (cur === 'r4') {
       var z = look && look.zones;
       var base = lookHex(look);
+      /* 面板设的分区配色（卡片里没有这一档）原样铺出来，别用基色糊一片 */
+      if (look && look.cols && look.cols.length === 11) return look.cols.slice();
       if (z === 'spectrum') {
         for (i = 0; i < 11; i++) out.push(hueHex(i / 11));
       } else if (z === 'duo') {
@@ -932,6 +942,7 @@
 
   function setTab(which) {
     soloZ = 0;
+    if (!mirroring) extLook = null;   /* 自己换标签：面板那档的临时名作废 */
     cur = which === 'mouse' ? 'mouse' : which === 'mon' ? 'mon' : 'r4';
     if (card) card.setAttribute('data-dev', cur);
     if (elTabs) {
@@ -984,9 +995,111 @@
     if (onConsolePage && typeof window.__afxPanelHold === 'function') window.__afxPanelHold();
   }
 
+  /* ---------- 面板 ⇄ 卡片 实时同步 ----------
+     谁动谁发帧，另一边只跟显示。卡片这边两件事：
+     ① 点完光效 → panelStFor() 把档位翻译成面板的档位/配色，__afxPanelMirror 只改显示；
+     ② 面板动了 → __afxQuickMirror 把高亮、档名、亮度搬回来，一帧都不重发。 */
+  var extLook = null, mirroring = false;
+
+  function upHex(h) { return typeof h === 'string' ? h.toUpperCase() : h; }
+
+  /// 面板那一侧的状态落回卡片哪一档：鼠标按 EffectID，键盘先比 11 色再比模式名，显示器比三区色
+  function presetByPanel(st) {
+    var list = FX[st.kind] || [], i;
+    if (st.kind === 'mouse') {
+      for (i = 0; i < list.length; i++) if (list[i].awid && list[i].awid === st.effect) return list[i];
+      return null;
+    }
+    if (st.kind === 'mon') {
+      if (!st.mon || st.mon.length !== 3) return null;
+      var want = st.mon.map(upHex).join(',');
+      for (i = 0; i < list.length; i++) {
+        if (list[i].zones && list[i].zones.map(upHex).join(',') === want) return list[i];
+      }
+      return null;
+    }
+    /* 键盘：卡片发过的分区配色面板会原样存着，先按颜色认（双区/赛博都认得回来），
+       认不出再退回模式名，最后按基色 */
+    if (st.cols && st.cols.length === 11) {
+      var want2 = st.cols.map(upHex).join(',');
+      for (i = 0; i < list.length; i++) {
+        if (prevColors(list[i]).map(upHex).join(',') === want2) return list[i];
+      }
+    }
+    for (i = 0; i < list.length; i++) if (list[i].pmode && list[i].pmode === st.mode) return list[i];
+    return null;
+  }
+
+  /// 卡片这一档翻译成面板能直接套的显示状态
+  function panelStFor(look) {
+    var hex = lookHex(look), bri = curBri();
+    if (cur === 'mouse') {
+      var c1 = hex2rgb(look.fixed || look.base || (look.dual && look.dual[0]) || '#00F0F0');
+      return { kind: 'mouse', effect: look.awid, base: hex, aw1: c1, label: look.name,
+               aw2: look.dual ? hex2rgb(look.dual[1]) : c1, bright: bri };
+    }
+    if (cur === 'mon') {
+      return { kind: 'mon', mon: (look.zones || [hex, hex, hex]).slice(), base: hex, label: look.name, bright: bri };
+    }
+    return { kind: 'r4', mode: look.pmode || 'static', cols: prevColors(look), base: hex, label: look.name, bright: bri };
+  }
+
+  function mirrorToPanel(look) {
+    if (!onConsolePage || !look) return;
+    if (typeof window.__afxPanelMirror !== 'function') return;
+    try { window.__afxPanelMirror(panelStFor(look)); } catch (e) { /* 面板没装好就跳过 */ }
+  }
+
+  function mirrorOff() {
+    if (!onConsolePage || typeof window.__afxPanelMirror !== 'function') return;
+    var st = { kind: cur, mode: 'off', base: '#000000', cols: [] };
+    if (cur === 'mon') st.mon = ['#000000', '#000000', '#000000'];
+    try { window.__afxPanelMirror(st); } catch (e) { /* 同上 */ }
+  }
+
+  /* 面板档位名：卡片头部如实写「面板 · 波动」，不硬塞一个相近的胶囊名 */
+  var MODE_CN = { static: '常亮', breathe: '呼吸', heartbeat: '心跳', rainbow: '光谱',
+                  wave: '波动', cyber: '赛博', off: '全灭' };
+
+  /// 面板动过之后把显示搬回来：只改高亮 / 档名 / 亮度，不重发一帧
+  window.__afxQuickMirror = function (st) {
+    if (!card || !st || !st.kind || !FX[st.kind] || mirroring) return;
+    mirroring = true;
+    try {
+      var kind = st.kind;
+      var hit = presetByPanel(st);
+      var briKey = kind === 'r4' ? 'bright' : kind === 'mouse' ? 'brightMouse' : 'brightMon';
+      var bv = typeof st.bright === 'number' ? Math.max(minBri(kind), Math.min(100, Math.round(st.bright))) : null;
+      var hex = hexOk(st.base);
+      var patch = {};
+      patch[fxKey(kind)] = hit ? hit.id : '';
+      if (bv !== null) patch[briKey] = bv;
+      if (hex) patch.base = hex;
+      savePrefs(patch);
+      if (kind !== cur) setTab(kind);
+      else markFx();
+      if (!hit) {
+        var nm = kind === 'r4' ? (MODE_CN[st.mode] || st.mode || '自定义')
+               : kind === 'mon' ? '三区自定义' : ('Effect ' + st.effect);
+        extLook = { id: '__ext', name: '面板 · ' + nm, dot: hex || '#00F0F0', base: hex || '#00F0F0',
+                    cols: st.cols && st.cols.length === 11 ? st.cols.slice() : null };
+      } else {
+        extLook = null;
+      }
+      updateHead();
+      renderPrev();
+      if (bv !== null && elBri) {
+        elBri.value = String(bv);
+        if (elVal) elVal.textContent = bv + '%';
+        if (elPrev) elPrev.style.setProperty('--rj-aq-bri', String(bv / 100));
+      }
+    } finally { mirroring = false; }
+  };
+
   function applyLook(look) {
     if (!look) return;
     var bri = curBri();
+    extLook = null;
     holdPanel();
     var which = cur;
     run(async function () {
@@ -996,6 +1109,7 @@
       else if (which === 'mouse') await paintMouse(look, bri);
       else await paintMon(look, bri);
       setState('已连接', 'ready');
+      mirrorToPanel(look);
       updateHead();
       renderPrev();
     });
@@ -1220,6 +1334,8 @@
           savePrefs(p);
           markFx();
           setState('已连接', 'ready');
+          extLook = null;
+          mirrorOff();
           updateHead();
           renderPrev();
           flashOff();
@@ -1241,14 +1357,22 @@
         run(async function () {
           setState('发送中…', 'sending');
           if (which === 'r4') {
-            if (look && look.anim) { startAnim(look.anim, v); setState('已连接', 'ready'); return; }
+            if (look && look.anim) {
+              startAnim(look.anim, v);
+              setState('已连接', 'ready');
+              if (look) mirrorToPanel(look);
+              return;
+            }
             await sendOut([0x1c, v, 0x01]);
           } else if (which === 'mouse') {
-            await paintMouse(look || FX.mouse[2], v);
+            look = look || FX.mouse[2];
+            await paintMouse(look, v);
           } else {
-            await paintMon(look || FX.mon[0], v);
+            look = look || FX.mon[0];
+            await paintMon(look, v);
           }
           setState('已连接', 'ready');
+          if (look) mirrorToPanel(look);
         });
       }, 170);
     });
@@ -1267,6 +1391,7 @@
         } else if (which === 'mouse') await paintMouse(look || FX.mouse[2], curBri());
         else await paintMon(look || FX.mon[0], curBri());
         setState('已连接', 'ready');
+        if (look) mirrorToPanel(look);
       });
     });
 

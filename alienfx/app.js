@@ -115,8 +115,19 @@
     };
   }
   function savePrefs() {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefsObj())); }
-    catch (e) { /* 无痕模式 localStorage 可能不可写，忽略即可 */ }
+    /* 合并写：这份 pref 里还有侧栏卡片自己的字段（fxR4/fxMouse/fxMon/brightMouse…），
+       整包覆盖会把「卡片选了哪档光效」抹掉，面板一存盘卡片就回默认档 */
+    try {
+      var p = prefsObj();
+      try {
+        var old = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {};
+        for (var k in old) {
+          if (Object.prototype.hasOwnProperty.call(old, k) &&
+              !Object.prototype.hasOwnProperty.call(p, k)) p[k] = old[k];
+        }
+      } catch (e2) { /* 旧值坏了就当没有 */ }
+      localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+    } catch (e) { /* 无痕模式 localStorage 可能不可写，忽略即可 */ }
   }
 
   /// 把一份配置对象套到界面上，返回生效摘要；applyPrefs（本地）与「从框内导入」（跨机）共用
@@ -552,6 +563,7 @@
         '体检表里标「可写」的那条才是灯控通道。';
       setStatus('该接口只读', 'err', 'PID 0x' + rec.pid.toString(16).toUpperCase());
       log('只读接口 · ' + rec.usage + '，换可写接口再试', 'err');
+      syncOut();
       return;
     }
     try {
@@ -573,6 +585,7 @@
         setStatus('就绪 · ' + KIND_LABEL[rec.kind], 'on');
       }
       shareActive();
+      syncOut();
     } catch (e) { fail(e); }
   }
 
@@ -1590,6 +1603,7 @@
         '<span class="val">LED 0x' + z.id.toString(16).toUpperCase() + '</span>';
       row.querySelector('input').addEventListener('input', function (e) {
         mon.rgb[i] = hex2rgb(e.target.value);
+        syncOut();
       });
       box.appendChild(row);
     });
@@ -2444,6 +2458,113 @@
   /* 侧栏卡片要发包前先叫停面板的动画循环：两边写同一只接口，
      面板那边还在按帧刷，卡片刚上的颜色下一秒就被盖掉 */
   window.__afxPanelHold = function () { loopOff(); };
+
+  /* ---------- 面板 ⇄ 侧栏卡片 实时同步 ----------
+     两边都能直接写同一只接口，所以规矩是「谁动谁发帧，另一边只跟显示」：
+     · 面板动 → syncOut() 广播状态，卡片改高亮 / 档名 / 亮度，一帧都不发
+     · 卡片动 → __afxPanelMirror() 把档位、基色、亮度、三区颜色搬进面板，
+       并 loopOff()：面板若还按旧档逐帧重发，卡片刚上的颜色会被盖掉。
+     同步只走显示层，绝不触发 applyOnce，避免一次点击两侧各发一遍帧。 */
+  var syncMute = false, extCols = null;
+
+  function syncKind() {
+    return active ? (active.kind === KIND.MOUSE5A ? 'mouse'
+                   : active.kind === KIND.MONITOR ? 'mon' : 'r4') : '';
+  }
+
+  function panelState() {
+    return {
+      kind: syncKind(),
+      mode: mode,
+      effect: aw.effect,
+      aw1: aw.c1.slice(), aw2: aw.c2.slice(),
+      base: rgbHex(baseRgb),
+      bright: parseInt($('brightness').value, 10) || 100,
+      mon: mon.rgb.map(function (c) { return rgbHex(c); }),
+      cols: extCols ? extCols.slice() : null
+    };
+  }
+
+  function syncOut() {
+    if (syncMute) return;
+    if (typeof window.__afxQuickMirror !== 'function') return;
+    try { window.__afxQuickMirror(panelState()); } catch (e) { /* 卡片不在这一页，静默 */ }
+  }
+  window.__afxPanelState = panelState;
+  window.__afxPanelSync = syncOut;
+
+  function setModeUi(m) {
+    if (!m || !document.querySelector('#modes button[data-mode="' + m + '"]')) return false;
+    mode = m;
+    [].forEach.call(document.querySelectorAll('#modes button'), function (o) {
+      o.setAttribute('aria-pressed', o.dataset.mode === m ? 'true' : 'false');
+    });
+    return true;
+  }
+
+  function setEffectUi(id) {
+    if (typeof id !== 'number') return false;
+    aw.effect = id;
+    var box = $('awEffects');
+    if (box) [].forEach.call(box.children, function (o) {
+      o.setAttribute('aria-pressed', String(o.dataset.eff) === String(id) ? 'true' : 'false');
+    });
+    return true;
+  }
+
+  function setBrightUi(v) {
+    if (typeof v !== 'number' || isNaN(v)) return false;
+    var bv = Math.max(BRIGHT_MIN, Math.min(100, Math.round(v)));
+    $('brightness').value = String(bv);
+    var lbl = $('brightVal');
+    if (lbl) lbl.textContent = bv + '%';
+    aw.bri = bv;
+    return true;
+  }
+
+  /// 卡片写下去的档位搬回面板：只改显示与预览，不自己发包
+  window.__afxPanelMirror = function (st) {
+    if (!st || typeof st !== 'object') return;
+    syncMute = true;
+    try {
+      if (Array.isArray(st.cols) && st.cols.length === ZONES.length) {
+        extCols = st.cols.slice();
+        for (var i = 0; i < ZONES.length; i++) {
+          state.rgb[i] = hex2rgb(extCols[i]);
+          state.on[i] = true;
+        }
+        renderZones();
+      } else if (Array.isArray(st.cols)) {
+        extCols = null;
+      }
+      if (typeof st.mode === 'string') setModeUi(st.mode);
+      if (typeof st.effect === 'number') setEffectUi(st.effect);
+      if (Array.isArray(st.aw1) && st.aw1.length === 3) aw.c1 = st.aw1.slice();
+      if (Array.isArray(st.aw2) && st.aw2.length === 3) aw.c2 = st.aw2.slice();
+      if (typeof st.base === 'string' && /^#[0-9a-f]{6}$/i.test(st.base)) {
+        baseRgb = hex2rgb(st.base);
+        $('picker').value = st.base.toLowerCase();
+        if (!Array.isArray(st.cols)) {
+          for (var j = 0; j < ZONES.length; j++) state.rgb[j] = baseRgb.slice();
+          renderZones();
+        }
+      }
+      setBrightUi(st.bright);
+      if (Array.isArray(st.mon) && st.mon.length === 3) {
+        mon.rgb = st.mon.map(function (h) { return hex2rgb(h); });
+        renderMonZones();
+      }
+      awStateLine();
+      savePrefs();
+      /* 面板的档名跟卡片的对不上一一对应时（比如卡片的「双区」在面板记作静态配色），
+         日志里留一句，免得对上号的人以为面板认错了档 */
+      if (st.label) log('侧栏设置 · ' + st.label, 'dim');
+      bandSig = '';
+      bandPaint();
+      loopOff();   /* 动画归卡片，面板只跟着显示 */
+    } finally { syncMute = false; }
+  };
+
   /* 设备上报包也给外部（回归脚本 / 别的页面）取用：不必真的去点按钮、弹新窗 */
   window.__afxPanelReport = function () { return rpBuild(); };
 
@@ -2525,10 +2646,12 @@
 
   function setBase(hex) {
     baseRgb = hex2rgb(hex);
+    extCols = null;          /* 面板自己选色：卡片那套分区配色作废 */
     savePrefs();
     for (var i = 0; i < ZONES.length; i++) state.rgb[i] = baseRgb.slice();
     for (var j = 0; j < pz.count; j++) pz.on[j] = true;
     renderZones();
+    syncOut();
     applyOnce();
   }
 
@@ -2548,6 +2671,7 @@
       document.querySelectorAll('#modes button').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
       b.setAttribute('aria-pressed', 'true');
       mode = b.dataset.mode;
+      extCols = null;
       if (mode === 'off') {
         for (var i = 0; i < ZONES.length; i++) state.on[i] = true;
         for (var j = 0; j < pz.count; j++) pz.on[j] = true;
@@ -2555,6 +2679,7 @@
       }
       log('模式切换 · ' + b.textContent, 'dim');
       savePrefs();
+      syncOut();
       loopOn();
     });
   });
@@ -2564,6 +2689,7 @@
     for (var j = 0; j < pz.count; j++) pz.on[j] = true;
     renderZones();
     savePrefs();
+    syncOut();
     applyOnce();
   });
   $('btnAllOff').addEventListener('click', function () {
@@ -2571,6 +2697,7 @@
     for (var j = 0; j < pz.count; j++) pz.on[j] = false;
     renderZones();
     savePrefs();
+    syncOut();
     if (active && active.kind !== KIND.BUILTIN) {
       if (active.kind === KIND.PERI65) periStatic([0, 0, 0]).catch(fail);
       else applyOnce();
@@ -2599,6 +2726,7 @@
     var raw = parseInt(e.target.value, 10) || 0;
     $('brightVal').textContent = raw + '%';
     savePrefs();
+    syncOut();
     if (!active) return;
     var pct = raw <= 0 ? 0 : Math.max(BRIGHT_MIN, Math.min(100, raw));
     pendingBright = pct;
@@ -2640,8 +2768,10 @@
       b.setAttribute('aria-pressed', eff.id === aw.effect ? 'true' : 'false');
       b.addEventListener('click', function () {
         aw.effect = eff.id;
+        extCols = null;
         [].forEach.call(box.children, function (o) { o.setAttribute('aria-pressed', 'false'); });
         b.setAttribute('aria-pressed', 'true');
+        syncOut();
         awApply();
       });
       box.appendChild(b);
