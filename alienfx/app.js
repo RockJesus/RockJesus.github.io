@@ -19,8 +19,9 @@
   var AW_VID = 0x04ca, AW_PID = 0x00a5;   // AW558
   var MON_PID = 0x100e;                   // AW3423DWF
 
-  /* Alienware 体系出现的厂商 ID：187C 本体、04F2 键鼠（Chicony）、04CA 鼠标（Lite-On）、413C/0D62 兜底 */
-  var AW_VIDS = [0x187c, 0x04f2, 0x04ca, 0x413c, 0x0d62];
+  /* Alienware 体系出现的厂商 ID：187C 本体、04F2 键鼠（Chicony）、04CA 鼠标（Lite-On）、
+   * 0424 Microchip（APIv6 65B 外设）、0461 Primax（APIv7 65B 鼠标）、413C/0D62 兜底 */
+  var AW_VIDS = [0x187c, 0x04f2, 0x04ca, 0x0424, 0x0461, 0x413c, 0x0d62];
 
   /* 设备档案：VID/PID → 展示名 + 协议族 + 验证状态 */
   var PROFILES = [
@@ -360,8 +361,15 @@
     return '—';
   }
 
+  /* 各族「一条报告总长」的判据（含 Report ID）。写死 64 会把 9B 的 APIv2 与 34B 的 APIv4
+   * 一律判成只读——2026-12-07 的 mock 全机型测试就是这么被抓出来的。 */
   function needLen(kind) {
     if (kind === KIND.BUILTIN) return 12;
+    if (kind === KIND.V2) return 9;
+    if (kind === KIND.LEGACY34) return 34;
+    if (kind === KIND.PERI65) return 65;
+    if (kind === KIND.V6) return 65;
+    if (kind === KIND.V7) return 65;
     if (kind === KIND.MONITOR) return 192;
     return 64;
   }
@@ -497,9 +505,12 @@
     ready = false;
     busy = false;
     if (!rec.dev.opened) {
-      try { await rec.dev.open(); rec.writable = writable(rec); }
+      try { await rec.dev.open(); }
       catch (e) { fail(e); return; }
     }
+    /* 每次都重算：试控台的「手动指定协议族」会就地改 rec.kind，若沿用旧判定，
+     * 原本被判只读的接口即使换了族也还是只读（反过来也一样），只能刷新页面才恢复。 */
+    rec.writable = writable(rec);
     active = rec;
     btnDisconnect.disabled = false;
     sessions = 0;
