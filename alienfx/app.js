@@ -698,13 +698,26 @@
     await sleep(46);
   }
 
+  /// 一组帧一次性下发再一起等：单帧 USB 往返 8–21ms，串行 16 帧要 340ms，
+  /// 并发只受最后一次往返约束（约 130ms）。WebHID 对同一设备的报文按调用顺序排队，
+  /// 组内顺序仍然保持，组间用 await 卡住关键分界。
+  function burst(list) {
+    var ps = [];
+    for (var i = 0; i < list.length; i++) ps.push(sendOut(list[i]));
+    return Promise.all(ps);
+  }
+
   async function builtinAnim(frames) {
     if (!frames.length) return;
-    var seq = [[0x08, DATA_ID]];
-    frames.forEach(function (f) { seq.push(f); seq.push([0x04, 0]); });
-    seq = seq.concat([[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]]);
-    recordSession(seq);
-    for (var i = 0; i < seq.length; i++) await sendOut(seq[i]);
+    // 顺序敏感，分两组：先 08 01 写开始 + 11 条颜色 + 04 锁存；再提交 08 01 / 04 / 09 / 05。
+    // 组内一次性并发下发（真机实测 16 帧串行 338ms，并发 133ms），组间 await 卡住分界，
+    // 保证锁存一定在颜色之后、提交一定在最后。
+    var head = [[0x08, DATA_ID]];
+    frames.forEach(function (f) { head.push(f); head.push([0x04, 0]); });
+    var tail = [[0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]];
+    recordSession(head.concat(tail));
+    await burst(head);
+    await burst(tail);
     bump();
   }
 
