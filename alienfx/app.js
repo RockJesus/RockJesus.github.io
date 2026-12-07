@@ -2340,8 +2340,21 @@
     bandPaint();
   }
 
+  /// 静态一次下发：撞上动效 tick 占着通道时不放弃，退 25ms 再看，最多等 8 次（约 200ms，够一个 tick 跑完）。
+  /// 之前 busy 就裸 return —— 动效升到 7 次/秒后通道几乎没空档，点常亮/全亮/灯区一次都不发（真机抓到 0 帧）。
+  var applyRetry = 0;
+
   async function applyOnce() {
-    if (!ready || busy || !active) return;
+    if (!ready || !active) { applyRetry = 0; return; }
+    /* 动效在跑（timer 非空）时不要插完整会话：下一个 tick（≤144ms）本来就会带上新状态，
+       硬发 29 帧会占住通道约 500ms，灯会明显停一下。 */
+    if (active.kind === KIND.BUILTIN && timer) return;
+    if (busy) {
+      if (applyRetry < 8) { applyRetry++; setTimeout(function () { applyOnce(); }, 25); return; }
+      applyRetry = 0;
+      return;
+    }
+    applyRetry = 0;
     busy = true;
     try {
       if (active.kind === KIND.BUILTIN) {
