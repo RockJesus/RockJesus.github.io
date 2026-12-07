@@ -734,14 +734,14 @@
     bump();
   }
 
-  /* 动效档的极简会话：会话开着就只发颜色帧，11 条发完再发一条 04 锁存，
-     不再每条颜色后面跟一条 04、也不再每 tick 走 08/04/09/05 收尾。
-     帧与帧之间不加 gap（USB 往返本身就隔开约 16ms），让一 tick 尽量压在 ~190ms。 */
+  /* 动效档的极简会话：会话开着就只发颜色帧，颜色逐条跟 04 锁存
+     —— 真机实测「11 条颜色 + 一条锁存」不成立：灯全亮但饱和度和呼吸都没了，
+     说明控制器是「收一条 03 立刻由 04 提交上屏」，锁存必须逐帧跟。
+     省掉的是每 tick 的 07 04 复位 + 08/09/05 收尾，帧数 29 → 22，频率仍能从 2.1 抬到 5 次/秒左右。 */
   async function builtinAnim(frames) {
     if (!frames.length) return;
     if (!wireOpen) await wireOpenSession();
-    for (var i = 0; i < frames.length; i++) await sendOut(frames[i]);
-    await sendOut([0x04, 0]);
+    for (var i = 0; i < frames.length; i++) { await sendOut(frames[i]); await sendOut([0x04, 0]); }
     recordSession(frames.concat([[0x04, 0]]));
     bump();
   }
