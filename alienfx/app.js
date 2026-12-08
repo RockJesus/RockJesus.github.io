@@ -614,8 +614,11 @@
   }
 
   function colorFrame(z, c) {
+    /* 第二组色（byte9–11）以前固定发 0。协议里「单色时 color2 可填同色」，
+       而外星人头 / 顶盖 Logo 这两片是双色灯珠，只给一组色会跟其余区对不上（看起来偏色或发暗）。
+       单色场景 color1 = color2 = 目标色。 */
     return [0x03, z.chain, (z.mask >> 16) & 0xff, (z.mask >> 8) & 0xff, z.mask & 0xff,
-            c[0] | 0, c[1] | 0, c[2] | 0, 0, 0, 0];
+            c[0] | 0, c[1] | 0, c[2] | 0, c[0] | 0, c[1] | 0, c[2] | 0];
   }
 
   async function loadInit() {
