@@ -2245,7 +2245,7 @@
     var keys = '<line x1="66" y1="151" x2="294" y2="151"/><line x1="66" y1="162" x2="294" y2="162"/>';
     return {
       model: 'Alienware 17 R4 · 11 区',
-      pic: '/img/devices/aw17r4.webp',
+      pic: '/img/devices/aw17r4.webp?v=486',
       html: '<svg viewBox="0 0 360 210" role="img" aria-label="Alienware 17 R4 俯视机位示意">' +
         '<path class="dm-body" d="M52 12h256l14 116-9 74H47l-9-74z"/>' +
         '<line class="dm-hinge" x1="60" y1="122" x2="300" y2="122" stroke="rgba(255,255,255,.14)" stroke-width="1"/>' +
