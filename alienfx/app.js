@@ -81,7 +81,9 @@
   function z12Wanted() { try { return localStorage.getItem(Z12_KEY) === '1'; } catch (e) { return false; } }
   if (z12Wanted()) ZONES.push(Z12);
 
-  var SWATCHES = ['#a855f7', '#22d3ee', '#f472b6', '#4ade80', '#fbbf24', '#ffffff'];
+  /* 基色快捷块：原来是柔和中间色（点下去灯上偏白、饱和度不够），换成彩虹七色全饱和版本 */
+  var SWATCHES = ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#8000ff'];
+  var SWATCH_NAMES = ['红', '橙', '黄', '绿', '青', '蓝', '紫'];
 
   var devs = [];          // { dev, pid, name, kind, out, feat }
   var active = null;
@@ -2809,11 +2811,11 @@
 
   $('picker').addEventListener('input', function (e) { setBase(e.target.value); });
 
-  SWATCHES.forEach(function (hex) {
+  SWATCHES.forEach(function (hex, i) {
     var s = document.createElement('div');
     s.className = 'sw';
     s.style.background = hex;
-    s.title = hex;
+    s.title = (SWATCH_NAMES[i] || '') + ' ' + hex;
     s.addEventListener('click', function () { $('picker').value = hex; setBase(hex); });
     $('swatches').appendChild(s);
   });
