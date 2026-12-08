@@ -267,6 +267,25 @@
     elDot.className = 'dot' + (kind ? ' ' + kind : '');
     if (meta !== undefined) elMeta.textContent = meta || '';
   }
+  /* 没连设备时用户点了按钮：给一条节流提示，别让面板看起来「失灵」。
+     1.2s 内只记一条，避免滑块/连点把日志刷满。 */
+  var lastOfflineHint = 0, metaFlashTimer = null, metaBase = '';
+  function hintOffline(what) {
+    if (active) return;
+    var now = Date.now();
+    if (now - lastOfflineHint < 1200) return;
+    lastOfflineHint = now;
+    log('未连接设备 · ' + (what || '这次操作') + '只改了面板预览，没有下发', 'dim');
+    /* 日志默认收在「工具」折叠里，普通用户看不到；顺手把状态栏右侧的会话计数位闪成提示 */
+    if (!metaFlashTimer) metaBase = elMeta.textContent;
+    elMeta.textContent = '未连接 · 只改预览';
+    clearTimeout(metaFlashTimer);
+    metaFlashTimer = setTimeout(function () {
+      elMeta.textContent = metaBase;
+      metaFlashTimer = null;
+    }, 2600);
+  }
+
   function fail(e) {
     var msg = (e && e.message) ? e.message : String(e);
     log('错误 · ' + msg, 'err');
@@ -1892,7 +1911,8 @@
       for (i = 0; i < it.idx.length; i++) if (state.on[it.idx[i]]) n++;
       parts.push(it.name + n);
     }
-    return '已亮 <b>' + lit + '/' + ZONES.length + '</b> · ' + parts.join(' · ');
+    return (active ? '已亮' : '预览') + ' <b>' + lit + '/' + ZONES.length + '</b> · ' + parts.join(' · ') +
+           (active ? '' : ' · 未连接，仅演示');
   }
 
   function zDetailOf(i) {
@@ -2245,7 +2265,7 @@
     var keys = '<line x1="66" y1="151" x2="294" y2="151"/><line x1="66" y1="162" x2="294" y2="162"/>';
     return {
       model: 'Alienware 17 R4 · 11 区',
-      pic: '/img/devices/aw17r4.webp?v=486',
+      pic: '/img/devices/aw17r4.webp?v=487',
       html: '<svg viewBox="0 0 360 210" role="img" aria-label="Alienware 17 R4 俯视机位示意">' +
         '<path class="dm-body" d="M52 12h256l14 116-9 74H47l-9-74z"/>' +
         '<line class="dm-hinge" x1="60" y1="122" x2="300" y2="122" stroke="rgba(255,255,255,.14)" stroke-width="1"/>' +
@@ -2390,7 +2410,7 @@
   var applyRetry = 0;
 
   async function applyOnce() {
-    if (!ready || !active) { applyRetry = 0; return; }
+    if (!ready || !active) { applyRetry = 0; if (!active) hintOffline('这次操作'); return; }
     /* 动效在跑（timer 非空）时不要插完整会话：下一个 tick（≤144ms）本来就会带上新状态，
        硬发 29 帧会占住通道约 500ms，灯会明显停一下。 */
     if (active.kind === KIND.BUILTIN && timer) return;
@@ -2492,6 +2512,8 @@
 
   function renderZones() {
     elZones.innerHTML = '';
+    /* 未连接时这些区只是面板预览，视觉上压一档，跟「已亮」区分开 */
+    elZones.classList.toggle('is-preview', !active);
     if (active && active.kind === KIND.MOUSE5A) return;
     if (active && (active.kind === KIND.V2 || active.kind === KIND.V5 || active.kind === KIND.V6 || active.kind === KIND.V7)) return;
     if (!active || active.kind === KIND.BUILTIN) {
@@ -2842,7 +2864,14 @@
     s.className = 'sw';
     s.style.background = hex;
     s.title = (SWATCH_NAMES[i] || '') + ' ' + hex;
-    s.addEventListener('click', function () { $('picker').value = hex; setBase(hex); });
+    s.setAttribute('role', 'button');
+    s.setAttribute('tabindex', '0');
+    s.setAttribute('aria-label', (SWATCH_NAMES[i] || '基色') + ' ' + hex);
+    var pick = function () { $('picker').value = hex; setBase(hex); };
+    s.addEventListener('click', pick);
+    s.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+    });
     $('swatches').appendChild(s);
   });
 
@@ -2862,6 +2891,10 @@
       syncOut();
       loopOn();
     });
+  });
+  /* 初次加载把没选中的模式也显式标成 aria-pressed=false，读屏才不会当成三个态 */
+  document.querySelectorAll('#modes button').forEach(function (b) {
+    if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
   });
 
   $('btnAllOn').addEventListener('click', function () {
@@ -3502,6 +3535,12 @@
 
   /* 一键上报：同步开窗（await 之后再 open 会被拦），包生成好再导航过去 */
   $('btnReport').addEventListener('click', function () {
+    /* 没授权设备时上报只能生成空壳包，先别开窗、也别把状态栏打成「下发失败」 */
+    if (!active) {
+      if ($('reportHint')) $('reportHint').textContent = '还没授权过设备：先点「连接 Alienware 设备」授权一次，再来上报';
+      hintOffline('上报');
+      return;
+    }
     var win = window.open('', '_blank');
     rpBuild().then(function (rep) {
       rpCopy(rep);
