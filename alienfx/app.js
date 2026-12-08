@@ -615,15 +615,39 @@
     await active.dev.sendReport(REPORT_ID, buf);
   }
 
+  /* 17 R4 橙色补偿（真机逐色标定，别再走弯路）
+     · 外星人头 chain 6 / 顶盖 Logo chain 7 的红通道远强于绿、蓝：橙色下这两片明显偏红，
+       把红压下来、绿给足之后，橙色就能和其余 9 区对齐。
+     · 第二路色（byte9–11）实测对这两片完全无效：整机只发第二路时全灭，改它也改不动灯。
+     · 分区亮度命令（0x1C）用正确的 11 字节帧重试也无效，这两片亮度上限天生低于键盘。
+     · 黄色（绿给满仍显暗橙）、紫色（红压到 19 仍显红）、青/蓝（绿蓝功率不足）软件无解，
+       所以这里只对"橙色"做补偿，其它颜色原样下发，免得把本来就准的红、绿改暗。 */
+  function orangeWeight(c) {
+    var r = c[0] | 0, g = c[1] | 0, b = c[2] | 0;
+    if (r < 60 || g <= 0 || b > r * 0.15) return 0;
+    var ratio = g / r;                       /* 纯橙 #ff8000 约 0.50，黄为 1.0，红为 0 */
+    var w = 1 - Math.abs(ratio - 0.5) / 0.22;
+    return w > 0 ? (w > 1 ? 1 : w) : 0;
+  }
+
   function colorFrame(z, c) {
-    /* 双色灯珠的第二组色（byte9–11）：以前固定发 0，外星人头 / 顶盖 Logo 会偏色发暗；
-       直接填同色又两路叠加过曝，整机看起来发白偏淡。
-       实机定版：color2 = color1 * 0.5，两路叠起来刚好等于单路的亮度，颜色与其余区一致。 */
-    var c2r = Math.round((c[0] | 0) * 0.5);
-    var c2g = Math.round((c[1] | 0) * 0.5);
-    var c2b = Math.round((c[2] | 0) * 0.5);
+    var r = c[0] | 0, g = c[1] | 0, b = c[2] | 0;
+    if (z.chain === 6 || z.chain === 7) {
+      var w = orangeWeight(c);
+      if (w > 0) {
+        if (z.chain === 6) {
+          r = Math.round(r * (1 - 0.55 * w));
+        } else {
+          r = Math.round(r * (1 - 0.28 * w));
+          g = Math.min(255, Math.round(g * (1 + w)));
+        }
+      }
+    }
+    var c2r = Math.round(r * 0.5);
+    var c2g = Math.round(g * 0.5);
+    var c2b = Math.round(b * 0.5);
     return [0x03, z.chain, (z.mask >> 16) & 0xff, (z.mask >> 8) & 0xff, z.mask & 0xff,
-            c[0] | 0, c[1] | 0, c[2] | 0, c2r, c2g, c2b];
+            r, g, b, c2r, c2g, c2b];
   }
 
   async function loadInit() {
@@ -2456,7 +2480,9 @@
   }
 
   /* 17 R4 实测：宏键只跟亮度、电源键是电源状态灯，二者都不吃实时颜色 */
-  var ZONE_NOTE = '<b style="color:#a5a5bd;font-weight:600">11 区之外还有两处灯不吃颜色</b>：1×5 宏键在 AWCC 官方表里只跟亮度（brightnessOnly），电源键由 <code>0x08</code> 电源状态块驱动——<strong style="color:#6ba8ff">蓝</strong>是电池、<strong style="color:#ff9900">橙</strong>是外接电源。实测 <code>chain 1 · 0x000100</code> 与 <code>chain 13 · 0x0F0210</code> 下发均无变化，所以它们不随本页改色，不是漏发。';
+  var ZONE_NOTE = '<b style="color:#a5a5bd;font-weight:600">外星人头、顶盖 Logo 的蓝通道天生偏弱</b>：这两片的红通道强、绿和蓝弱，橙色已按色相补偿，' +
+    '但黄色、紫色、青色、蓝色下它们仍会比键盘暗、偏色——这是灯珠功率差异，不是漏发，软件改不动。<br>' +
+    '<b style="color:#a5a5bd;font-weight:600">11 区之外还有两处灯不吃颜色</b>：1×5 宏键在 AWCC 官方表里只跟亮度（brightnessOnly），电源键由 <code>0x08</code> 电源状态块驱动——<strong style="color:#6ba8ff">蓝</strong>是电池、<strong style="color:#ff9900">橙</strong>是外接电源。实测 <code>chain 1 · 0x000100</code> 与 <code>chain 13 · 0x0F0210</code> 下发均无变化，所以它们不随本页改色，不是漏发。';
   function zoneNote(show) {
     var p = $('zoneNote');
     if (!p) return;
