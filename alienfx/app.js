@@ -1929,7 +1929,8 @@
     zHover(idx);
     if (!(idx >= 0 && idx < ZONES.length)) { hintIdle(); return; }
     elHint.textContent = ('0' + (idx + 1)).slice(-2) + ' · ' + ZONES[idx].name +
-      (soloHas(idx) ? ' · 已点亮这一片，再点复原' : ' · 点一下只亮这块');
+      (soloHas(idx) ? ' · 框选中的段，再点复原'
+                    : (state.on[idx] ? ' · 点一下熄灭这段' : ' · 点一下点亮这段'));
   }
   /* 试灯中的常驻提示：单段说名字，多段说区间 */
   function hintSolo() {
@@ -1980,11 +1981,23 @@
 
   function bandSolo(idx) { bandPick([idx]); }
 
-  /* 点/按空格：点在已点亮的段上就复原，否则切成这一段 */
+  /* 单击灯区 = 只翻转这一段，其余灯区原样不动。
+     之前是「只亮这一段、其余压黑」，全亮时点某段会变成只剩它亮，方向正好相反。 */
   function bandTap(idx) {
     bandSel = idx;
-    if (soloList && soloHas(idx)) bandAll();
-    else bandPick([idx]);
+    if (idx < 0 || idx >= ZONES.length) return;
+    if (soloList) {                    /* 退出框选试灯态，先回到原来那张开关表 */
+      if (soloSaved) state.on = soloSaved.slice();
+      soloList = null; soloSaved = null;
+    }
+    state.on[idx] = !state.on[idx];
+    log('灯区 ' + ('0' + (idx + 1)).slice(-2) + ' · ' + ZONES[idx].name + ' · ' +
+        (state.on[idx] ? '点亮' : '熄灭') + ' · 其余保持', 'dim');
+    renderZones();
+    applyOnce();
+    bandPaint();
+    syncSelCard();
+    renderBpick();
   }
 
   /* 试灯态下的一键复原：不用回去找那一段 */
