@@ -5914,6 +5914,41 @@ html.rj-anim #aside-content .card-widget.rj-reveal.rj-in {
   margin-left: 0;
   color: var(--rj-meta-text);
 }
+/* 小屏：meta 不许折字、也不许溢出。
+   390px 下 .post-meta-label 曾被压到 36px，「发表于」三个字竖排成两行，
+   .meta-firstline 随之涨到 50px 高；这里把每个胶囊内部设为不换行，
+   再把字号收到 11.2px 让「发表于+更新于」一行放得下（实测 253 < 274，溢出 0）。 */
+@media (max-width: 768px) {
+  #post-meta {
+    gap: 6px 14px;
+  }
+  #post-meta .meta-firstline,
+  #post-meta .meta-secondline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 8px;
+  }
+  #post-meta .post-meta-date,
+  #post-meta .post-meta-pv-cv,
+  #post-meta time,
+  #post-meta .rj-mins {
+    flex: none;
+    white-space: nowrap;
+    /* 随屏宽收缩：390 下 11.2px（实测 253px 宽，容器 274）；
+       360 下约 10.4px、320 下约 9.6px，都能留住「一行」不折字 */
+    font-size: clamp(9.6px, 2.95vw, 11.2px);
+  }
+  #post-meta .post-meta-date,
+  #post-meta .post-meta-pv-cv {
+    gap: 4px;
+  }
+  #post-meta .post-meta-label,
+  #post-meta .post-meta-icon {
+    flex: none;
+    white-space: nowrap;
+  }
+}
 
 /* ---------------------------------------------------------------------------
    5. 内页横幅：标题实色，压暗更实，不再叠 3px 模糊的「磨砂」
@@ -9092,4 +9127,24 @@ html.rj-idle *::after {
   }
   /* 目录条目 34px → 38px，仅小屏（移动端抽屉里） */
   #mobile-toc .toc-link, #card-toc .toc-link{ min-height: 38px; display: flex; align-items: center; }
+}
+
+/* 小屏文章标题：两行长度更均衡。
+   注意 text-wrap: balance 只分配行宽，中文仍可能在词中间断开
+   （例：390px 下「用浏 / 览器点亮」），要彻底避免只能手工安排换行点，代价不值。 */
+@media (max-width: 768px) {
+  #post-info .post-title {
+    text-wrap: balance;
+  }
+}
+
+/* 极窄屏（320 这类老机型）兜底：一行放不下就整体换行，
+   label 已 nowrap，「发表于」不会再被拆成竖排两行 */
+@media (max-width: 340px) {
+  #post-meta .post-meta-date,
+  #post-meta .post-meta-pv-cv {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 2px;
+  }
 }
