@@ -2504,10 +2504,12 @@
     '但黄色、紫色、青色、蓝色下它们仍会比键盘暗、偏色——这是灯珠功率差异，不是漏发，软件改不动。<br>' +
     '<b style="color:#a5a5bd;font-weight:600">11 区之外还有两处灯不吃颜色</b>：1×5 宏键在 AWCC 官方表里只跟亮度（brightnessOnly），电源键由 <code>0x08</code> 电源状态块驱动——<strong style="color:#6ba8ff">蓝</strong>是电池、<strong style="color:#ff9900">橙</strong>是外接电源。实测 <code>chain 1 · 0x000100</code> 与 <code>chain 13 · 0x0F0210</code> 下发均无变化，所以它们不随本页改色，不是漏发。';
   function zoneNote(show) {
-    var p = $('zoneNote');
+    var p = $('zoneNote'), box = $('zoneNoteBox');
     if (!p) return;
     if (show && !p.innerHTML) p.innerHTML = ZONE_NOTE;
-    p.hidden = !show;
+    /* 长文收在折叠条里：整行由 box 控制显隐，正文常驻，展开即见全文 */
+    p.hidden = false;
+    if (box) box.hidden = !show;
   }
 
   function renderZones() {
@@ -3579,6 +3581,64 @@
   $('btnRpGh').addEventListener('click', function () {
     window.open(RP_REPO + '/issues/new?template=device-report.yml', '_blank');
   });
+
+  /* ---------- 分页：控制台 / 灯区 / 档案 ---------- */
+  /* 面板原本 1590px 高，一屏放不下；拆三页后每页都落在首屏。显隐用类，不用 hidden 属性 */
+  (function initPanes() {
+    var tabs = [].slice.call(document.querySelectorAll('#afxTabs [role="tab"]'));
+    if (!tabs.length) return;
+    var dockEl = $('dock');
+    var gridEl = document.querySelector('.afx-root .grid');
+    var zoneCardEl = $('zoneCard');
+    var awCardEl = $('awCard');
+    var srcEl = $('afxSrc');
+    var folds = [].slice.call(document.querySelectorAll('.afx-root .cardFold'));
+    var KEY = 'afxPane';
+
+    function show(el, on) { if (el) el.classList.toggle('is-off', !on); }
+
+    function apply(pane, remember) {
+      var isCtrl = pane === 'ctrl', isZones = pane === 'zones';
+      for (var i = 0; i < tabs.length; i++) {
+        var on = tabs[i].dataset.pane === pane;
+        tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        tabs[i].tabIndex = on ? 0 : -1;
+      }
+      show(dockEl, isCtrl);
+      show(gridEl, !isCtrl);
+      show(zoneCardEl, isZones);
+      /* AW558 鼠标卡属设备灯区，跟灯区页一起显隐；它自身的 hidden 仍由连接状态控制 */
+      show(awCardEl, isZones);
+      /* 折叠卡只在档案页出现；07 来源卡挂在 grid 外，控制台页也得一起收起 */
+      for (var j = 0; j < folds.length; j++) show(folds[j], pane === 'docs');
+      show(srcEl, pane === 'docs');
+      /* 机位图按容器宽算坐标，藏在 is-off 里时宽度是 0，切回来必须按新宽度重画一次 */
+      if (isZones) {
+        try { paintDevMap(); } catch (e) {}
+        /* 灯区页首次打开时构造图可能还没解码，补一次加载，避免右上角留空块 */
+        try { if (elMapImg && !elMapImg.complete) elMapImg.load(); } catch (e) {}
+        try { bandPaint(); } catch (e) {}
+      }
+      if (remember) { try { localStorage.setItem(KEY, pane); } catch (e) {} }
+    }
+
+    function pick(node) { apply(node.dataset.pane, true); node.focus(); }
+
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { pick(t); });
+      t.addEventListener('keydown', function (ev) {
+        var d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        ev.preventDefault();
+        pick(tabs[(tabs.indexOf(t) + d + tabs.length) % tabs.length]);
+      });
+    });
+
+    var saved = '';
+    try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
+    var valid = tabs.some(function (t) { return t.dataset.pane === saved; });
+    apply(valid ? saved : 'ctrl', false);
+  })();
 
   /* ---------- 启动 ---------- */
 

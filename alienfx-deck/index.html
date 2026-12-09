@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.8.8</span>
+    <span class="rj-afx-console__ver">v4.8.9</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -245,6 +245,43 @@
   color:rgba(255,255,255,.72); font-size:11.6px; padding:6px 12px}
 .afx-root button.ghost:hover:not(:disabled){background:rgba(255,255,255,.075); border-color:rgba(255,255,255,.24); color:#fff}
 .afx-root button.mini{padding:5px 11px; font-size:11.6px; border-radius:999px}
+
+/* ---------- 卡内折叠条（长提示收成一行） ---------- */
+.afx-root .znote{margin:8px 0 2px; border:1px solid rgba(255,255,255,.075); border-radius:11px;
+  background:rgba(255,255,255,.018); padding:0}
+.afx-root .znote > summary{display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none;
+  padding:7px 11px; font-size:11.2px; color:#9a9ab4; letter-spacing:.02em}
+.afx-root .znote > summary::-webkit-details-marker{display:none}
+.afx-root .znote > summary::after{content:""; width:6px; height:6px; margin-left:auto; flex:0 0 auto;
+  border-right:1.5px solid rgba(255,255,255,.45); border-bottom:1.5px solid rgba(255,255,255,.45);
+  transform:rotate(45deg) translateY(-1px); transition:transform .16s ease}
+.afx-root .znote[open] > summary{color:#e4e2f6}
+.afx-root .znote[open] > summary::after{transform:rotate(-135deg) translateY(-1px)}
+.afx-root .znote .hint{margin:0; padding:0 11px 10px; font-size:11px; line-height:1.75}
+
+/* ---------- 分页条 ---------- */
+/* 控制台 / 灯区 / 档案 三页切换：面板原来 1590px 高，一屏放不下，拆页后每页都在首屏内 */
+.afx-root .afx-tabs{display:flex; align-items:center; gap:5px; margin:0 0 8px; padding:4px 5px;
+  border-radius:999px; border:1px solid rgba(255,255,255,.085);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}
+.afx-root .afx-tabs button[role="tab"]{flex:0 0 auto; height:25px; padding:0 15px; border-radius:999px;
+  border:1px solid transparent; background:transparent; font-size:11.8px; letter-spacing:.05em;
+  color:rgba(255,255,255,.58); box-shadow:none}
+.afx-root .afx-tabs button[role="tab"]:hover:not([aria-selected="true"]){color:#fff;
+  background:rgba(255,255,255,.06); transform:none; box-shadow:none}
+.afx-root .afx-tabs button[role="tab"][aria-selected="true"]{color:#fff; font-weight:660;
+  border-color:rgba(168,85,247,.5);
+  background:linear-gradient(120deg,rgba(155,77,243,.3),rgba(63,139,240,.18));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 22px -18px rgba(155,77,243,.9)}
+.afx-root .afx-tabs .tabsp{flex:1 1 auto; min-width:0}
+.afx-root .afx-tabs .tabhint{flex:0 0 auto; font-size:10px; color:var(--dim2,#6a6a7e);
+  letter-spacing:.06em; padding:0 8px 0 4px; white-space:nowrap}
+/* 分页显隐：用类而不是 hidden 属性，避免被 .grid{display:grid} 这类作者样式压掉 */
+.afx-root .is-off{display:none !important}
+@media (max-width:768px){
+  .afx-root .afx-tabs .tabhint{display:none}
+  .afx-root .afx-tabs button[role="tab"]{padding:0 13px; font-size:11.4px}
+}
 
 /* ---------- 控制坞 ---------- */
 .afx-root .dock{position:sticky; top:var(--afxTop,0px); z-index:9; margin:0 0 2px;
@@ -435,7 +472,8 @@
   vertical-align:-2px; margin-right:5px}
 
 /* ---------- 卡片 ---------- */
-.afx-root .grid{display:grid; grid-template-columns:1.28fr .72fr; gap:16px; margin-top:14px; align-items:start}
+/* 分页后每页只显示一组，双列会把某一列留空，统一改单列 */
+.afx-root .grid{display:grid; grid-template-columns:1fr; gap:12px; margin-top:12px; align-items:start}
 /* 轨道默认 min-width:auto 会按内容最小宽撑开，模式条那种 nowrap 内容一长就把整列顶出卡片外；
    显式归零，让列先按 1.28fr/.72fr 分配，再让内部自己换行 */
 .afx-root .grid > *{min-width:0}
@@ -477,24 +515,26 @@
 .afx-root .bpick button.is-custom{border-style:dashed}
 
 /* ---------- 机位示意 ---------- */
-.afx-root .devmap{margin:2px 0 12px; padding:11px 12px 9px; border-radius:14px;
+.afx-root .devmap{margin:2px 0 6px; padding:9px 11px 7px; border-radius:14px;
   border:1px solid var(--line); position:relative; overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))}
 .afx-root .devmap::before{content:""; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(120px 70px at 88% 0,rgba(34,211,238,.1),transparent 72%)}
 .afx-root .dmhead{display:flex; align-items:center; gap:8px; margin-bottom:8px; position:relative}
-.afx-root .dmpic{margin-left:auto; position:relative; flex:0 0 auto; width:128px; aspect-ratio:16/10;
-  border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,.13); background:#0b0714}
-.afx-root .dmpic img{display:block; width:100%; height:100%; object-fit:cover; opacity:.94}
-.afx-root .dmpic .dmtag{position:absolute; right:3px; bottom:3px; padding:1px 4px; border-radius:4px;
-  font-size:9px; line-height:1.35; letter-spacing:.02em; color:#d8d8ec; background:rgba(0,0,0,.5);
-  border:1px solid rgba(255,255,255,.1)}
-@media (max-width:600px){ .afx-root .dmpic{width:92px} .afx-root #dmModel{font-size:10.6px} }
+.afx-root .dmpic{position:absolute; right:8px; top:6px; z-index:3; flex:0 0 auto; width:92px; aspect-ratio:16/10;
+  border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,.13); background:#0b0714;
+  box-shadow:0 8px 18px -12px rgba(0,0,0,.9)}
+.afx-root .dmpic img{display:block; width:100%; height:100%; object-fit:contain; opacity:.98;
+  filter:brightness(1.35) contrast(1.06) saturate(1.02)}
+.afx-root .dmpic .dmtag{position:absolute; left:3px; top:3px; padding:0 3px; border-radius:3px;
+  font-size:8px; line-height:1.4; letter-spacing:.01em; color:rgba(255,255,255,.72);
+  background:rgba(0,0,0,.55)}
+@media (max-width:600px){ .afx-root .dmpic{width:76px} .afx-root #dmModel{font-size:10.6px} }
 .afx-root .dmk{font-size:10.5px; letter-spacing:.2em; color:rgba(255,255,255,.28); text-transform:uppercase;
   white-space:nowrap; flex:0 0 auto}
 .afx-root #dmModel{font-size:11.6px; color:#cfcfe6; font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .afx-root .dmbody{position:relative; z-index:1; display:flex; justify-content:center}
-.afx-root .dmbody svg{display:block; width:100%; max-width:392px; height:auto; overflow:visible}
+.afx-root .dmbody svg{display:block; width:100%; max-width:300px; height:auto; overflow:visible}
 .afx-root .dm-body{fill:rgba(255,255,255,.03); stroke:rgba(255,255,255,.16); stroke-width:1}
 .afx-root .dm-screen{fill:rgba(0,0,0,.4); stroke:rgba(255,255,255,.1); stroke-width:.8}
 .afx-root .dm-panel{fill:rgba(8,10,18,.7); stroke:rgba(255,255,255,.06); stroke-width:.6}
@@ -746,9 +786,6 @@
   .afx-root .grid{grid-template-columns:1fr; gap:13px}
   .afx-root .log{height:250px}
 }
-@media (min-width:901px){
-  .afx-root .grid{grid-template-columns:1.16fr .84fr}
-}
 @media (max-width:700px){
   .afx-root .dock{position:static}
 }
@@ -798,6 +835,15 @@
   border-left:0; border-right:0; border-top:0; background:transparent}
   </style>
 
+  <!-- 分页：把三块内容摊成一屏能切完的三页，默认落在控制台 -->
+  <div class="afx-tabs" id="afxTabs" role="tablist" aria-label="面板分页">
+    <button role="tab" id="tabCtrl" data-pane="ctrl" aria-selected="true" aria-controls="dock">控制台</button>
+    <button role="tab" id="tabZones" data-pane="zones" aria-selected="false" aria-controls="zoneCard" tabindex="-1">灯区</button>
+    <button role="tab" id="tabDocs" data-pane="docs" aria-selected="false" aria-controls="tryCard" tabindex="-1">档案</button>
+    <span class="tabsp"></span>
+    <span class="tabhint">← → 切换</span>
+  </div>
+
   <div class="dock" id="dock">
     <div class="statusbar">
       <span class="st-dot"><span class="dot" id="dot"></span></span>
@@ -820,7 +866,7 @@
     <div class="rpbar" id="rpBar">
       <span class="afxh">新机型？</span>
       <button class="mini rpgo" id="btnReport">上报我的设备</button>
-      <span class="val" id="reportHint">连上后点这里：生成描述符包，并开好一份 GitHub 工单</span>
+      <span class="val" id="reportHint">连上后生成描述符包 + GitHub 工单</span>
       <span class="spacer"></span>
       <button class="mini" id="btnRpGh">只开工单</button>
     </div>
@@ -878,25 +924,6 @@
         </div>
       </div>
 
-      <div class="row adv">
-        <div class="grp">
-          <label for="gap">帧间隔</label>
-          <input type="range" id="gap" min="0" max="10" step="1" value="3" style="width:104px">
-          <span class="val chip" id="gapVal">3ms</span>
-        </div>
-        <div class="grp grp-end">
-        <label for="btempo">节奏</label>
-        <select id="btempo" class="sel">
-          <option value="4000">慢 4s</option>
-          <option value="3000" selected>中 3s</option>
-          <option value="1500">快 1.5s</option>
-          <option value="800">极快 0.8s</option>
-        </select>
-        <span class="val chip" id="btempoVal">3000 ms</span>
-        <span class="hintline">0x0E · 随会话下发</span>
-        </div>
-      </div>
-
       <div class="row rowact">
         <button class="mini" id="btnAllOn">全开</button>
         <button class="mini" id="btnAllOff">全关</button>
@@ -904,7 +931,26 @@
       </div>
 
       <details class="tools" id="toolsBox">
-        <summary>工具 · 留档 / 回放 / 灯区校验</summary>
+        <summary>工具 · 留档 / 回放 / 校验 · 帧间隔 / 节奏</summary>
+        <!-- 帧间隔与节奏属调参项，收进这里，控制台一页只留常用控件 -->
+        <div class="row adv">
+          <div class="grp">
+            <label for="gap">帧间隔</label>
+            <input type="range" id="gap" min="0" max="10" step="1" value="3" style="width:104px">
+            <span class="val chip" id="gapVal">3ms</span>
+          </div>
+          <div class="grp grp-end">
+            <label for="btempo">节奏</label>
+            <select id="btempo" class="sel">
+              <option value="4000">慢 4s</option>
+              <option value="3000" selected>中 3s</option>
+              <option value="1500">快 1.5s</option>
+              <option value="800">极快 0.8s</option>
+            </select>
+            <span class="val chip" id="btempoVal">3000 ms</span>
+            <span class="hintline">0x0E · 随会话下发</span>
+          </div>
+        </div>
         <div class="row">
           <button class="mini" id="btnCfgCopy">复制配置</button>
           <button class="mini" id="btnCfgPaste">从框内导入</button>
@@ -939,13 +985,17 @@
         <figure class="devmap" id="devmap">
           <figcaption class="dmhead">
             <span class="dmk">机位</span><span id="dmModel">Alienware 17 R4</span>
-            <span class="dmpic" id="dmPic"><img id="dmImg" alt="" loading="lazy" decoding="async"><span class="dmtag">型号示意</span></span>
+            <span class="dmpic" id="dmPic"><img id="dmImg" alt="" decoding="async"><span class="dmtag">型号示意</span></span>
           </figcaption>
           <div class="dmbody" id="dmBody"></div>
           <div class="dmfoot" id="dmFoot"></div>
         </figure>
         <div class="zones" id="zones"></div>
-        <p class="hint" id="zoneNote" hidden></p>
+        <!-- 色差说明是长文，默认收成一行，展开才看全文 -->
+        <details class="znote" id="zoneNoteBox" hidden>
+          <summary>色差与不可寻址区 · 为什么这两片偏暗</summary>
+          <p class="hint" id="zoneNote"></p>
+        </details>
         <div class="zdetail" id="zdetail"></div>
         <div class="warnbox" id="warnTip" hidden></div>
       </div>
@@ -1073,7 +1123,7 @@ KEY 05</textarea>
       </div>
 
       <details class="card cardFold" id="tryCard">
-        <summary><span class="foldno">01</span>试控台 · 没有公开帧格式的机型</summary>
+        <summary><span class="foldno">01</span>试控台 · 无公开帧格式机型</summary>
         <div class="foldBody">
         <div class="hintline" style="line-height:1.7;margin-bottom:6px">
           台式机（Aurora）、耳机、其它型号键鼠没有已验证的线协议时，在这里手动指定协议族后直接发帧；
@@ -1133,7 +1183,7 @@ KEY 05</textarea>
       </details>
 
       <details class="card cardFold" id="protoCard">
-        <summary><span class="foldno">02</span>协议谱系 · 已按版本落地</summary>
+        <summary><span class="foldno">02</span>协议谱系</summary>
         <div class="foldBody">
         <table class="ptable">
           <thead>
@@ -1215,7 +1265,7 @@ KEY 05</textarea>
       </details>
 
       <details class="card cardFold" id="noteCard">
-        <summary><span class="foldno">06</span>说明 · 浏览器 / 占用 / 协议 / 外设</summary>
+        <summary><span class="foldno">06</span>说明 · 环境 / 占用 / 协议</summary>
         <div class="foldBody">
         <div class="notes">
         <div class="note">
@@ -1240,7 +1290,9 @@ KEY 05</textarea>
     </div>
   </div>
 
-  <div class="afx-src">线协议来源：内置灯 USBPcap 实抓 AWCC 启动序列（2026-11-26），11 区逐条上机核对；
+  <details class="card cardFold" id="srcCard">
+    <summary><span class="foldno">07</span>协议来源</summary>
+    <div class="afx-src" id="afxSrc" style="margin:0;padding:0 0 2px;border-top:0">线协议来源：内置灯 USBPcap 实抓 AWCC 启动序列（2026-11-26），11 区逐条上机核对；
     0x5A 鼠标族取自 AlienMAC 的 FXMouseCodec（AW558 04CA:00A5 已实机验收）；
     APIv2/v3/v4/v5/v6/v7/v8 的命令字、report id 与长度判定取自
     <a target="_blank" rel="noopener" href="https://github.com/T-Troll/alien-tools/tree/master/AlienRGB-SDK">AlienRGB-SDK</a> 与
@@ -1248,11 +1300,12 @@ KEY 05</textarea>
     显示器 192B（含 0x40E101/0x40E102 登录与 OEM 表展开的 key 算法）取自 OpenRGB 的
     <a target="_blank" rel="noopener" href="https://github.com/CalcProgrammer1/OpenRGB/tree/master/Controllers/AlienwareMonitorController">AlienwareMonitorController</a>；
     34B 族同时参考 Dell LED 控制器命令集。本站仅做浏览器侧重放，不替代 AWCC。</div>
+  </details>
 </div>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.8.8" defer></script>
+<script src="/alienfx/app.js?v=4.8.9" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;
