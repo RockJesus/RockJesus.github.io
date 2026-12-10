@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.9.2</span>
+    <span class="rj-afx-console__ver">v4.9.3</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -880,24 +880,6 @@
     </div>
     <div class="prog" id="prog"><i></i></div>
 
-    <!-- 设备上报：新机型的第一步。常驻在状态栏下方，不用先滚到折叠的「设备」卡里找 -->
-    <div class="rpbar" id="rpBar">
-      <span class="afxh">新机型？</span>
-      <button class="mini rpgo" id="btnReport">上报我的设备</button>
-      <span class="val" id="reportHint">连上后生成描述符包 + GitHub 工单</span>
-      <span class="spacer"></span>
-      <button class="mini" id="btnRpGh">只开工单</button>
-    </div>
-    <div class="rpwrap" id="rpWrap" hidden>
-      <textarea class="rpt" id="rpJson" readonly spellcheck="false" aria-label="设备描述符上报包"></textarea>
-      <div class="row rprow" id="rpActs">
-        <button class="mini" id="btnRpCopy">复制 JSON</button>
-        <button class="mini" id="btnRpDl">下载 .json</button>
-        <span class="val" id="rpNote">也可以把这份文件直接发我</span>
-      </div>
-    </div>
-
-    <!-- 灯控对象：几台设备同时授权时，在这里直接切目标，不用滚到下面的设备列表 -->
     <div class="tgts" id="tgts">
       <span class="afxh">灯控对象</span>
       <button data-t="builtin" data-have="0" aria-pressed="false" disabled><i class="d"></i>键盘</button>
@@ -1102,6 +1084,24 @@ KEY 05</textarea>
         </details>
         </details>
         </div>
+    <!-- 设备上报：低频入口，压在控制坞最底部，不占开头的视线 -->
+    <div class="rpbar" id="rpBar">
+      <span class="afxh">新机型？</span>
+      <button class="mini rpgo" id="btnReport">上报我的设备</button>
+      <span class="val" id="reportHint">连上后生成描述符包 + GitHub 工单</span>
+      <span class="spacer"></span>
+      <button class="mini" id="btnRpGh">只开工单</button>
+    </div>
+    <div class="rpwrap" id="rpWrap" hidden>
+      <textarea class="rpt" id="rpJson" readonly spellcheck="false" aria-label="设备描述符上报包"></textarea>
+      <div class="row rprow" id="rpActs">
+        <button class="mini" id="btnRpCopy">复制 JSON</button>
+        <button class="mini" id="btnRpDl">下载 .json</button>
+        <span class="val" id="rpNote">也可以把这份文件直接发我</span>
+      </div>
+    </div>
+
+    <!-- 灯控对象：几台设备同时授权时，在这里直接切目标，不用滚到下面的设备列表 -->
   </div>
 
   <!-- 外设没有机位图：灯区页给一句去处说明，空页不留白 -->
@@ -1328,7 +1328,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.9.2" defer></script>
+<script src="/alienfx/app.js?v=4.9.3" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;
