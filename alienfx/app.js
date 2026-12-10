@@ -45,7 +45,7 @@
   var KIND_LABEL = {
     builtin: 'APIv3 · 12B Output',
     v2: 'APIv2 · 9B Output',
-    mouse5a: 'AW558 · 0x5A 鼠标族',
+    mouse5a: '0x5A 鼠标族',
     peri65: 'APIv8 · 65B Report',
     legacy34: 'APIv4 · 34B Feature',
     v5: 'APIv5 · 64B Feature（Darfon）',
@@ -574,6 +574,8 @@
     }
     $('monCard').hidden = !isMon;
     $('zoneCard').hidden = isMouse || isMon || isSimple;
+    /* 外设没有机位图，灯区页给一句去处说明，别留空白页 */
+    if ($('zoneEmpty')) $('zoneEmpty').hidden = !(isMouse || isMon || isSimple);
     $('fxCard').hidden = isMouse || isMon;
     [].forEach.call(document.querySelectorAll('#modes button'), function (b) {
       var basic = b.dataset.mode === 'static' || b.dataset.mode === 'off';
@@ -870,16 +872,17 @@
   /// 旋转 Rotary 的 EffectID 是 27，但 AWCC 元数据实际下发 wire mode 8（RotaryRainbow），
   /// 早期按 mode 5 下发在本机型是空模式、会直接熄灯；v2.20.7 已按元数据修正。
   var AW_EFFECTS = [
-    { id: 1,  name: '渐变 Morph',     mode: 3, color: 2 },
-    { id: 2,  name: '脉冲 Pulse',     mode: 1, color: 1 },
-    { id: 4,  name: '常亮 Color',     mode: 9, color: 1 },
-    { id: 7,  name: '呼吸 Breathing', mode: 2, color: 1 },
-    { id: 8,  name: '光谱 Spectrum',  mode: 4, color: 3 },
-    { id: 14, name: '烟花 Fireworks', mode: 6, color: 1 },
+    /* 面板只留中文短名，英文档名与 EffectID 进按钮 title，省宽度换单行 */
+    { id: 1,  name: '渐变', en: 'Morph',     mode: 3, color: 2 },
+    { id: 2,  name: '脉冲', en: 'Pulse',     mode: 1, color: 1 },
+    { id: 4,  name: '常亮', en: 'Color',     mode: 9, color: 1 },
+    { id: 7,  name: '呼吸', en: 'Breathing', mode: 2, color: 1 },
+    { id: 8,  name: '光谱', en: 'Spectrum',  mode: 4, color: 3 },
+    { id: 14, name: '烟花', en: 'Fireworks', mode: 6, color: 1 },
     /* 官方蓝 Static：与常亮同一个 mode 9，但配色固定 00F0F0，不吃「色 1」 */
-    { id: 19, name: '官方蓝 Static',  mode: 9, color: 1, fixed: [0, 240, 240] },
+    { id: 19, name: '官方蓝', en: 'Static',  mode: 9, color: 1, fixed: [0, 240, 240] },
     /* 旋转 Rotary：和光谱一样走 03/03 七彩帧，mode 8 */
-    { id: 27, name: '旋转 Rotary',    mode: 8, color: 3 }
+    { id: 27, name: '旋转', en: 'Rotary',    mode: 8, color: 3 }
   ];
 
   /// 官方 Spectrum / Rotary 固定七彩（AWCC 元数据 0xFFFF0000 … 0xFF800080）
@@ -2358,26 +2361,6 @@
     return devs.filter(function (r) { return def.kinds.indexOf(r.kind) >= 0; });
   }
 
-  /* 连上的是鼠标/显示器时，它们的控制项在「设备」页：目标一变就自动带过去，
-     用户手动切回控制台时不再反复弹走，只留一条指路条 */
-  var lastTgtKind = null;
-  function syncPaneTip() {
-    var k = active ? active.kind : null;
-    var isExt = !!k && k !== KIND.BUILTIN;
-    var cur = window.__afxPaneNow || 'ctrl';
-    var tip = $('paneTip'), txt = $('paneTipTxt'), hint = $('tabhint');
-    if (tip) tip.hidden = !(isExt && cur !== 'zones');
-    if (hint) hint.hidden = isExt;
-    if (txt && isExt) {
-      var nm = (active && active.name) || '该设备';
-      txt.textContent = nm + ' 的控制项在「设备」页';
-    }
-    if (k === lastTgtKind) return;
-    lastTgtKind = k;
-    if (isExt && typeof window.__afxPane === 'function') window.__afxPane('zones', false);
-    if (tip) tip.hidden = !(isExt && (window.__afxPaneNow || 'ctrl') !== 'zones');
-  }
-
   function renderTargets() {
     var btns = document.querySelectorAll('#tgts button');
     for (var i = 0; i < btns.length; i++) {
@@ -2393,7 +2376,6 @@
         ? have.length + ' 个已授权接口 · ' + have[0].name
         : '没有已授权的' + def.label + '，先点「全部 HID」授权';
     }
-    syncPaneTip();
   }
 
   [].forEach.call(document.querySelectorAll('#tgts button'), function (b) {
@@ -3000,6 +2982,7 @@
     AW_EFFECTS.forEach(function (eff) {
       var b = document.createElement('button');
       b.textContent = eff.name;
+      b.title = eff.name + (eff.en ? ' ' + eff.en : '') + ' · EffectID ' + eff.id;
       b.dataset.eff = eff.id;
       b.setAttribute('aria-pressed', eff.id === aw.effect ? 'true' : 'false');
       b.addEventListener('click', function () {
@@ -3611,7 +3594,7 @@
     var dockEl = $('dock');
     var gridEl = document.querySelector('.afx-root .grid');
     var zoneCardEl = $('zoneCard');
-    var awCardEl = $('awCard');
+    var zoneEmptyEl = $('zoneEmpty');
     var srcEl = $('afxSrc');
     var folds = [].slice.call(document.querySelectorAll('.afx-root .cardFold'));
     var KEY = 'afxPane';
@@ -3628,8 +3611,7 @@
       show(dockEl, isCtrl);
       show(gridEl, !isCtrl);
       show(zoneCardEl, isZones);
-      /* AW558 鼠标卡属设备灯区，跟灯区页一起显隐；它自身的 hidden 仍由连接状态控制 */
-      show(awCardEl, isZones);
+      show(zoneEmptyEl, isZones);
       /* 折叠卡只在档案页出现；07 来源卡挂在 grid 外，控制台页也得一起收起 */
       for (var j = 0; j < folds.length; j++) show(folds[j], pane === 'docs');
       show(srcEl, pane === 'docs');
@@ -3641,8 +3623,6 @@
         try { bandPaint(); } catch (e) {}
       }
       if (remember) { try { localStorage.setItem(KEY, pane); } catch (e) {} }
-      window.__afxPaneNow = pane;
-      try { syncPaneTip(); } catch (e) {}
     }
 
     function pick(node) { apply(node.dataset.pane, true); node.focus(); }
@@ -3662,9 +3642,6 @@
       for (var i = 0; i < tabs.length; i++) if (tabs[i].dataset.pane === pane) { pick(tabs[i]); break; }
       if (!remember) { try { localStorage.setItem(KEY, pane); } catch (e) {} }
     };
-    var goTip = document.getElementById('paneTipGo');
-    if (goTip) goTip.addEventListener('click', function () { window.__afxPane('zones', true); });
-
     var saved = '';
     try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
     var valid = tabs.some(function (t) { return t.dataset.pane === saved; });
