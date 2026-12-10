@@ -927,9 +927,9 @@
       s += rgbHex(aw.c1);
       if (eff.id === 1) s += ' / ' + rgbHex(aw.c2);
     }
-    s += ' · 亮度 ' + aw.bri + '% · 节奏 ' + ['慢', '中', '快'][aw.tempo];
+    s += ' · ' + aw.bri + '% · ' + ['慢', '中', '快'][aw.tempo];
     var el = $('awState');
-    if (el) el.textContent = '当前：' + s;
+    if (el) el.textContent = s;
   }
 
   function dpiCode(v) {
@@ -2358,6 +2358,26 @@
     return devs.filter(function (r) { return def.kinds.indexOf(r.kind) >= 0; });
   }
 
+  /* 连上的是鼠标/显示器时，它们的控制项在「设备」页：目标一变就自动带过去，
+     用户手动切回控制台时不再反复弹走，只留一条指路条 */
+  var lastTgtKind = null;
+  function syncPaneTip() {
+    var k = active ? active.kind : null;
+    var isExt = !!k && k !== KIND.BUILTIN;
+    var cur = window.__afxPaneNow || 'ctrl';
+    var tip = $('paneTip'), txt = $('paneTipTxt'), hint = $('tabhint');
+    if (tip) tip.hidden = !(isExt && cur !== 'zones');
+    if (hint) hint.hidden = isExt;
+    if (txt && isExt) {
+      var nm = (active && active.name) || '该设备';
+      txt.textContent = nm + ' 的控制项在「设备」页';
+    }
+    if (k === lastTgtKind) return;
+    lastTgtKind = k;
+    if (isExt && typeof window.__afxPane === 'function') window.__afxPane('zones', false);
+    if (tip) tip.hidden = !(isExt && (window.__afxPaneNow || 'ctrl') !== 'zones');
+  }
+
   function renderTargets() {
     var btns = document.querySelectorAll('#tgts button');
     for (var i = 0; i < btns.length; i++) {
@@ -2373,6 +2393,7 @@
         ? have.length + ' 个已授权接口 · ' + have[0].name
         : '没有已授权的' + def.label + '，先点「全部 HID」授权';
     }
+    syncPaneTip();
   }
 
   [].forEach.call(document.querySelectorAll('#tgts button'), function (b) {
@@ -3620,6 +3641,8 @@
         try { bandPaint(); } catch (e) {}
       }
       if (remember) { try { localStorage.setItem(KEY, pane); } catch (e) {} }
+      window.__afxPaneNow = pane;
+      try { syncPaneTip(); } catch (e) {}
     }
 
     function pick(node) { apply(node.dataset.pane, true); node.focus(); }
@@ -3633,6 +3656,14 @@
         pick(tabs[(tabs.indexOf(t) + d + tabs.length) % tabs.length]);
       });
     });
+
+    /* 别的模块（目标切换、提示条）也要能切页 */
+    window.__afxPane = function (pane, remember) {
+      for (var i = 0; i < tabs.length; i++) if (tabs[i].dataset.pane === pane) { pick(tabs[i]); break; }
+      if (!remember) { try { localStorage.setItem(KEY, pane); } catch (e) {} }
+    };
+    var goTip = document.getElementById('paneTipGo');
+    if (goTip) goTip.addEventListener('click', function () { window.__afxPane('zones', true); });
 
     var saved = '';
     try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}

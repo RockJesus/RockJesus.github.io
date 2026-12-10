@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.8.9</span>
+    <span class="rj-afx-console__ver">v4.9.0</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -258,6 +258,27 @@
 .afx-root .znote[open] > summary{color:#e4e2f6}
 .afx-root .znote[open] > summary::after{transform:rotate(-135deg) translateY(-1px)}
 .afx-root .znote .hint{margin:0; padding:0 11px 10px; font-size:11px; line-height:1.75}
+
+/* ---------- AW558 卡：状态并进标题、灯效单行、进阶折叠收拢 ---------- */
+.afx-root #awState{margin-left:auto; font-size:10.6px; font-weight:400; color:#9fb2c9;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:56%; flex:0 0 auto}
+.afx-root #awCard .afxh{display:flex; align-items:center; gap:10px}
+.afx-root #awMore .tools{margin-top:8px}
+
+/* ---------- 控制台页的「去设备页」提示条 ---------- */
+.afx-root .pane-tip{display:inline-flex; align-items:center; gap:6px; padding:1px 3px 1px 9px;
+  border-radius:999px; border:1px solid rgba(168,85,247,.46); background:rgba(168,85,247,.13);
+  font-size:10.6px; color:#d6c9ff; white-space:nowrap; max-width:62%; overflow:hidden}
+.afx-root .pane-tip #paneTipTxt{overflow:hidden; text-overflow:ellipsis}
+/* display:inline-flex 会压掉 UA 的 [hidden]，这里补回来 */
+.afx-root .pane-tip[hidden]{display:none}
+.afx-root .pane-tip button.mini{flex:0 0 auto; height:18px; padding:0 8px; font-size:10.2px}
+
+/* AW558 的 8 个灯效在宽屏排成一行，省掉一行高度 */
+@media (min-width:761px){
+  .afx-root #awEffects{flex-wrap:nowrap; width:auto}
+  .afx-root #awEffects button{padding:5px 9px; font-size:11.2px}
+}
 
 /* ---------- 分页条 ---------- */
 /* 控制台 / 灯区 / 档案 三页切换：面板原来 1590px 高，一屏放不下，拆页后每页都在首屏内 */
@@ -838,10 +859,15 @@
   <!-- 分页：把三块内容摊成一屏能切完的三页，默认落在控制台 -->
   <div class="afx-tabs" id="afxTabs" role="tablist" aria-label="面板分页">
     <button role="tab" id="tabCtrl" data-pane="ctrl" aria-selected="true" aria-controls="dock">控制台</button>
-    <button role="tab" id="tabZones" data-pane="zones" aria-selected="false" aria-controls="zoneCard" tabindex="-1">灯区</button>
+    <button role="tab" id="tabZones" data-pane="zones" aria-selected="false" aria-controls="zoneCard" tabindex="-1">设备</button>
     <button role="tab" id="tabDocs" data-pane="docs" aria-selected="false" aria-controls="tryCard" tabindex="-1">档案</button>
     <span class="tabsp"></span>
-    <span class="tabhint">← → 切换</span>
+    <span class="tabhint" id="tabhint">← → 切换</span>
+    <!-- 连的是鼠标/显示器时，它的控制项在「设备」页：行内给一条指路线 -->
+    <span class="pane-tip" id="paneTip" hidden>
+      <span id="paneTipTxt">控制项在「设备」页</span>
+      <button class="mini" id="paneTipGo">去</button>
+    </span>
   </div>
 
   <div class="dock" id="dock">
@@ -1001,10 +1027,13 @@
       </div>
 
       <div class="card" id="awCard" hidden>
-        <div class="afxh">AW558 · 0x5A 鼠标族（04CA:00A5）</div>
-        <p class="hint">唯一可写接口是 <code>0x000C/0x01</code>（64B 输出报告）。同一只鼠标的 <code>0x0001/0x02</code>、<code>0x0001/0x06</code> 在 <strong>macOS</strong> 上被 IOKit 独占、浏览器打不开；在 <strong>Windows</strong> 上这两个集合能打开，但只读，写进去静默无 ACK（2026-12-03 实测）。</p>
+        <div class="afxh"><span>AW558 · 0x5A 鼠标族</span><span class="val state" id="awState">常亮 Color · #00F0F0 · 100% · 中</span></div>
         <div class="modes" id="awEffects"></div>
-        <p class="hint">官方 8 种灯效，与 AlienMAC 的 <code>AW558Profile.Effect</code> 一一对齐。<strong>官方蓝</strong>是独立档（EffectID 19）：模式 9 + 固定 <code>#00F0F0</code>，不改「色 1」；<strong>旋转</strong>（EffectID 27）在元数据里实际下发 <code>mode 8 = RotaryRainbow</code>，和光谱一样走七彩帧。</p>
+        <details class="tools">
+          <summary>协议与灯效 · 可写接口 / 官方蓝 / 旋转的真相</summary>
+          <p class="hint">唯一可写接口是 <code>0x000C/0x01</code>（64B 输出报告，04CA:00A5）。同一只鼠标的 <code>0x0001/0x02</code>、<code>0x0001/0x06</code> 在 <strong>macOS</strong> 上被 IOKit 独占、浏览器打不开；在 <strong>Windows</strong> 上这两个集合能打开，但只读，写进去静默无 ACK（2026-12-03 实测）。</p>
+          <p class="hint">官方 8 种灯效，与 AlienMAC 的 <code>AW558Profile.Effect</code> 一一对齐。<strong>官方蓝</strong>是独立档（EffectID 19）：模式 9 + 固定 <code>#00F0F0</code>，不改「色 1」；<strong>旋转</strong>（EffectID 27）在元数据里实际下发 <code>mode 8 = RotaryRainbow</code>，和光谱一样走七彩帧。</p>
+        </details>
 
         <div class="row">
           <label for="awC1">色 1</label>
@@ -1023,8 +1052,6 @@
           <div class="palette" id="awPresets"></div>
         </div>
 
-        <div class="val state" id="awState">当前：常亮 Color · #00F0F0 · 亮度 100% · 节奏 中</div>
-
         <div class="row">
           <label for="awBri">亮度</label>
           <input type="range" id="awBri" min="0" max="100" step="10" value="100">
@@ -1040,6 +1067,9 @@
           <button class="mini" id="awReset">恢复默认</button>
           <span class="hintline">亮度按 RGB 等比缩放，无独立亮度字节</span>
         </div>
+
+        <details class="tools" id="awMore">
+          <summary>进阶设置 · DPI / 性能 / 宏 / 诊断</summary>
 
         <details class="tools">
           <summary>DPI · 三档与 X/Y 分离</summary>
@@ -1107,6 +1137,7 @@ KEY 05</textarea>
             <span class="hintline">只读探测，不改设备状态：41 支持 / E0 不支持 / 无回包</span>
           </div>
           <div class="capBox" id="awCap"><p class="val">未体检。点上面按钮对着真机跑一遍，看这台机器到底认哪几条命令。</p></div>
+        </details>
         </details>
       </div>
 
@@ -1305,7 +1336,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.8.9" defer></script>
+<script src="/alienfx/app.js?v=4.9.0" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;
