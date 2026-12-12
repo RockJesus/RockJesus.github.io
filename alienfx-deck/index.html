@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.9.3</span>
+    <span class="rj-afx-console__ver">v4.9.4</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -927,6 +927,7 @@
       <div class="row rowact">
         <button class="mini" id="btnAllOn">全开</button>
         <button class="mini" id="btnAllOff">全关</button>
+        <button class="mini" id="btnSaveSlot">保存到设备</button>
         <button class="mini" id="btnLogClear">清空日志</button>
       </div>
 
@@ -950,6 +951,13 @@
             <span class="val chip" id="btempoVal">3000 ms</span>
             <span class="hintline">0x0E · 随会话下发</span>
           </div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <div class="grp">
+            <label><input type="checkbox" id="guardToggle" checked> 守护 · 被 AWCC 抢回后自动重发</label>
+            <span class="val chip" id="guardState">待连接</span>
+          </div>
+          <span class="hintline">静态档每 2.5s 补发一次颜色；动效档本身就在直刷，不叠加</span>
         </div>
         <div class="row">
           <button class="mini" id="btnCfgCopy">复制配置</button>
@@ -1297,11 +1305,15 @@ KEY 05</textarea>
         </div>
         <div class="note">
           <b>占用</b>
-          <p>Windows 上要<em>先关 AWCC 灯控</em>（结束 AlienFX 相关服务），否则接口被独占，连接会失败。</p>
+          <p>AWCC 常驻时<b>也能连</b>：2026-12-11 在 17 R4 实测，AWCC 4.8.23 全进程在线时按共享读写句柄可打开 <code>187C:0530</code>，29 帧全部被接受（243ms）；杀掉 AWCC 后重跑结果一样 —— 灯控<em>不依赖 AWCC 运行时</em>。只有端点真的打不开（<code>0x20 Sharing Violation</code>）时才需要临时结束 <code>AlienwareAlienFXController</code>，测完重启它就会恢复自己的主题，<b>不必卸载 AWCC</b>。mac 上同理，退出 AlienMAC 再连。</p>
+        </div>
+        <div class="note">
+          <b>守护 / 自动恢复</b>
+          <p>AWCC 重启、切自己的主题后会把灯整机重刷回它的配色，而 HID 只回 12B ACK、不报告「灯被改了」。页面开着时守护每 <em>2.5s</em> 补发一次颜色 + 提交（静态 / 全灭档；动效档本身每秒 7 次在刷，不叠加），被抢回后 2.5s 内自动盖回来；页面切到后台时暂停。睡眠唤醒或接口重建导致的断开，会在 <em>0.4s</em> 后用已授权接口静默重连，不弹选择框。</p>
         </div>
         <div class="note">
           <b>协议</b>
-          <p>内置灯颜色帧必须包在写会话里：<em>08 01 → 03 … → 08 01 → 04 00 → 09 00 → 05 00</em>，缺一环灯都不动。</p>
+          <p>实时上色只需包在写会话里：<em>08 01 → 03 … → 08 01 → 04 00 → 05 00</em>，缺一环灯都不动。<code>09 00</code>（写存储槽）只在点「保存到设备」时发一次 —— 它要写 flash，跟着每次调色发只会磨损。</p>
         </div>
         <div class="note">
           <b>外设</b>
@@ -1328,7 +1340,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.9.3" defer></script>
+<script src="/alienfx/app.js?v=4.9.4" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;

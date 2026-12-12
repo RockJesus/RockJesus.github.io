@@ -116,7 +116,8 @@
       bright: parseInt($('brightness').value, 10) || 100,
       gap: parseInt($('gap').value, 10) || 0,
       tempo: builtinTempo,
-      zones: state.on.slice()
+      zones: state.on.slice(),
+      guard: guardOn ? 1 : 0
     };
   }
   function savePrefs() {
@@ -160,6 +161,11 @@
       $('btempo').value = String(p.tempo);
       $('btempoVal').textContent = builtinTempo + ' ms';
       got.push('节奏 ' + builtinTempo + 'ms');
+    }
+    if (p.guard === 0 || p.guard === 1) {
+      guardOn = !!p.guard;
+      if ($('guardToggle')) $('guardToggle').checked = guardOn;
+      got.push(guardOn ? '守护开' : '守护关');
     }
     if (p.mode && document.querySelector('#modes button[data-mode="' + p.mode + '"]')) {
       mode = p.mode;
@@ -205,6 +211,7 @@
   var btnConnect = $('btnConnect'), btnReconnect = $('btnReconnect');
   var btnInit = $('btnInit'), btnDisconnect = $('btnDisconnect');
   var btnProbe = $('btnProbe'), btnScan = $('btnScan');
+  var btnSaveSlot = $('btnSaveSlot'), guardToggle = $('guardToggle');
 
   /* ---------- 基础工具 ---------- */
 
@@ -286,16 +293,34 @@
     }, 2600);
   }
 
+  /* 错误按「谁在拦」分级：浏览器没授权 / 接口被别的进程攥着 / 接口选错 / 只是这一帧没发出去。
+     以前所有错误都写成「关掉 AWCC」，2026-12-11 在 17 R4 上实测推翻了这个说法：
+     AWCC 常驻时共享句柄照样能开、29 帧全部被接受 —— 不该再让用户为了用这个页面去卸自家软件。 */
   function fail(e) {
     var msg = (e && e.message) ? e.message : String(e);
+    var name = (e && e.name) ? e.name : '';
+    var all = name + ' ' + msg;
     log('错误 · ' + msg, 'err');
     setStatus('下发失败', 'err');
     loopOff();
-    if (/open|claim|busy|NotAllowed|Security|blocked/i.test(msg)) {
-      elWarn.hidden = false;
-      elWarn.innerHTML = '设备被占用或被系统屏蔽：Windows 上关闭 AWCC（AlienFX 服务），macOS 上退出 AlienMAC 后重连；' +
-                         '若浏览器提示「设备被系统阻止」，换一个厂商专用接口再连。';
+    var box = null;
+    if (/NotAllowed|SecurityError|Permission|denied|拒绝|未授权/i.test(all)) {
+      box = '<b>浏览器没给授权</b><br>点「连接设备」重新选一次，弹窗里要真的点上这只设备。' +
+            'WebHID 的授权只对当次选择生效，换接口、换端口都要重新选。';
+    } else if (/sharing|0x20|in use|占用|busy|Occupied|Failed to open|无法打开/i.test(all)) {
+      box = '<b>接口被别人攥着，或选到了只读的那条</b><br>' +
+            '先看「设备」页的体检表：标<b>可写</b>的是灯控通道（厂商自定义 0xFF00 / 消费控制 0x000C·01）。' +
+            '若可写那条也打不开，通常是 AWCC（Windows 上的 <code>AlienwareAlienFXController</code>）或 mac 上的 AlienMAC 正占着端点：' +
+            '临时结束这个进程再点一次连接，测完重启它即可（它会把自己的主题重刷回去）。<b>不需要卸载 AWCC</b>。';
+    } else if (/InvalidState|not connected|断开|no longer|disconnected/i.test(all)) {
+      box = '<b>设备已经掉线</b><br>拔插或睡眠唤醒后接口会被系统重建，页面会在 0.4 秒后自动重连一次；' +
+            '没接上就点「重连已授权设备」。';
+    } else {
+      box = '<b>这一帧没发出去</b><br>端点瞬时忙，已按 12ms（普通帧）/ 220ms（<code>08 01</code> 开合帧）退避补发过一次；' +
+            '还报错就再点一次刚才的操作，别连续猛点。';
     }
+    elWarn.hidden = false;
+    elWarn.innerHTML = box;
   }
 
   /* ---------- HID 描述符探测 ---------- */
@@ -537,6 +562,7 @@
 
   async function activate(rec) {
     loopOff();
+    guardStop();
     ready = false;
     busy = false;
     if (!rec.dev.opened) {
@@ -547,6 +573,7 @@
      * 原本被判只读的接口即使换了族也还是只读（反过来也一样），只能刷新页面才恢复。 */
     rec.writable = writable(rec);
     active = rec;
+    lastWant = { v: rec.dev.vendorId, p: rec.pid };
     btnDisconnect.disabled = false;
     sessions = 0;
     elHint.textContent = '已下发 0 次会话';
@@ -612,7 +639,57 @@
       }
       shareActive();
       syncOut();
+      guardStart();
     } catch (e) { fail(e); }
+  }
+
+  /* ---------- 自动恢复：睡眠唤醒 / 掉线 / 页面回到前台 ---------- */
+
+  /// 记住最近接上的设备特征（VID/PID），重连时只碰同一只设备（系统重建后 device 对象换了，特征不变）。
+  var lastWant = null;
+  var reviveBusy = false;
+
+  /// 静默重连：只用已授权的接口（不会再弹选择框），打开 → 注册 → 挑可写的 → 走完整 activate。
+  /// 睡眠唤醒后 macOS 上开句柄会瞬时 0x20，这里等 320ms 再试一次，不做无限重试。
+  async function revive(reason) {
+    if (reviveBusy || connecting) return;
+    if (ready && active) return;    // 已经有活连接，不需要重连
+    if (!('hid' in navigator) || !navigator.hid.getDevices) return;
+    reviveBusy = true;
+    try {
+      var list = await navigator.hid.getDevices();
+      if (!list || !list.length) return;
+      var same = list.filter(function (d) {
+        return !lastWant || (d.vendorId === lastWant.v && d.productId === lastWant.p);
+      });
+      if (!same.length) { log('自动恢复 · 没找到已授权的同一只设备，需要重新点「连接设备」', 'dim'); return; }
+      var recs = [];
+      for (var i = 0; i < same.length; i++) {
+        var d = same[i];
+        if (!d.opened) {
+          try { await d.open(); }
+          catch (e1) {
+            await sleep(320);
+            try { await d.open(); } catch (e2) { continue; }
+          }
+        }
+        try {
+          var r = await register(d);
+          if (!devs.some(function (x) { return x.dev === d; })) devs.push(r);
+          recs.push(r);
+        } catch (e3) { /* 这条接口打不开就跳过，别的接口还能用 */ }
+      }
+      var best = pickBest(recs);
+      if (!best) { setStatus('自动恢复失败 · 接口打不开', 'err'); log('自动恢复 · 所有已授权接口都打不开', 'err'); return; }
+      /* 开场那一轮自动接续可能刚在这几帧里接上，别把同一只设备接两次 */
+      if (ready && active) { devs = devs.filter(function (x) { return recs.indexOf(x) < 0; }); return; }
+      log('自动恢复 · ' + best.name + ' · ' + best.usage + (reason ? ' · ' + reason : ''), 'ok');
+      await activate(best);
+      btnReconnect.hidden = false;
+      renderDevList();
+    } catch (e) {
+      log('自动恢复异常 · ' + ((e && e.message) || e), 'dim');
+    } finally { reviveBusy = false; }
   }
 
   /* ---------- 内置灯协议（17 R4） ---------- */
@@ -745,15 +822,44 @@
   /// 动效 tick 不走它（tick 用 builtinAnim），但常亮 / 全亮 / 全灭 / 单区点击 / 第 12 区试探
   /// 全都只能走完整会话，否则设备停在存储槽主题。v4.7.3 清长开会话链路时把它一起删了，
   /// 于是那一版起所有静态操作都抛 `builtinSession is not defined`（本轮真机日志抓到）。
-  async function builtinSession(frames) {
+  /// 静态会话：07 04 复位 → 08 01 开写 → 0E 节奏 → 逐区颜色+04 锁存 → 08 01/04 提交 → 05。
+  /// 09（写存储槽）默认不发：真机实测 09 一帧要 2.2ms 但会磨 flash，且每次调色都落盘毫无意义 ——
+  /// 只有用户显式点「保存到设备」时才带 opts.save，让固件在断电/重启后自己播这一套颜色。
+  /// 踩过的坑：v4.7.3 清长开会话链路时把这函数一起删了，导致静态操作全抛 `builtinSession is not defined`。
+  async function builtinSession(frames, opts) {
+    var save = !!(opts && opts.save);
     var seq = [[0x07, 0x04], [0x08, DATA_ID], tempoFrame()];
     for (var j = 0; j < frames.length; j++) { seq.push(frames[j]); seq.push([0x04, 0]); }
-    seq.push([0x08, DATA_ID], [0x04, 0], [0x09, 0], [0x05, 0]);
+    seq.push([0x08, DATA_ID], [0x04, 0]);
+    if (save) seq.push([0x09, 0]);
+    seq.push([0x05, 0]);
     recordSession(seq);
     await sendRetry([0x07, 0x04]);
     await sleep(80);
     for (var k = 1; k < seq.length; k++) await sendRetry(seq[k]);
     bump();
+  }
+
+  /// 「保存到设备」：带 09 写一次存储槽，固件断电/重启后自播这套颜色。
+  /// 只在用户显式点按钮时发生，不跟每次调色绑定（09 会磨 flash，一秒钟写几次纯属损耗）。
+  async function saveToSlot() {
+    if (!ready || !active) { hintOffline('保存到设备'); return; }
+    if (active.kind !== KIND.BUILTIN) { log('保存到设备只对内置灯（17 R4 12B 族）有效', 'err'); return; }
+    if (busy) { log('通道正忙（动效或上一次下发还没跑完），稍等再点', 'dim'); return; }
+    var wasAnim = !!timer;
+    loopOff();
+    busy = true;
+    try {
+      var colors = computeColors();
+      await builtinSession(ZONES.map(function (z, i) { return colorFrame(z, colors[i]); }), { save: true });
+      log('已写入设备存储槽 · 断电/重启后自播这一套颜色', 'ok');
+      setStatus('已保存到设备', 'on', 'PID 0x' + active.pid.toString(16).toUpperCase());
+    } catch (e) { fail(e); }
+    finally {
+      busy = false;
+      if (pendingBright !== null) flushBright();
+      if (wasAnim) loopOn();     // 动效档被暂停过，接回去
+    }
   }
 
   /// 进入动效前练一次「复位 + 节奏」：复位把设备从「播存储槽主题」拉出来，
@@ -766,12 +872,19 @@
     await sleep(46);
   }
 
-  /// 下发一帧，瞬时失败（设备端点忙时 sendReport 会抛）退 12ms 再发一次。
+  /// 下发一帧，瞬时失败（设备端点忙时 sendReport 会抛）退一下再发一次。
+  /// 退避不是常数：17 R4 上 `08 01`（开/关写会话）实测单帧要 148.5ms，其余帧 2–3ms。
+  /// 慢帧失败后立刻补发会把「已经开起来又失败判定的会话」再开一次，灯闪两下 ——
+  /// 所以 08 帧等 220ms 再补，一次；普通帧仍走 12ms。
+  var SLOW_FRAME_MS = 220;
+  function frameBackoff(payload) {
+    return (payload && payload[0] === 0x08) ? SLOW_FRAME_MS : 12;
+  }
   async function sendRetry(payload) {
     try { await sendOut(payload); return; }
     catch (e) {
       window.__afxErr = (window.__afxErr || 0) + 1;
-      await sleep(12);
+      await sleep(frameBackoff(payload));
       await sendOut(payload);
     }
   }
@@ -807,7 +920,7 @@
   ///   而且每秒 4~8 次写 flash 纯属磨损。动效不需要落盘，去掉后 144ms（7.0 次/秒）。
   /// 调试开关：window.__afxSave09 把 09 加回来（默认不加）、
   ///          window.__afxSlim 去掉 tail 的 08/04（只留 05 提交，实测 123ms ≈ 8.0 次/秒）。
-  async function builtinAnim(frames) {
+  async function builtinAnim(frames, quiet) {
     if (!frames.length) return;
     var head = [[0x08, DATA_ID]];
     for (var i = 0; i < frames.length; i++) head.push(frames[i]);
@@ -818,10 +931,11 @@
       if (window.__afxSave09) tail.push([0x09, 0]);
     }
     tail.push([0x05, 0]);
-    recordSession(head.concat(tail));
+    /* 守护补发走 quiet：不写「最近会话」、不涨会话计数 —— 用户「导出最近会话」该拿到的是他自己那次操作 */
+    if (!quiet) recordSession(head.concat(tail));
     await burst(head);    // 颜色批先落地
     await burst(tail);    // 提交批一定在颜色之后
-    bump();
+    if (!quiet) bump();
   }
 
   /// 第 12 个灯区「1x5 Macro Keys」在 AWCC 表里是 mask 0x00000001 且 brightnessOnly，
@@ -2488,6 +2602,74 @@
     if (timer) { clearTimeout(timer); timer = null; }
   }
 
+  /* ---------- 守护：被 AWCC / AlienMAC 抢回后自动盖回来 ---------- */
+
+  /// 实测（2026-12-11 · 17 R4）：AWCC 空闲时完全不轮询 HID（12 秒内读 0 写 0），
+  /// 但用户点 AWCC、切自己的主题、或 AlienwareAlienFXController 重启时，它会整机重刷一遍，
+  /// 灯色被抢回自家主题。网页这边没有「灯被改了」的通知（HID 只回 12B ACK，不含状态），
+  /// 所以只能用定时补发来抢：静态/全灭档每 2.5s 重发一次颜色 + 提交（16 帧 ≈ 123ms，约 5% 占空），
+  /// 动效档本来就每秒 7 次在刷，不需要守护。页面在后台（document.hidden）时停手，省电也省 HID 通道。
+  var guardOn = true;
+  var guardToken = 0;
+  var guardTimer = null;
+  var GUARD_MS = 2500;
+
+  function guardRender() {
+    var s = $('guardState');
+    if (!s) return;
+    if (!guardOn) { s.textContent = '关'; s.className = 'val chip'; return; }
+    if (!ready || !active) { s.textContent = '待连接'; s.className = 'val chip'; return; }
+    if (active.kind !== KIND.BUILTIN) { s.textContent = '仅内置灯'; s.className = 'val chip'; return; }
+    if (mode !== 'static' && mode !== 'off') { s.textContent = '动效直刷'; s.className = 'val chip'; return; }
+    s.textContent = document.hidden ? '后台暂停' : '运行中';
+    s.className = 'val chip';
+  }
+
+  function guardStop() {
+    guardToken++;
+    if (guardTimer) { clearTimeout(guardTimer); guardTimer = null; }
+    guardRender();
+  }
+
+  async function guardPush() {
+    if (!ready || !active || active.kind !== KIND.BUILTIN) return;
+    if (busy || timer || connecting) return;
+    busy = true;
+    try {
+      var colors = computeColors();
+      await builtinAnim(ZONES.map(function (z, i) { return colorFrame(z, colors[i]); }), true);
+    } catch (e) {
+      /* 守护失败不弹错条：下一轮会再试，别把一次抢发失败渲染成「页面坏了」。
+         若 tick 被拒（AWCC 刚把设备踢回存储槽主题），退一步用完整会话把它拉回来。 */
+      window.__afxGuardMiss = (window.__afxGuardMiss || 0) + 1;
+      if (active && active.kind === KIND.BUILTIN) {
+        try {
+          var c2 = computeColors();
+          await builtinSession(ZONES.map(function (z, i) { return colorFrame(z, c2[i]); }));
+        } catch (e2) { /* 还失败就等下一轮 */ }
+      }
+    }
+    busy = false;
+    if (pendingBright !== null) flushBright();
+  }
+
+  function guardStart() {
+    guardStop();
+    if (!guardOn) return;
+    var tok = guardToken;
+    (async function () {
+      while (tok === guardToken) {
+        await sleep(GUARD_MS);
+        if (tok !== guardToken) return;
+        guardRender();
+        if (document.hidden) continue;
+        if (!ready || !active || active.kind !== KIND.BUILTIN) continue;
+        if (mode !== 'static' && mode !== 'off') continue;
+        await guardPush();
+      }
+    })();
+  }
+
   /* ---------- 灯区渲染 ---------- */
 
   function zChip(label, num, color, on, onClick) {
@@ -2615,7 +2797,15 @@
     return recs;
   }
 
+  var connecting = false;
   async function connectFlow(mode) {
+    connecting = true;
+    try {
+      await connectFlowInner(mode);
+    } finally { connecting = false; }
+  }
+
+  async function connectFlowInner(mode) {
     if (!('hid' in navigator)) {
       setStatus('当前浏览器不支持 WebHID', 'err');
       elWarn.hidden = false;
@@ -2644,7 +2834,8 @@
           '灯控只有「消费控制 0x000C/0x01」或「厂商自定义 0xFF00」那一条可写；' +
           '0x0001/0x02（鼠标）与 0x0001/0x06（键盘）在 macOS 上被系统独占，打不开是正常的。<br>' +
           '① 点「全部 HID」把条目一次性全勾上，体检表会标出哪条可写；<br>' +
-          '② 若可写那条也失败，才是被别的进程占用 —— macOS 退出 AlienMAC、Windows 关掉 AWCC 的 AlienFX 服务，拔插一次再连。';
+          '② 若可写那条也失败，才是端点被别的进程攥着 —— mac 退出 AlienMAC 再连；Windows 上<b>不必卸 AWCC</b>，' +
+          '临时结束 <code>AlienwareAlienFXController</code>、拔插一次再连，测完重启它就会恢复自己的主题。';
         return;
       }
       await activate(best);
@@ -3666,15 +3857,31 @@
         ' · 灯区 ' + state.on.filter(Boolean).length + '/' + ZONES.length, 'dim');
   }
 
+  /* 守护开关：决定静态档要不要周期性补发；偏好随其它配置一起存 */
+  if (guardToggle) {
+    guardToggle.checked = guardOn;
+    guardToggle.addEventListener('change', function () {
+      guardOn = !!guardToggle.checked;
+      savePrefs();
+      guardStart();
+      log(guardOn ? '守护已开启 · 静态档每 2.5s 补发一次颜色，被 AWCC 抢回会自动盖回来'
+                  : '守护已关闭 · AWCC / AlienMAC 重刷后会停在它自己的主题', 'dim');
+    });
+  }
+  if (btnSaveSlot) btnSaveSlot.addEventListener('click', function () { saveToSlot(); });
+
   if ('hid' in navigator) {
     navigator.hid.addEventListener('disconnect', function (ev) {
       devs = devs.filter(function (r) { return r.dev !== ev.device; });
       if (active && active.dev === ev.device) {
-        loopOff(); ready = false; active = null;
+        loopOff(); guardStop(); ready = false; active = null;
         btnInit.disabled = true; btnProbe.disabled = true; btnScan.disabled = true;
         btnDisconnect.disabled = true;
         setStatus('设备已拔出', 'err');
         log('设备断开', 'err');
+        /* 睡眠唤醒 / 合盖再开时系统会重建 HID 接口，浏览器先给一个 disconnect。
+           0.4s 后静默试一次重连：真的拔了就不会出现在已授权列表里，什么也不做。 */
+        setTimeout(function () { revive('断开后自动重连'); }, 400);
       }
       renderDevList(); renderZones(); renderTargets();
     });
@@ -3685,6 +3892,30 @@
       log('设备接入 · ' + nm + ' · ' + usageLabel(ev.device) + '，点「重连已授权设备」接上', 'dim');
       btnReconnect.hidden = false;
       renderTargets();
+      /* 就是刚才那只设备重新出现（睡眠唤醒 / 拔插）→ 直接静默接上，不用用户再点 */
+      if (lastWant && ev.device.vendorId === lastWant.v && ev.device.productId === lastWant.p) {
+        setTimeout(function () { revive('设备重新接入'); }, 200);
+      }
+    });
+
+    /* 页面回到前台：WebHID 不监听电源事件，只能借 visibility/pagehide 这两个时机补。
+       已连接就浅刷一次颜色（唤醒后设备可能已被重置），没连上就试静默重连。 */
+    function onForeground(reason) {
+      if (!('hid' in navigator)) return;
+      if (ready && active) {
+        if (document.hidden) return;
+        applyOnce();
+        guardStart();
+      } else {
+        revive(reason);
+      }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      onForeground('页面回到前台');
+    });
+    window.addEventListener('pageshow', function (ev) {
+      if (ev.persisted) onForeground('页面从缓存恢复');
     });
 
     /* 已授权过的接口直接在页面加载时打开并接续，不再让用户每次重新点选择框 */
