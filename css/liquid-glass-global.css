@@ -1571,3 +1571,32 @@ html:not([data-theme='light']) #local-search .local-search-result-cls{
 [data-theme='light'] #local-search .search-dialog{
   border-radius: 20px !important;
 }
+
+
+/* ============================================================
+   26. 搜索弹窗 · 移动端改成浮起的玻璃面板（2026-12-18）
+   主题在 ≤768px 把 .search-dialog 拉成 100%×100% 的整页，
+   深色壁纸下像「跳到一张空白页」。改成离边 12px 的浮层，
+   结果区自己滚，标题和输入框始终在视线里。
+   ============================================================ */
+@media screen and (max-width: 768px){
+  html:not([data-theme='light']) .search-dialog{
+    top: 9vh; left: 12px; right: 12px; margin: 0;
+    width: auto; height: auto; max-height: 74vh;
+    padding: 16px 16px 10px;
+    border-radius: 20px;
+  }
+  html:not([data-theme='light']) #local-search-results{
+    max-height: 52vh; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  html:not([data-theme='light']) .search-dialog .search-nav{ margin-bottom: 10px; }
+  html:not([data-theme='light']) #local-search-results::-webkit-scrollbar{ width: 4px; }
+  html:not([data-theme='light']) #local-search-results::-webkit-scrollbar-thumb{
+    background: rgba(255,255,255,.16); border-radius: 4px;
+  }
+  html[data-theme='light'] .search-dialog{
+    top: 9vh; left: 12px; right: 12px; margin: 0;
+    width: auto; height: auto; max-height: 74vh; border-radius: 20px;
+  }
+}
