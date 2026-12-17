@@ -459,9 +459,66 @@ document.addEventListener('pjax:error', (e) => {
 .afx-root button.mini:hover{
   background:rgba(168,85,247,.16)!important;
   border-color:rgba(168,85,247,.5)!important}
+/* 分段控件 / 灯区小格 / 灯带预设：同一套玻璃底。
+   它们原本是实心描边小方块，和面板的真玻璃放一起像贴纸，这里统一成「玻璃块 + 顶缘高光」。
+   底下没塞 canvas：这类元素 26~40px 高，折射看不出来，毛玻璃就够，也省一层绘制。 */
+.afx-root .modes button,
+.afx-root .tgts button,
+.afx-root #awEffects button,
+.afx-root .bpick button,
+.afx-root .zchip{
+  background:rgba(255,255,255,.07)!important;
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 22px -18px #000!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);
+  backdrop-filter:blur(10px) saturate(1.2)}
+.afx-root .modes button:hover:not(:disabled),
+.afx-root .tgts button:hover:not(:disabled):not([aria-pressed="true"]),
+.afx-root #awEffects button:hover:not(:disabled),
+.afx-root .bpick button:hover,
+.afx-root .zchip:hover{
+  background:rgba(255,255,255,.13)!important;
+  border-color:rgba(255,255,255,.3)!important}
+/* 选中态：紫玻璃，代替原来的实心紫渐变 */
+.afx-root .modes button[aria-pressed="true"],
+.afx-root .tgts button[aria-pressed="true"],
+.afx-root #awEffects button[aria-pressed="true"],
+.afx-root .bpick button[aria-pressed="true"]{
+  color:#fff!important;
+  background:rgba(168,85,247,.24)!important;
+  border-color:rgba(185,139,251,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),
+    0 0 20px -9px rgba(185,139,251,.95)!important}
+/* 灯区小格 11 枚排成一排，选中的若整块填紫会连成一条紫墙，也压掉里面的色点。
+   这里只给玻璃底 + 紫环，亮度仍由那枚小圆点表达。 */
+.afx-root .zchip.on{
+  color:#fff!important;
+  background:rgba(255,255,255,.1)!important;
+  border-color:rgba(185,139,251,.62)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),
+    0 0 0 1px rgba(185,139,251,.35),0 0 16px -8px rgba(185,139,251,.85)!important}
+/* 关灯档保留红色语义，但同样走玻璃 */
+.afx-root .modes button[data-mode="off"][aria-pressed="true"]{
+  color:#fecaca!important;
+  background:rgba(248,113,113,.2)!important;
+  border-color:rgba(248,113,113,.55)!important}
 .afx-root input[type=checkbox]{accent-color:#a855f7; width:13px; height:13px;
   vertical-align:-2px; cursor:pointer}
-.afx-root .afx-gl.afx-dock-glass{border-radius:16px!important}</style><script id="lb-data" type="application/json">{"menu":[{"label":"主页","href":"/","icon":"home"},{"label":"灯控","href":"","icon":"bulb","children":[{"label":"网页版","href":"/alienfx-deck/","icon":"earth"},{"label":"mac 版","href":"/light/","icon":"keyboard"}]},{"label":"加入我们","href":"","icon":"users","children":[{"label":"QQ群","href":"/img/qq.png","icon":""},{"label":"公众号","href":"/img/gzh.jpg","icon":""},{"label":"Github","href":"https://github.com/rockjesus","icon":""},{"label":"Gitee","href":"https://gitee.com/rockjesus","icon":""}]},{"label":"打赏","href":"","icon":"gift","children":[{"label":"微信","href":"/img/wx.png","icon":""},{"label":"支付宝","href":"/img/zfb.png","icon":""},{"label":"赞赏","href":"/img/zsm.png","icon":"qrcode"}]},{"label":"安装","href":"/img/az.jpg","icon":"download"},{"label":"黑果小兵","href":"https://blog.daliansky.net/","icon":"heart"},{"label":"元宇宙","href":"","icon":"planet","children":[{"label":"Sandbox","href":"https://www.sandbox.game/","icon":"cloud"},{"label":"Decentraland","href":"https://decentraland.org/","icon":""},{"label":"画板","href":"https://weavesilk.com/","icon":""},{"label":"游戏","href":"https://www.yikm.net/","icon":""},{"label":"钢琴","href":"https://www.autopiano.cn/","icon":"keyboard"},{"label":"地图","href":"https://cybermap.kaspersky.com/","icon":"map"},{"label":"SpaceX","href":"https://www.spacex.com/","icon":"rocket"},{"label":"NASA","href":"https://www.nasa.gov/multimedia/nasatv/index.html#public","icon":"earth"},{"label":"监控","href":"https://www.skylinewebcams.com/","icon":"camera"}]},{"label":"留言/社交","href":"","icon":"sms","children":[{"label":"留言板","href":"/messageboard/","icon":"sms"},{"label":"Chat","href":"https://gitter.im/Alienware-hackintosh/community","icon":""},{"label":"抖音","href":"/img/dou.png","icon":""},{"label":"视频号","href":"/img/sph.jpg","icon":""},{"label":"电影","href":"/img/dy.jpg","icon":""}]}],"valine":{"appId":"RLc30HWPtO9O8AP4i2uMDedp-gzGzoHsz","appKey":"2FWO8VTCwsA1gY7DQMBiJDvY","serverURLs":""},"isPost":true}</script><script>(function () {
+.afx-root .afx-gl.afx-dock-glass{border-radius:16px!important}
+/* 手机端（≤700px）不挂 canvas：十张卡各一块 WebGL 太贵，改用同一套配色的 CSS 毛玻璃 */
+.afx-root .card.afx-gl-css{
+  /* 外壳已经是半透黑，卡再压黑一档就成了「洞」；这里改成比外壳更亮的一层白雾 */
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.045))!important;
+  border-color:rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 40px -32px #000!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  backdrop-filter:blur(18px) saturate(1.2)}
+.afx-root .afx-gl-pill-css .lb-pill-host{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);
+  backdrop-filter:blur(12px) saturate(1.2)}</style><script id="lb-data" type="application/json">{"menu":[{"label":"主页","href":"/","icon":"home"},{"label":"灯控","href":"","icon":"bulb","children":[{"label":"网页版","href":"/alienfx-deck/","icon":"earth"},{"label":"mac 版","href":"/light/","icon":"keyboard"}]},{"label":"加入我们","href":"","icon":"users","children":[{"label":"QQ群","href":"/img/qq.png","icon":""},{"label":"公众号","href":"/img/gzh.jpg","icon":""},{"label":"Github","href":"https://github.com/rockjesus","icon":""},{"label":"Gitee","href":"https://gitee.com/rockjesus","icon":""}]},{"label":"打赏","href":"","icon":"gift","children":[{"label":"微信","href":"/img/wx.png","icon":""},{"label":"支付宝","href":"/img/zfb.png","icon":""},{"label":"赞赏","href":"/img/zsm.png","icon":"qrcode"}]},{"label":"安装","href":"/img/az.jpg","icon":"download"},{"label":"黑果小兵","href":"https://blog.daliansky.net/","icon":"heart"},{"label":"元宇宙","href":"","icon":"planet","children":[{"label":"Sandbox","href":"https://www.sandbox.game/","icon":"cloud"},{"label":"Decentraland","href":"https://decentraland.org/","icon":""},{"label":"画板","href":"https://weavesilk.com/","icon":""},{"label":"游戏","href":"https://www.yikm.net/","icon":""},{"label":"钢琴","href":"https://www.autopiano.cn/","icon":"keyboard"},{"label":"地图","href":"https://cybermap.kaspersky.com/","icon":"map"},{"label":"SpaceX","href":"https://www.spacex.com/","icon":"rocket"},{"label":"NASA","href":"https://www.nasa.gov/multimedia/nasatv/index.html#public","icon":"earth"},{"label":"监控","href":"https://www.skylinewebcams.com/","icon":"camera"}]},{"label":"留言/社交","href":"","icon":"sms","children":[{"label":"留言板","href":"/messageboard/","icon":"sms"},{"label":"Chat","href":"https://gitter.im/Alienware-hackintosh/community","icon":""},{"label":"抖音","href":"/img/dou.png","icon":""},{"label":"视频号","href":"/img/sph.jpg","icon":""},{"label":"电影","href":"/img/dy.jpg","icon":""}]}],"valine":{"appId":"RLc30HWPtO9O8AP4i2uMDedp-gzGzoHsz","appKey":"2FWO8VTCwsA1gY7DQMBiJDvY","serverURLs":""},"isPost":true}</script><script>(function () {
   var tries = 0, MAX = 3;
   addEventListener("error", function (e) {
     var t = e.target;
@@ -473,4 +530,4 @@ document.addEventListener('pjax:error', (e) => {
     s.src = t.src + (t.src.indexOf("?") > -1 ? "&" : "?") + "r=" + tries + "-" + Date.now();
     document.body.appendChild(s);
   }, true);
-})();</script><script type="module" src="/leibox-islands/islands.js?v=6003483308"></script></body></html>
+})();</script><script type="module" src="/leibox-islands/islands.js?v=b533c4829e"></script></body></html>
