@@ -43,4 +43,7 @@
 - 折叠区（`<details>`）里的帧间隔 / 节奏同理垫胶囊，但 `details` 关着时子孙没有尺寸，
   改成监听 `toggle`、展开那一刻再挂载并量一次（`requestAnimationFrame` + 240ms 各补量一次，
   避开展开过渡）。`data-lb-glass` 兜重复挂载，反复开合不会叠层。
+- 小按钮（`.rowact button` / `button.mini`）、数值胶囊（`.val.chip`）、勾选框走 CSS 玻璃：
+  20~28px 高的元素看不出折射，用毛玻璃 + 顶缘高光 + 深投更实在，也省掉一堆 canvas。
+  这些规则要 `!important`，因为文章片段的 `<style>` 在 `<body>` 里、天然晚于 `<head>`。
 - 任一组件渲染失败时，小岛自行移除，原主题内容照旧。

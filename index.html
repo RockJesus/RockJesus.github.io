@@ -58,7 +58,7 @@
   isHome: true,
   isHighlightShrink: false,
   isToc: false,
-  postUpdate: '2026-12-17 16:59:42'
+  postUpdate: '2026-12-17 17:17:34'
 }</script><noscript><style type="text/css">
   #nav {
     opacity: 1
@@ -307,6 +307,22 @@ document.addEventListener('pjax:error', (e) => {
 /* 基色 / 亮度这一整组控件：底下垫一条小胶囊玻璃，色轮、滑块、色块都还在原位 */
 .afx-root .afx-gl-pill{position:relative;isolation:isolate}
 .afx-root .lb-pill-host{position:absolute;z-index:-1;pointer-events:none;border-radius:999px}
+/* 小按钮 / 数值胶囊 / 勾选行：同一套玻璃语言。这类元素只有 20~28px 高，
+   折射本来也看不出来，所以用毛玻璃 + 顶缘高光 + 深投，和面板的观感对齐 */
+.afx-root .rowact button,
+.afx-root button.mini,
+.afx-root .val.chip{
+  background:rgba(255,255,255,.09)!important;
+  border-color:rgba(255,255,255,.19)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 10px 22px -18px #000!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.25);
+  backdrop-filter:blur(12px) saturate(1.25)}
+.afx-root .rowact button:hover,
+.afx-root button.mini:hover{
+  background:rgba(168,85,247,.16)!important;
+  border-color:rgba(168,85,247,.5)!important}
+.afx-root input[type=checkbox]{accent-color:#a855f7; width:13px; height:13px;
+  vertical-align:-2px; cursor:pointer}
 .afx-root .afx-gl.afx-dock-glass{border-radius:16px!important}</style><script id="lb-data" type="application/json">{"menu":[{"label":"主页","href":"/","icon":"home"},{"label":"灯控","href":"","icon":"bulb","children":[{"label":"网页版","href":"/alienfx-deck/","icon":"earth"},{"label":"mac 版","href":"/light/","icon":"keyboard"}]},{"label":"加入我们","href":"","icon":"users","children":[{"label":"QQ群","href":"/img/qq.png","icon":""},{"label":"公众号","href":"/img/gzh.jpg","icon":""},{"label":"Github","href":"https://github.com/rockjesus","icon":""},{"label":"Gitee","href":"https://gitee.com/rockjesus","icon":""}]},{"label":"打赏","href":"","icon":"gift","children":[{"label":"微信","href":"/img/wx.png","icon":""},{"label":"支付宝","href":"/img/zfb.png","icon":""},{"label":"赞赏","href":"/img/zsm.png","icon":"qrcode"}]},{"label":"安装","href":"/img/az.jpg","icon":"download"},{"label":"黑果小兵","href":"https://blog.daliansky.net/","icon":"heart"},{"label":"元宇宙","href":"","icon":"planet","children":[{"label":"Sandbox","href":"https://www.sandbox.game/","icon":"cloud"},{"label":"Decentraland","href":"https://decentraland.org/","icon":""},{"label":"画板","href":"https://weavesilk.com/","icon":""},{"label":"游戏","href":"https://www.yikm.net/","icon":""},{"label":"钢琴","href":"https://www.autopiano.cn/","icon":"keyboard"},{"label":"地图","href":"https://cybermap.kaspersky.com/","icon":"map"},{"label":"SpaceX","href":"https://www.spacex.com/","icon":"rocket"},{"label":"NASA","href":"https://www.nasa.gov/multimedia/nasatv/index.html#public","icon":"earth"},{"label":"监控","href":"https://www.skylinewebcams.com/","icon":"camera"}]},{"label":"留言/社交","href":"","icon":"sms","children":[{"label":"留言板","href":"/messageboard/","icon":"sms"},{"label":"Chat","href":"https://gitter.im/Alienware-hackintosh/community","icon":""},{"label":"抖音","href":"/img/dou.png","icon":""},{"label":"视频号","href":"/img/sph.jpg","icon":""},{"label":"电影","href":"/img/dy.jpg","icon":""}]}],"valine":{"appId":"RLc30HWPtO9O8AP4i2uMDedp-gzGzoHsz","appKey":"2FWO8VTCwsA1gY7DQMBiJDvY","serverURLs":""},"isPost":false}</script><script>(function () {
   var tries = 0, MAX = 3;
   addEventListener("error", function (e) {
