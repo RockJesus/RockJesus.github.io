@@ -1,19 +1,31 @@
 # LeiBox 玻璃小岛（islands.js）
 
-两处液态玻璃 UI，组件实现来自 LeiBox 的 `liquid-glass`（MIT，上游 bilalgursen/liquid-glass），
+三处液态玻璃 UI，组件实现来自 LeiBox 的 `liquid-glass`（MIT，上游 bilalgursen/liquid-glass），
 站点侧只负责喂数据与挂载：
 
 | 位置 | 组件 | 挂载点 | 数据来源 |
 |---|---|---|---|
-| 顶栏导航 | GlassCard + GlassButton | `layout/includes/header/nav.pug` → `.lb-nav-host` | `source/_data/leibox_islands.yml` 的 `nav` |
-| 评论区 | GlassCard + GlassButton | `layout/includes/third-party/comments/index.pug` → `.lb-comment-host` | 静态文案 + 锚点跳 `#post-comment` |
+| 顶栏主菜单 | GlassCard | `layout/includes/header/nav.pug` → `.lb-nav-host` | `_config.butterfly.yml` 的 `menu`（一级项在条上，二级项进玻璃下拉） |
+| 移动端抽屉菜单 | GlassCard | `layout/includes/sidebar.pug` → `.lb-mobile-host` | 同上，一份数据两处渲染 |
+| 评论区 | GlassCard + GlassButton | `layout/includes/third-party/comments/index.pug` → `.lb-comment-host` | Valine/LeanCloud REST：本篇条数 + 全站条数 + 最新一条；仅文章页挂载 |
 
-玻璃统一用**透明深色**档：`material="clear"` + `tint≈0.26` + `optics.tintColor=#07070f`，
-再把宿主底色兜底成 `rgba(7,7,15,.34)`，避免组件自带的白底 fallback 在亮背景上发白。
+玻璃统一用**透明深色**档：`material="clear"` + `optics.tintColor=#07070f`，
+顶栏与下拉为了压住亮封面用更高 tint（0.42 / 0.5），评论卡保持 0.26。
+宿主底色兜底成 `rgba(7,7,15,.34)`，避免组件自带的白底 fallback 在亮背景上发白。
 
+几个实现约束（踩过）：
+
+- 顶栏 `#menus` 自带 `backdrop-filter`，会给 `position: fixed` 的后代造一个新包含块，
+  下拉因此改成相对宿主的 `position: absolute`，并做右侧越界回收。
+- 玻璃菜单挂载成功后才给 `html` 加 `.lb-nav-on`，用它收起主题原本那排菜单；
+  组件没挂上时原菜单照旧（渐进增强）。
+- 菜单图标只有 `svg:名字` 能进玻璃（shadow DOM 里用不了 FontAwesome），其余退化成圆点。
 - 每个小岛挂在自己的 shadow root 内，样式与主题 CSS 互不影响；Tailwind 产物随 bundle 内联。
+  `dist/tw-min.css` 由 `islands/tw-min.css` 单独裁剪（`@import "tailwindcss" source(none)` +
+  只 `@source` 小岛源码和 liquid-glass 目录），比整站那份小 44 KB。
 - bundle 由 `leibox-site/islands/build.mjs`（esbuild，React 19 + Tailwind v4）产出：
   `cd leibox-site && node islands/build.mjs`，然后拷到 `static/leibox-islands/islands.js`。
+  改了 `main.jsx` 用到的 class 要重跑一次 `tailwindcss -i islands/tw-min.css -o dist/tw-min.css --minify`。
 - 不能放进 `source/`：压缩 JS 里的 CSS 字面量含整行 `---` 与 `{{`，会让 Hexo 的 front-matter
   和 Nunjucks 解析崩掉。所以放 `static/`，由 CI 的 `Copy LeiBox islands bundle` 步骤拷进 `public/`。
-- 任一组件渲染失败时，小岛自行移除，原主题内容照旧（渐进增强）。
+- 任一组件渲染失败时，小岛自行移除，原主题内容照旧。
