@@ -147,6 +147,8 @@ const __lsBoot = () => {
               }
 
               let matchContent = dataContent.substring(start, end)
+              // 摘要里经常夹着代码块边界（/* ====、*/、##），看着像报错，先清掉连续符号
+              matchContent = matchContent.replace(/[/*#~=`|]{2,}/g, ' ').replace(/\s+/g, ' ').trim()
 
               // highlight all keywords
               keywords.forEach(keyword => {
@@ -179,6 +181,22 @@ const __lsBoot = () => {
 
   searchClickFn()
   searchClickFnOnce()
+
+  // Ctrl/⌘ + K 唤起搜索（只绑一次，pjax 切换后不重复）
+  if (!window.__rjSearchHotkey) {
+    window.__rjSearchHotkey = true
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault()
+        var dlg = document.querySelector('#local-search .search-dialog')
+        if (dlg && btf.isHidden(dlg)) {
+          openSearch()
+          var inp = document.querySelector('.local-search-box--input')
+          if (inp) setTimeout(function () { inp.focus() }, 120)
+        } else closeSearch()
+      }
+    })
+  }
 
   // pjax
   window.addEventListener('pjax:complete', () => {

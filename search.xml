@@ -116,130 +116,6 @@ N 卡支持范围：只支持 10x0 系列及以下，16x0 &#x2F; 20x0 系列无�
 ]]></content>
   </entry>
   <entry>
-    <title>AW 17 R4 笔记本双显卡 MacOS</title>
-    <url>/cn/</url>
-    <content><![CDATA[
-
-https://bbs.pcbeta.com/viewthread-1761528-1-1.html
-
-
-https://bbs.pcbeta.com/viewthread-1797200-1-1.html
-
-
-配置Alienware 17 R4bios版本1.2.4CPU:Intel i7-7700hq显卡:Intel HD630 &#x2F; Nvidia GeForce GT 1060内存:16g硬盘:Sandisk m.2 256G &#x2F;希捷 1T （添加nvme sm961 256g）声卡：alc298网卡：killer e2500 (wifi 更换为dw1560-bcm94352z )
-
-
-成功驱动「HD630+nvidia 1060双显卡」声卡网卡，满足日常使用（双显卡模式请看第二部分）
-
-
-第一部分（核显模式）
-
-只能在win10下fn+f7以核显模式启动 ，独显模式启动会黑屏 使用情况
-
-hotpatch屏蔽NVIDIA 1060 （优点节能省电低温）
-
-原生驱动I7-7700HQ 核显 HD630 （外接hdmi显示器无信号，内屏连接hd630输出正常，thunderbolt&#x2F;dp未测试）
-
-声卡ALC298也叫ALC3266（自制applealc已上传github layoutid&#x3D;11 精简版下载请看2楼） （笔记本自带2.1声道，左右扬声器声音正常无破音，低音炮安装boom2后低音正常并且提高了整体最大音量，内置mic正常，外接耳机声音极小（2楼已修复），外接mic未测试）
-
-网卡Killer E2500 （有线正常，killer-wifi无解，自配小米usb wifi正常使用
-
-电池驱动 （电量信息显示正确）
-
-USB 3.0 (两个usb口正常，type-c测试看2楼)
-
-蓝牙&#x2F;摄像头正常使用 （蓝牙开关无法关闭，2楼已修复）
-
-ALIENFX灯光正常，键盘&#x2F;触摸板使用正常 （键盘和logo灯光保持win下配置好的颜色，   触摸板bios&#x3D;auto时无光，bios开启touchpad backlight可常亮，不会自动熄灭，2楼更新解决方案）
-
-cpu 15档变频，睡眠能睡醒不来，黑屏但有光 （2楼已修复）
-
-核显版本CLOVER文件分享 CLOVERhd630 (适合不需要hdmi的同学&amp;安装时使用)
-
-第二部分 （双显卡模式&amp;单独显模式） 特别感谢@【解】小天
-
-使用前提：安装webdriver （补充一点安装完重启前要删除hotpatch屏蔽独显的ssdt或直接覆盖下面附件）
-此配置config兼容两种启动方式
-
-A：win10下fn+f7 以核显启动-双显卡模式（个人推荐 长期更新双显版本CLOVERhd630+1060 适合需要hdmi的同学使用）原生驱动I7-7700HQ HD630 &#x2F; webdriver 驱动nvidia 1060 （外接hdmi显示器连接1060视频输出正常，hdmi声音不出声（已修复），内屏连接hd630输出正常，HDMI热拔插正常，thunderbolt未测试）
-
-B：win10下fn+f7 以独显启动-单独显模式 （单独显版本CLOVER+1060 适合需要hdmi的同学使用）HD630貌似被屏蔽 &#x2F; webdriver 驱动nvidia 1060 （外接hdmi显示器和内屏连接1060视频输出正常，有个问题插着hdmi启动会黑屏，不插hdmi启动正常（bios legacy option rom&#x3D;enable 解决此问题），HDMI热拔插正常，hdmi声音不出声（已修复），thunderbolt&#x2F;dp未测试）
-
-声卡 网卡 电池 USB 蓝牙&#x2F;摄像头 ALIENFX灯光 睡眠 cpu变频 （和第一部分相同）
-两部分三种启动方式优缺点自行斟酌
-
-
-2楼
-
-10&#x2F;7更新 亮度保存
-10&#x2F;8更新 耳机&#x2F;睡醒无声修复 ALCPlugFix-master 感谢@darkhandz
-10&#x2F;10更新 解决关机重启问题
-10&#x2F;11更新 自己制作的 applealc for alc298 (alc3266) 已经上传applealc github，你也可以到https://github.com/vit9696/AppleALC 这里自行下载编译 layoutid&#x3D;11
-10&#x2F;16更新 优化核显版本
-10&#x2F;31 更新
-
-添加蓝牙注入（解决蓝牙开关问题）
-添加 lpc 注入（kabylake 到底需不需要加载 lpc？）
-自行删除 fakesmc 下蓝牙和 lpc 条目，以后可以无痛更新 fakesmc 了
-
-11&#x2F;1更新 终于能睡醒了！适用于睡醒黑屏的情况 （删除clover里edid注入相关选项）
-11&#x2F;6更新 安卓手机做wifi网卡 HoRNDIS
-11&#x2F;7更新 双显模式 睡眠完美 解决睡醒黑屏&amp;无声 （前提要使用10&#x2F;8耳机补丁）更新clover&amp;kexts版本，替换了新的hwp驱动方法精简优化设置，仿冒facetimehd摄像头等 （用核显版本的同学自行添加屏蔽独显补丁）
-11&#x2F;9更新 仿冒白苹果鼠标 （自行修改info下的pidvid为你的鼠标id，注意十六进制转十进制）
-11&#x2F;10更新 SSDT-PCIALL-Rockjesus 显示所有pci设备信息 适合双显卡版本，可注入声显卡id (clover设置删除相关选项，并勾选injectnvidia)，其他机型可自行参考修改
-11&#x2F;13更新 修复雷电usb-c口支持热拔插 https://bbs.pcbeta.com/viewthread-1769978-1-1.html
-1&#x2F;27更新 增加nvme sm961 256g 替换wifi dw1560（bcm94352z）无线蓝牙完美更新clover&#x2F;驱动&#x2F;优化等
-
-附上KBLFB edp&#x2F;hdmi补丁：com.apple.driver.AppleIntelKBLGraphicsFramebuffer00000800 02000000 9800000000000800 00040000 980000000-edp
-
-
-com.apple.driver.AppleIntelKBLGraphicsFramebuffer01050900 00040000 8701000001050900 00080000 870100001-hdmi
-
-10&#x2F;24更新 修复hdmi声音输出
-
-clover美化贴:https://bbs.pcbeta.com/viewthread-1725492-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1724405-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1770623-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1766401-1-1.html声卡帖子：https://bbs.pcbeta.com/viewthread-1729541-1-1.html鼠标主题：https://bbs.pcbeta.com/viewthread-1766401-1-1.html
-
-PS： mac下修改键盘灯方法 https://bbs.pcbeta.com/viewthread-1780839-1-1.html
-更新10.13.4后发现不用屏蔽独显了，也不需修改或添加edid文件，睡眠完美，又省了两步，不错！
-推荐软件boom2或者boom3d
-bios设置：raid on 改为ahci secure boot 关闭 touchpad backlight改为on （可选）
-10&#x2F;18测试雷电口&#x2F;type-c可正常使用，热拔插ok，但睡醒后会挂
-Q1：cpu必须使用这个VoodooTSCSync.kext才能正常使用，否则进入系统响应超慢，请问这个问题有解吗？ Q2: hdmi声音至今未搞定（已修复） Q3: 未驱动硬件 image
-问题多多不够完美，要完善的地方还有很多，慢慢更新吧 寻找机油一起研究 QQ群: 308469644
-
-clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>AlienFX 灯控台：用浏览器点亮整台 Alienware</title>
     <url>/alienfx-deck/</url>
     <content><![CDATA[
@@ -251,7 +127,7 @@ clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU
     WebHID
     Chrome / Edge · 需点一次授权
     
-    v4.11.0
+    v4.11.1
   
   
 
@@ -1457,6 +1333,130 @@ KEY 05
     var min = (!wide || wide.matches) && (top  nh / 2 && r.bottom ]]></content>
   </entry>
   <entry>
+    <title>AW 17 R4 笔记本双显卡 MacOS</title>
+    <url>/cn/</url>
+    <content><![CDATA[
+
+https://bbs.pcbeta.com/viewthread-1761528-1-1.html
+
+
+https://bbs.pcbeta.com/viewthread-1797200-1-1.html
+
+
+配置Alienware 17 R4bios版本1.2.4CPU:Intel i7-7700hq显卡:Intel HD630 &#x2F; Nvidia GeForce GT 1060内存:16g硬盘:Sandisk m.2 256G &#x2F;希捷 1T （添加nvme sm961 256g）声卡：alc298网卡：killer e2500 (wifi 更换为dw1560-bcm94352z )
+
+
+成功驱动「HD630+nvidia 1060双显卡」声卡网卡，满足日常使用（双显卡模式请看第二部分）
+
+
+第一部分（核显模式）
+
+只能在win10下fn+f7以核显模式启动 ，独显模式启动会黑屏 使用情况
+
+hotpatch屏蔽NVIDIA 1060 （优点节能省电低温）
+
+原生驱动I7-7700HQ 核显 HD630 （外接hdmi显示器无信号，内屏连接hd630输出正常，thunderbolt&#x2F;dp未测试）
+
+声卡ALC298也叫ALC3266（自制applealc已上传github layoutid&#x3D;11 精简版下载请看2楼） （笔记本自带2.1声道，左右扬声器声音正常无破音，低音炮安装boom2后低音正常并且提高了整体最大音量，内置mic正常，外接耳机声音极小（2楼已修复），外接mic未测试）
+
+网卡Killer E2500 （有线正常，killer-wifi无解，自配小米usb wifi正常使用
+
+电池驱动 （电量信息显示正确）
+
+USB 3.0 (两个usb口正常，type-c测试看2楼)
+
+蓝牙&#x2F;摄像头正常使用 （蓝牙开关无法关闭，2楼已修复）
+
+ALIENFX灯光正常，键盘&#x2F;触摸板使用正常 （键盘和logo灯光保持win下配置好的颜色，   触摸板bios&#x3D;auto时无光，bios开启touchpad backlight可常亮，不会自动熄灭，2楼更新解决方案）
+
+cpu 15档变频，睡眠能睡醒不来，黑屏但有光 （2楼已修复）
+
+核显版本CLOVER文件分享 CLOVERhd630 (适合不需要hdmi的同学&amp;安装时使用)
+
+第二部分 （双显卡模式&amp;单独显模式） 特别感谢@【解】小天
+
+使用前提：安装webdriver （补充一点安装完重启前要删除hotpatch屏蔽独显的ssdt或直接覆盖下面附件）
+此配置config兼容两种启动方式
+
+A：win10下fn+f7 以核显启动-双显卡模式（个人推荐 长期更新双显版本CLOVERhd630+1060 适合需要hdmi的同学使用）原生驱动I7-7700HQ HD630 &#x2F; webdriver 驱动nvidia 1060 （外接hdmi显示器连接1060视频输出正常，hdmi声音不出声（已修复），内屏连接hd630输出正常，HDMI热拔插正常，thunderbolt未测试）
+
+B：win10下fn+f7 以独显启动-单独显模式 （单独显版本CLOVER+1060 适合需要hdmi的同学使用）HD630貌似被屏蔽 &#x2F; webdriver 驱动nvidia 1060 （外接hdmi显示器和内屏连接1060视频输出正常，有个问题插着hdmi启动会黑屏，不插hdmi启动正常（bios legacy option rom&#x3D;enable 解决此问题），HDMI热拔插正常，hdmi声音不出声（已修复），thunderbolt&#x2F;dp未测试）
+
+声卡 网卡 电池 USB 蓝牙&#x2F;摄像头 ALIENFX灯光 睡眠 cpu变频 （和第一部分相同）
+两部分三种启动方式优缺点自行斟酌
+
+
+2楼
+
+10&#x2F;7更新 亮度保存
+10&#x2F;8更新 耳机&#x2F;睡醒无声修复 ALCPlugFix-master 感谢@darkhandz
+10&#x2F;10更新 解决关机重启问题
+10&#x2F;11更新 自己制作的 applealc for alc298 (alc3266) 已经上传applealc github，你也可以到https://github.com/vit9696/AppleALC 这里自行下载编译 layoutid&#x3D;11
+10&#x2F;16更新 优化核显版本
+10&#x2F;31 更新
+
+添加蓝牙注入（解决蓝牙开关问题）
+添加 lpc 注入（kabylake 到底需不需要加载 lpc？）
+自行删除 fakesmc 下蓝牙和 lpc 条目，以后可以无痛更新 fakesmc 了
+
+11&#x2F;1更新 终于能睡醒了！适用于睡醒黑屏的情况 （删除clover里edid注入相关选项）
+11&#x2F;6更新 安卓手机做wifi网卡 HoRNDIS
+11&#x2F;7更新 双显模式 睡眠完美 解决睡醒黑屏&amp;无声 （前提要使用10&#x2F;8耳机补丁）更新clover&amp;kexts版本，替换了新的hwp驱动方法精简优化设置，仿冒facetimehd摄像头等 （用核显版本的同学自行添加屏蔽独显补丁）
+11&#x2F;9更新 仿冒白苹果鼠标 （自行修改info下的pidvid为你的鼠标id，注意十六进制转十进制）
+11&#x2F;10更新 SSDT-PCIALL-Rockjesus 显示所有pci设备信息 适合双显卡版本，可注入声显卡id (clover设置删除相关选项，并勾选injectnvidia)，其他机型可自行参考修改
+11&#x2F;13更新 修复雷电usb-c口支持热拔插 https://bbs.pcbeta.com/viewthread-1769978-1-1.html
+1&#x2F;27更新 增加nvme sm961 256g 替换wifi dw1560（bcm94352z）无线蓝牙完美更新clover&#x2F;驱动&#x2F;优化等
+
+附上KBLFB edp&#x2F;hdmi补丁：com.apple.driver.AppleIntelKBLGraphicsFramebuffer00000800 02000000 9800000000000800 00040000 980000000-edp
+
+
+com.apple.driver.AppleIntelKBLGraphicsFramebuffer01050900 00040000 8701000001050900 00080000 870100001-hdmi
+
+10&#x2F;24更新 修复hdmi声音输出
+
+clover美化贴:https://bbs.pcbeta.com/viewthread-1725492-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1724405-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1770623-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1766401-1-1.html声卡帖子：https://bbs.pcbeta.com/viewthread-1729541-1-1.html鼠标主题：https://bbs.pcbeta.com/viewthread-1766401-1-1.html
+
+PS： mac下修改键盘灯方法 https://bbs.pcbeta.com/viewthread-1780839-1-1.html
+更新10.13.4后发现不用屏蔽独显了，也不需修改或添加edid文件，睡眠完美，又省了两步，不错！
+推荐软件boom2或者boom3d
+bios设置：raid on 改为ahci secure boot 关闭 touchpad backlight改为on （可选）
+10&#x2F;18测试雷电口&#x2F;type-c可正常使用，热拔插ok，但睡醒后会挂
+Q1：cpu必须使用这个VoodooTSCSync.kext才能正常使用，否则进入系统响应超慢，请问这个问题有解吗？ Q2: hdmi声音至今未搞定（已修复） Q3: 未驱动硬件 image
+问题多多不够完美，要完善的地方还有很多，慢慢更新吧 寻找机油一起研究 QQ群: 308469644
+
+clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>AW 17 R4 DUAL-GPU MacOS</title>
     <url>/en/</url>
     <content><![CDATA[
@@ -1520,6 +1520,95 @@ Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F
 
 
 Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
+    <title>一行patch驱动NVIDIA HDMI声音</title>
+    <url>/hdmi/</url>
+    <content><![CDATA[成功测试硬件
+Alienware 17 R4alc298 英特尔HD 630和Nvidia GeForce GT 1060
+
+
+测试环境10.13.6 ，9系10系n卡可做参考，当webdriver更新10.14后应该同理
+
+
+
+
+原帖地址：WhateverGreen&#x2F;FAQ.GeForce.en.md at master · acidanthera&#x2F;WhateverGreen · GitHub按照这里的操作确实可行，但是只讲到修改dsdt来显示被隐藏的hdmi声音HDAU设备，下面讲到如何通过hotpatch显示设备和驱动设备
+
+#hotpatch驱动方法：
+
+
+win下到设备管理器-声音-nvidia hdmi-记录硬件id和bios硬件位置例如我的硬件id为：厂商id&#x3D;0x10de  设备id&#x3D;0x10f1 （这里注意是硬件id不要记录成codecid）bios硬件位置为：_SB&#x2F;PCI0&#x2F;PEG0&#x2F;PEGP
+
+
+
+
+
+mac下需要安装对应版本webdriver来驱动独显，外接显示器视频正常输出，但系统检测不到hdmi声音hdau硬件设备
+
+
+
+
+
+hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios硬件位置，和我一样的就不用改了，直接放到clover-acpi-patched里面*我没有做原帖里面的第二步，因为在我的ssdt里搜索到了相同代码，无需操作，你的如果不行的话参考原帖尝试第二步修改
+
+
+
+
+
+
+改名使ssdt生效打开config.plist-acpi-patches添加改名补丁：Comment：_PRT to XPRT in Device peg0Find:5F505254Replace:58505254tgtbridge:50454730如果和我的硬件位置不一样，参考下图修改,这步完成之后如果重启应该就可以看到hdmi声音设备了
+
+
+
+
+
+
+
+终于可以看到硬件了，那下一步就是驱动了，我的alc298 使用applealc驱动，但是驱动不了hdmi声音，这里给出临时解决方案：利用voodoohda驱动hdmi声音，并且和applealc互不影响。打开voodoohda模版的info.plist  注意这里修改为你的硬件ID&#x3D;0x设备id+厂商id和我一样的就不用改了，直接放到clover-kext-other里面完工！重启进入mac测试你的hdmi声音吧
+
+
+
+
+
+待完善使用applealc来驱动hdmi声音，持续测试中。。。
+
+
+模版下载：n卡hdmi声音模版   （最新方法看下面）
+
+
+
+最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
@@ -1670,95 +1759,6 @@ MQTT 一直连不上 — 应用会给出具体原因（端口拒绝、认证失�
 下载 Parallels Desktop 安装，支持 BootCamp，无需再单独装 Win，直接开启硬盘上的 Win 虚拟机。
 进入 Win 虚拟机后，点右上角 USB，挂载 aw1517 键盘 LED 设备到虚拟机里（这里查找你的键盘 LED 灯设备，我的是 aw1517）。
 打开 AWCC 等修改软件即可开始调整背景灯。
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
-    <title>一行patch驱动NVIDIA HDMI声音</title>
-    <url>/hdmi/</url>
-    <content><![CDATA[成功测试硬件
-Alienware 17 R4alc298 英特尔HD 630和Nvidia GeForce GT 1060
-
-
-测试环境10.13.6 ，9系10系n卡可做参考，当webdriver更新10.14后应该同理
-
-
-
-
-原帖地址：WhateverGreen&#x2F;FAQ.GeForce.en.md at master · acidanthera&#x2F;WhateverGreen · GitHub按照这里的操作确实可行，但是只讲到修改dsdt来显示被隐藏的hdmi声音HDAU设备，下面讲到如何通过hotpatch显示设备和驱动设备
-
-#hotpatch驱动方法：
-
-
-win下到设备管理器-声音-nvidia hdmi-记录硬件id和bios硬件位置例如我的硬件id为：厂商id&#x3D;0x10de  设备id&#x3D;0x10f1 （这里注意是硬件id不要记录成codecid）bios硬件位置为：_SB&#x2F;PCI0&#x2F;PEG0&#x2F;PEGP
-
-
-
-
-
-mac下需要安装对应版本webdriver来驱动独显，外接显示器视频正常输出，但系统检测不到hdmi声音hdau硬件设备
-
-
-
-
-
-hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios硬件位置，和我一样的就不用改了，直接放到clover-acpi-patched里面*我没有做原帖里面的第二步，因为在我的ssdt里搜索到了相同代码，无需操作，你的如果不行的话参考原帖尝试第二步修改
-
-
-
-
-
-
-改名使ssdt生效打开config.plist-acpi-patches添加改名补丁：Comment：_PRT to XPRT in Device peg0Find:5F505254Replace:58505254tgtbridge:50454730如果和我的硬件位置不一样，参考下图修改,这步完成之后如果重启应该就可以看到hdmi声音设备了
-
-
-
-
-
-
-
-终于可以看到硬件了，那下一步就是驱动了，我的alc298 使用applealc驱动，但是驱动不了hdmi声音，这里给出临时解决方案：利用voodoohda驱动hdmi声音，并且和applealc互不影响。打开voodoohda模版的info.plist  注意这里修改为你的硬件ID&#x3D;0x设备id+厂商id和我一样的就不用改了，直接放到clover-kext-other里面完工！重启进入mac测试你的hdmi声音吧
-
-
-
-
-
-待完善使用applealc来驱动hdmi声音，持续测试中。。。
-
-
-模版下载：n卡hdmi声音模版   （最新方法看下面）
-
-
-
-最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 

@@ -1758,3 +1758,168 @@ html[data-theme='light'] #article-container .rj-mb-chip:hover{
   #article-container .rj-mb-stats{ grid-template-columns: 1fr 1fr; gap: 8px; }
   #article-container .rj-mb-stat b{ font-size: 1.28rem; }
 }
+
+/* ============================================================
+   28. 归档页对比度 + 404 页动作区（2026-12-18）
+   归档页的外壳比文章页浅一档（.7 vs .76），亮星云透进来后标题发灰，
+   这里对齐到 .76 并把标题提到 .94；404 页原来只有一行英文副标题，
+   补一组玻璃按钮和提示。
+   ============================================================ */
+html:not([data-theme='light']) #archive{
+  background: rgba(9, 11, 19, .76);
+}
+html:not([data-theme='light']) .article-sort-item-title{
+  color: rgba(238, 242, 255, .94);
+}
+html:not([data-theme='light']) .article-sort-item-time,
+html:not([data-theme='light']) .article-sort-item-time .post-meta-date-created{
+  color: rgba(214, 222, 245, .68);
+}
+
+.error-actions{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 18px;
+}
+.error-actions .error-btn{
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: .85rem;
+  color: rgba(226, 232, 255, .88) !important;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  text-decoration: none !important;
+  transition: background .25s ease, border-color .25s ease, transform .25s ease;
+}
+.error-actions .error-btn:hover{
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, .1);
+  border-color: rgba(255, 255, 255, .2);
+}
+.error-actions .error-btn.is-primary{
+  color: #f6f2ff !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, .55), rgba(59, 130, 246, .45));
+  border-color: rgba(196, 181, 253, .38);
+}
+.error-actions .error-btn.is-primary:hover{
+  background: linear-gradient(135deg, rgba(139, 92, 246, .72), rgba(59, 130, 246, .6));
+}
+.error-hint{
+  margin-top: 12px;
+  font-size: .78rem;
+  letter-spacing: .01em;
+  color: rgba(206, 214, 238, .55);
+}
+html[data-theme='light'] .error-actions .error-btn{
+  color: rgba(30, 40, 68, .88) !important;
+  background: rgba(255, 255, 255, .62);
+  border-color: rgba(16, 24, 48, .1);
+}
+html[data-theme='light'] .error-hint{ color: rgba(48, 58, 88, .55); }
+
+@media screen and (max-width: 768px){
+  .error-actions{ margin-top: 14px; gap: 6px; }
+  .error-actions .error-btn{ padding: 7px 13px; font-size: .8rem; }
+}
+
+/* 404 主卡：主题的 .cardHover 在这里是直角硬边，补成玻璃岛 */
+#body-wrap.error404 .error-content{
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, .1) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .05) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.2) brightness(.94);
+  backdrop-filter: blur(24px) saturate(1.2) brightness(.94);
+}
+#body-wrap.error404 .error-content .error-img img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#body-wrap.error404 .error_title{
+  color: rgba(246, 242, 255, .97);
+  letter-spacing: -.02em;
+}
+.error-actions .error-btn.is-primary{
+  background: linear-gradient(135deg, rgba(167, 139, 250, .82), rgba(96, 165, 250, .6)) !important;
+  border-color: rgba(214, 202, 255, .45) !important;
+  box-shadow: 0 8px 22px rgba(99, 102, 241, .28);
+}
+.error-hint .is-mobile{ display: none; }
+@media screen and (max-width: 768px){
+  .error-hint .is-desktop{ display: none; }
+  .error-hint .is-mobile{ display: inline; }
+  #body-wrap.error404 .error-content{ border-radius: 18px !important; }
+}
+
+/* 404 手机端：主题把 .error-content 钉死 500px，加了动作区后提示被卡片底边裁掉，
+   改成图固定高 + 信息区自适应。 */
+@media screen and (max-width: 768px){
+  #body-wrap.error404 .error-content{
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  #body-wrap.error404 .error-content .error-img{
+    height: 190px !important;
+  }
+  #body-wrap.error404 .error-content .error-info{
+    height: auto !important;
+    padding: 8px 14px 16px;
+  }
+  #body-wrap.error404 .error_title{
+    margin-top: 0 !important;
+    font-size: 5.6em !important;
+    line-height: 1.1;
+  }
+  #body-wrap.error404 .error_subtitle{
+    font-size: .95rem;
+    line-height: 1.65;
+  }
+}
+
+/* 主题里 .error_subtitle 是 -3em 上移（配合原来 9em 的巨大 404 做叠字），
+   本站字体与字号一变就压到 404 上，这里改成正常间距。 */
+#body-wrap.error404 .error_subtitle{
+  margin-top: 10px !important;
+  -webkit-line-clamp: 3;
+}
+
+/* 404 桌面端：卡片原来是固定 360px 高，加了副标题间距和动作区后就被裁掉，
+   改成图/信息两栏自适应高度，再加多少内容都不会溢出。 */
+@media screen and (min-width: 769px){
+  #body-wrap.error404 .error-content{
+    display: flex;
+    align-items: stretch;
+    height: auto !important;
+    min-height: 340px;
+  }
+  #body-wrap.error404 .error-content .error-img{
+    width: 50%;
+    height: auto !important;
+    min-height: 340px;
+  }
+  #body-wrap.error404 .error-content .error-info{
+    width: 50%;
+    height: auto !important;
+    padding: 40px 30px 34px;
+  }
+  #body-wrap.error404 .error_title{
+    font-size: 6.4em !important;
+    line-height: 1 !important;
+    margin: 0 0 2px !important;
+  }
+  #body-wrap.error404 .error_subtitle{
+    font-size: 1.02em !important;
+    line-height: 1.7;
+    max-width: 22em;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+#body-wrap.error404 .error_subtitle{ text-wrap: balance; max-width: 26em !important; }
