@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>RockJesus</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://rockjesus.cn/</id>
+  <link href="https://rockjesus.cn/" rel="alternate"/>
+  <link href="https://rockjesus.cn/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, RockJesus</rights>
+  <subtitle>外星人黑苹果系统 👽 Apple MacOS by RockJesus</subtitle>
+  <title>Alienware Hackintosh</title>
+  <updated>2026-12-02T15:40:00.000Z</updated>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/alienfx-deck/</id>
+    <link href="https://rockjesus.cn/alienfx-deck/"/>
+    <published>2026-12-02T15:40:00.000Z</published>
+    <summary>不装软件、不装驱动，Chrome 里直接和 Alienware 的灯控芯片对话：笔记本、台式机、显示器、键盘、鼠标，9 种 AlienFX 协议族自动识别。</summary>
+    <title>AlienFX 灯控台：用浏览器点亮整台 Alienware</title>
+    <updated>2026-12-02T15:40:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/ah/</id>
+    <link href="https://rockjesus.cn/ah/"/>
+    <published>2021-10-07T05:48:25.000Z</published>
+    <summary>Alienware 全系黑苹果的 Clover / OpenCore 引导与驱动合集，按机型整理 EFI 下载与更新记录。</summary>
+    <title>外星人黑苹果clover/opencore收集 alienware hackintosh clover/opencore collection</title>
+    <updated>2022-11-03T10:55:54.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/cn/</id>
+    <link href="https://rockjesus.cn/cn/"/>
+    <published>2021-10-06T05:48:26.000Z</published>
+    <summary>Alienware 17 R4（i7-7700HQ + HD630 / GTX 1060）双显卡黑苹果实录：BIOS 设置、驱动取舍与踩坑记录。</summary>
+    <title>AW 17 R4 笔记本双显卡 MacOS</title>
+    <updated>2022-11-03T13:47:54.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/en/</id>
+    <link href="https://rockjesus.cn/en/"/>
+    <published>2021-10-06T05:48:25.000Z</published>
+    <summary>Running macOS Mojave on an Alienware 17 R4 with dual GPUs — hardware list, BIOS settings and the tweaks that made it stable.</summary>
+    <title>AW 17 R4 DUAL-GPU MacOS</title>
+    <updated>2022-11-03T13:48:07.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/oc/</id>
+    <link href="https://rockjesus.cn/oc/"/>
+    <published>2021-09-11T05:48:25.000Z</published>
+    <summary>Alienware 风格的 OpenCore 开机主题 v3，适用 OC 0.6.5 及以上，替换 Resources 文件夹即可。</summary>
+    <title>外星人黑苹果opencore主题 Alienware-Opencore-Theme</title>
+    <updated>2022-11-03T10:56:21.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/alc/</id>
+    <link href="https://rockjesus.cn/alc/"/>
+    <published>2019-01-11T05:48:31.000Z</published>
+    <summary>三星 NT550P7C 上的 ALC269VC 2.1 声道：前面板扬声器加后置低音炮，从 VoodooHDA 换到 AppleALC 的完整配置过程。</summary>
+    <title>终于驱动了笔记本ALC269VC的低音炮</title>
+    <updated>2022-11-03T10:55:58.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/hdmi/</id>
+    <link href="https://rockjesus.cn/hdmi/"/>
+    <published>2019-01-11T05:48:30.000Z</published>
+    <summary>Alienware 17 R4 / ALC298 上，用一行 patch 让 NVIDIA 显卡的 HDMI 输出带上声音，附测试环境与可复用改法。</summary>
+    <title>一行patch驱动NVIDIA HDMI声音</title>
+    <updated>2022-11-03T10:56:08.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/mouse/</id>
+    <link href="https://rockjesus.cn/mouse/"/>
+    <published>2019-01-11T05:48:29.000Z</published>
+    <summary>移植自 Windows 的 Alienware 动态鼠标主题，mac 与 win 两版打包下载，附安装方法。</summary>
+    <title>【Alienware】MAC动 态 鼠 标 主 题</title>
+    <updated>2022-11-03T10:56:15.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/qa/</id>
+    <link href="https://rockjesus.cn/qa/"/>
+    <published>2019-01-11T05:48:28.000Z</published>
+    <summary>黑苹果常见五国与开机报错的处理笔记，从 Busy Timeout、kextd wait 一路排到 Clover 版本更新。</summary>
+    <title>
+      <![CDATA[五国/日常问题集合Q&A]]>
+    </title>
+    <updated>2022-11-03T10:56:24.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/tb/</id>
+    <link href="https://rockjesus.cn/tb/"/>
+    <published>2019-01-11T05:48:27.000Z</published>
+    <summary>Alienware 17 R4 的 JHL6340 雷电 3 控制器在 macOS 下实现热拔插的 SSDT 与端口配置。</summary>
+    <title>Mac雷电3 type-c 热拔插支持</title>
+    <updated>2022-11-03T10:56:27.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/light/</id>
+    <link href="https://rockjesus.cn/light/"/>
+    <published>2019-01-11T05:48:26.000Z</published>
+    <summary>不需要 kext、不关 SIP、也不进 Win 虚拟机，在菜单栏用原生 macOS 工具 AlienMAC 直接控制 17 R4 键盘四区与整机 13 个灯区。</summary>
+    <title>macOS 下修改外星人键盘背光：AlienMAC 原生灯控（17 R4）</title>
+    <updated>2026-11-26T18:34:18.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <id>https://rockjesus.cn/theme/</id>
+    <link href="https://rockjesus.cn/theme/"/>
+    <published>2019-01-11T05:48:25.000Z</published>
+    <summary>Clover 1920×1080 高清开机动画主题合集，含 awmanhd、awhd、yoona 等多套，解压即用。</summary>
+    <title>CLOVER高清开机动画主题</title>
+    <updated>2022-11-03T10:56:31.000Z</updated>
+  </entry>
+</feed>

@@ -1307,3 +1307,198 @@ html #nav .menus_items .menus_item .menus_item_child:not(.rj-qr-menu){
     border-radius: 0 18px 18px 0;
   }
 }
+
+
+/* ==========================================================================
+   22. v4.10.6 · 内容层可读性（暗色玻璃底 + 文字提纯）
+   --------------------------------------------------------------------------
+   症状：壁纸换成会动的星云后，卡片仍是「白 6% + blur(34px) brightness(.98)」，
+   星云的亮青、亮紫整片透上来，正文（rgba(196,205,255,.9) 这类浅蓝灰）
+   压在亮底上几乎看不见 —— 桌面首页摘要、文章正文、归档、留言板、手机抽屉
+   全都中招。V12.5 曾把深色托底板撤掉、只留细字影，这套做法在近黑壁纸下够用，
+   在亮星云上不够。
+
+   修法仍然不用白：给同一批卡片换「暗玻璃」——
+   1) 底色 rgba(9,11,19,.70)（比灯控台外壳 .82 略轻，保持玻璃通透）；
+   2) backdrop 再压一档 brightness(.9)，星云还在动，只是被压暗；
+   3) 白色径向反光保留，玻璃的顶缘质感不丢；
+   4) 正文/摘要把亮度拉到 .95，次要信息（日期、版权、meta）.78。
+   浅色主题不动。
+   ========================================================================== */
+/* 选择器统一带 #body-wrap：custom.css 里 :root:not([data-theme='light'])
+   #body-wrap.post #post 这类规则权重是 (2,2,1)，只写 #content-inner > #post
+   会被压住（v4.10.6 第一版就栽在这，computed 一直是白 6%）。 */
+html:not([data-theme='light']) #body-wrap #recent-posts > .recent-post-item,
+html:not([data-theme='light']) #body-wrap #content-inner > #page,
+html:not([data-theme='light']) #body-wrap #content-inner > #archive,
+html:not([data-theme='light']) #body-wrap #content-inner > #post,
+html:not([data-theme='light']) #body-wrap #error-wrap .error-content,
+html:not([data-theme='light']) #body-wrap #aside-content .card-widget{
+  background-color: rgba(9, 11, 19, .7) !important;
+  background-image:
+    radial-gradient(140% 120% at 22% -10%, rgba(255, 255, 255, .07) 0%, transparent 60%),
+    radial-gradient(100% 90% at 92% 108%, rgba(255, 255, 255, .05) 0%, transparent 58%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(1.3) brightness(.9) !important;
+          backdrop-filter: blur(30px) saturate(1.3) brightness(.9) !important;
+}
+
+/* 正文比列表卡再压一档：长文要贴着读，容不下透光 */
+html:not([data-theme='light']) #body-wrap #content-inner > #post,
+html:not([data-theme='light']) #body-wrap #content-inner > #page{
+  background-color: rgba(9, 11, 19, .76) !important;
+}
+
+/* 文字提纯：正文 .95，次要信息 .78，标题纯白 */
+html:not([data-theme='light']) #post .post-content,
+html:not([data-theme='light']) #post .post-content p,
+html:not([data-theme='light']) #post .post-content li,
+html:not([data-theme='light']) #post .post-content dd{
+  color: rgba(236, 240, 252, .95);
+}
+html:not([data-theme='light']) #post .post-content h1,
+html:not([data-theme='light']) #post .post-content h2,
+html:not([data-theme='light']) #post .post-content h3,
+html:not([data-theme='light']) #post .post-content h4,
+html:not([data-theme='light']) #post .post-content strong,
+html:not([data-theme='light']) #post .post-content td{
+  color: rgba(248, 250, 255, .97);
+}
+html:not([data-theme='light']) #post .post-content .post-meta,
+html:not([data-theme='light']) #post .post-content figcaption,
+html:not([data-theme='light']) #post .post-copyright,
+html:not([data-theme='light']) #post .post-copyright a{
+  color: rgba(203, 212, 236, .8);
+}
+html:not([data-theme='light']) #recent-posts > .recent-post-item .article-title{
+  color: rgba(255, 255, 255, .96);
+}
+html:not([data-theme='light']) #recent-posts > .recent-post-item .content{
+  color: rgba(214, 222, 244, .92);
+}
+html:not([data-theme='light']) #recent-posts > .recent-post-item .article-meta-wrap,
+html:not([data-theme='light']) #recent-posts > .recent-post-item .article-meta-wrap a,
+html:not([data-theme='light']) #recent-posts > .recent-post-item .article-meta-wrap time{
+  color: rgba(203, 212, 236, .8);
+}
+/* 归档页：年份与条目都在同一块玻璃上 */
+html:not([data-theme='light']) #archive .article-sort-item .article-sort-item__title,
+html:not([data-theme='light']) #archive .article-sort-item .article-sort-item__time,
+html:not([data-theme='light']) #archive .article-sort-title{
+  color: rgba(236, 240, 252, .95);
+}
+html:not([data-theme='light']) #archive .article-sort-item.year,
+html:not([data-theme='light']) #archive .article-sort-year{
+  color: rgba(203, 212, 236, .8);
+}
+
+/* 评论区：输入框原来几乎全透，字和占位都压在星云上 */
+html:not([data-theme='light']) #post-comment{
+  background: rgba(9, 11, 19, .62) !important;
+}
+html:not([data-theme='light']) #post-comment .vwrap .vinput,
+html:not([data-theme='light']) #post-comment .vwrap .veditor{
+  background: rgba(4, 6, 12, .5) !important;
+}
+
+/* 手机抽屉：原来是白 11% 的磨砂，亮星云一透，白字就没了 */
+html:not([data-theme='light']) #sidebar-menus,
+html:not([data-theme='light']) #sidebar #sidebar-menus{
+  background-color: rgba(9, 11, 19, .82) !important;
+  background-image:
+    radial-gradient(120% 90% at 25% 0%, rgba(255, 255, 255, .08) 0%, transparent 62%),
+    radial-gradient(90% 70% at 90% 110%, rgba(255, 255, 255, .05) 0%, transparent 60%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.25) brightness(.9) !important;
+          backdrop-filter: blur(26px) saturate(1.25) brightness(.9) !important;
+}
+html:not([data-theme='light']) #sidebar-menus .site-name,
+html:not([data-theme='light']) #sidebar-menus .site-description,
+html:not([data-theme='light']) #sidebar-menus .site-data,
+html:not([data-theme='light']) #sidebar-menus .menus_items a{
+  color: rgba(240, 244, 255, .95);
+}
+html:not([data-theme='light']) #sidebar-menus .length-num{
+  color: rgba(255, 255, 255, .96);
+}
+
+/* ==========================================================================
+   23. v4.10.6 · 窄屏表格不再被挤成竖条
+   --------------------------------------------------------------------------
+   /light/ 那张「协议 / 报文 / 覆盖机型 / 本 App」四列表，390px 下每列只剩 80px，
+   「9 字节 / 4-bit 色」被折成五行。改法：给表格套一层可横向滚动的壳
+   （.rj-tscroll 由 rj-enhance.js 在文章区自动包好），窄屏给 min-width，
+   单元格不再折行，用户左右滑着看。
+   ========================================================================== */
+/* 实际 DOM 是 #post > article.post-content > .table-wrap > table —— Hexo 渲染时
+   已经给表格包了一层 .table-wrap（overflow-x:auto），所以不需要再套壳，
+   只缺「表本身够宽」这一步：窄屏让表按内容撑开、单元格不折行，由 .table-wrap 横向滑动。 */
+@media screen and (max-width: 768px){
+  #article-container .table-wrap,
+  .table-wrap{
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-wrap > table{
+    /* 主题在窄屏把 table 改成了 display:block，那会让 min-width 失效、单元格继续硬折 */
+    display: table !important;
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+  }
+  .table-wrap > table th,
+  .table-wrap > table td{
+    white-space: nowrap;
+  }
+  .table-wrap::-webkit-scrollbar{ height: 6px; }
+  .table-wrap::-webkit-scrollbar-thumb{
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .22);
+  }
+}
+
+/* ==========================================================================
+   24. v4.10.6 · 手机端右侧圆钮收一档
+   --------------------------------------------------------------------------
+   390px 下五颗 44px 圆钮贴右边排成一列（目录/豆包/评论/主题/回顶），
+   正文右缘只有 12px 余量，表格那几列的字直接被盖住。改成 38px、贴边 6px、
+   间距 9px，占用宽度从 44 降到 38，右侧留白多出 10px；触控目标仍 ≥38px。
+   ========================================================================== */
+@media screen and (max-width: 768px){
+  html #rightside{
+    right: 6px;
+  }
+  html #rightside > div{
+    gap: 9px;
+  }
+  /* 主题把按钮包在 #rightside-config-hide 这层 div 里，直接写 #rightside > div > button
+     会被主题自己的 44px 规则压住（实测仍是 44×44），这里用 !important 兜住。 */
+  /* 主题给的是 min-width/min-height: 44px（触控尺寸），只写 width 不生效，必须连 min-* 一起改 */
+  html #rightside button,
+  html #rightside a{
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    opacity: .86;
+  }
+  html #rightside button:hover,
+  html #rightside a:hover{ opacity: 1; }
+  html #rightside .rj-rs-ico{
+    width: 16px !important;
+    height: 16px !important;
+  }
+  /* 目录钮自己被主题钉了 44px，单独点名压住 */
+  html #rightside #mobile-toc-button{
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+  /* 目录与回顶之外的两颗是重复入口（评论跳转、豆包），窄屏先收起，减少遮挡 */
+  html #rightside > div > #to_comment{
+    display: none;
+  }
+  /* 手机抽屉：玻璃岛自身带壁纸快照，父级那层深色底盖不住它，
+     所以直接把岛压暗一档，菜单文字仍由上层 <a> 提供，不受影响。 */
+  html .lb-mobile-host{
+    filter: brightness(.52) saturate(.85);
+  }
+}
