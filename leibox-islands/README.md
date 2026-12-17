@@ -40,4 +40,7 @@
 - 色轮与滑块不是整组盖玻璃，而是量出「标签之后那排控件」的外框，在下面垫一条小胶囊
   （`PILL_GLASS` 0.42 / blur 12）。`dock` 压成 `is-min` 时会藏掉色块，胶囊几何靠
   `MutationObserver` 监听 `dock` 的 class 变化重算，窗口 resize 也重算。
+- 折叠区（`<details>`）里的帧间隔 / 节奏同理垫胶囊，但 `details` 关着时子孙没有尺寸，
+  改成监听 `toggle`、展开那一刻再挂载并量一次（`requestAnimationFrame` + 240ms 各补量一次，
+  避开展开过渡）。`data-lb-glass` 兜重复挂载，反复开合不会叠层。
 - 任一组件渲染失败时，小岛自行移除，原主题内容照旧。
