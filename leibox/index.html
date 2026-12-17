@@ -22,18 +22,32 @@ html{background:#06060a}body{margin:0}
 <div id="boot">正在装载组件清单…</div>
 <a id="back" href="/" title="回到 rockjesus.cn 首页">← 返回首页</a>
 <script type="module">
-  import("./dist/app.js").catch((e) => {
-    const b = document.getElementById("boot");
-    if (b) b.textContent = "加载失败：" + e.message;
+  // GitHub Pages 偶发 503。失败的模块在模块图里会被记住，同一页面内重试无效，
+  // 所以入口挂了就整页重载（带自增计数，最多 3 次），第 4 次才报错。
+  const bootEl = () => document.getElementById("boot");
+  const KEY = "leibox.bootRetry";
+  import("./dist/app.js").catch((err) => {
+    const n = Number(sessionStorage.getItem(KEY) || 0);
+    const b = bootEl();
+    if (n < 3) {
+      sessionStorage.setItem(KEY, String(n + 1));
+      if (b) b.textContent = "网络抖动，正在重新加载（" + (n + 1) + "/3）…";
+      setTimeout(() => location.replace(location.pathname + "?r=" + Date.now()), 900);
+    } else {
+      sessionStorage.removeItem(KEY);
+      if (b) b.textContent = "加载失败：" + err.message + "（请刷新页面重试）";
+    }
   });
+
   const tick = setInterval(() => {
     if (!document.querySelector(".rail")) return;
     clearInterval(tick);
-    const b = document.getElementById("boot");
+    sessionStorage.removeItem(KEY);
+    const b = bootEl();
     if (b) { b.style.opacity = "0"; setTimeout(() => b.remove(), 400); }
   }, 120);
   setTimeout(() => {
-    const b = document.getElementById("boot");
+    const b = bootEl();
     if (b && !document.querySelector(".rail")) b.textContent = "组件包较大，仍在加载…（超过 30 秒无响应请刷新）";
   }, 9000);
 </script>
