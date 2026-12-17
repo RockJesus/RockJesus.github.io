@@ -1,4 +1,4 @@
-window.addEventListener('load', () => {
+const __lsBoot = () => {
   let loadFlag = false
   let dataObj = []
   const $searchMask = document.getElementById('search-mask')
@@ -185,4 +185,10 @@ window.addEventListener('load', () => {
     !btf.isHidden($searchMask) && closeSearch()
     searchClickFn()
   })
-})
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', __lsBoot, { once: true })
+} else {
+  __lsBoot()
+}
