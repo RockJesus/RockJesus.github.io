@@ -426,7 +426,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (isExpand) return
         let parent = currentActive.parentNode
 
-        for (; !parent.matches('.toc'); parent = parent.parentNode) {
+        // 2026-12-17 修：某些标题在目录里没有对应锚点时，parentNode 一路走到 document，
+        // 而 document 没有 matches()，滚动时抛 "parent.matches is not a function"。
+        // 加上 nodeType 判断，走到非元素节点就停，TOC 高亮降级为不标记父级。
+        for (; parent && parent.nodeType === 1 && !parent.matches('.toc'); parent = parent.parentNode) {
           if (parent.matches('li')) parent.classList.add('active')
         }
       }
