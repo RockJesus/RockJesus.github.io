@@ -1,13 +1,14 @@
 # LeiBox 玻璃小岛（islands.js）
 
-三处液态玻璃 UI，组件实现来自 LeiBox 的 `liquid-glass`（MIT，上游 bilalgursen/liquid-glass），
-站点侧只负责喂数据与挂载：
+液态玻璃 UI，组件实现来自 LeiBox 的 `liquid-glass`（MIT，上游 bilalgursen/liquid-glass），
+站点侧只负责喂数据与挂载。前三处是全站常驻小岛，第四处只作用于灯控台页：
 
 | 位置 | 组件 | 挂载点 | 数据来源 |
 |---|---|---|---|
 | 顶栏主菜单 | GlassCard | `layout/includes/header/nav.pug` → `.lb-nav-host` | `_config.butterfly.yml` 的 `menu`（一级项在条上，二级项进玻璃下拉） |
 | 移动端抽屉菜单 | GlassCard | `layout/includes/sidebar.pug` → `.lb-mobile-host` | 同上，一份数据两处渲染 |
 | 评论区 | GlassCard + GlassButton | `layout/includes/third-party/comments/index.pug` → `.lb-comment-host` | Valine/LeanCloud REST：本篇条数 + 全站条数 + 最新一条；仅文章页挂载 |
+| 灯控台面板 | GlassCard（垫在结构下面） | `/alienfx-deck/` 的 `.dock` 与 10 个 `.card` | 无数据，纯视觉层；`main.jsx` 的 `glassifyPanels()` 运行时插入 `.lb-panel-host` |
 
 玻璃统一用**透明深色**档：`material="clear"` + `optics.tintColor=#07070f`，
 顶栏与下拉为了压住亮封面用更高 tint（0.42 / 0.5），评论卡保持 0.26。
@@ -28,4 +29,12 @@
   改了 `main.jsx` 用到的 class 要重跑一次 `tailwindcss -i islands/tw-min.css -o dist/tw-min.css --minify`。
 - 不能放进 `source/`：压缩 JS 里的 CSS 字面量含整行 `---` 与 `{{`，会让 Hexo 的 front-matter
   和 Nunjucks 解析崩掉。所以放 `static/`，由 CI 的 `Copy LeiBox islands bundle` 步骤拷进 `public/`。
+- 灯控台那层是"垫底"而非"替换"：`.lb-panel-host` 作为第一个子节点插进去，
+  `absolute inset:0 / z-index:-1 / pointer-events:none`，父级加 `isolation:isolate` 才不会钻到页面背景后面；
+  同时把父级自己的 `background / border-color / box-shadow / backdrop-filter` 让出来（`.afx-gl`），
+  控件、事件、tab 切换逻辑一律不动。
+- 玻璃圆角必须在宿主上写成实数再从组件继承：`GlassCard` 挂在 shadow root 的容器里，
+  `border-radius:inherit` 会落到那个无圆角的容器上，表现为直角（踩过）。
+- 吸顶条 tint 用 0.86 / blur 36：0.6~0.72 时文章大标题会从玻璃后透出来像叠字；内容卡 0.72 / blur 18。
+  `baseGlass(tint, blur)` 的 blur 曾经只改签名没接进对象字面量，导致恒为 10px（踩过）。
 - 任一组件渲染失败时，小岛自行移除，原主题内容照旧。
