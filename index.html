@@ -58,7 +58,7 @@
   isHome: true,
   isHighlightShrink: false,
   isToc: false,
-  postUpdate: '2026-12-17 09:07:15'
+  postUpdate: '2026-12-17 09:14:18'
 }</script><noscript><style type="text/css">
   #nav {
     opacity: 1
@@ -295,4 +295,16 @@ document.addEventListener('pjax:error', (e) => {
 .lb-featured-host{display:block;width:100%;margin:.4rem 0 1.2rem}
 .lb-featured-host[data-lb-mounted]{min-height:0}
 .lb-comment-host{max-width:820px;margin:1.6rem auto 0}
-@media screen and (max-width:768px){.lb-nav-host{display:none}}</style><script id="lb-data" type="application/json">{"nav":[{"label":"灯控台","href":"/alienfx-deck/"},{"label":"安装","href":"/img/az.jpg"},{"label":"留言板","href":"/messageboard/"}],"featured":[{"title":"AlienFX 灯控台：用浏览器点亮整台 Alienware","href":"/alienfx-deck/","cover":"/img/alienfx-deck-cover.webp","excerpt":"不装软件、不装驱动，Chrome 里直接和 Alienware 的灯控芯片对话：笔记本、台式机、显示器、键盘、鼠标，9 种 Al","date":"2026-12","category":""},{"title":"外星人黑苹果clover/opencore收集 alienware hackintosh clover/opencore collection","href":"/ah/","cover":"/img/alienwarewb-poster.webp","excerpt":"Alienware 全系黑苹果的 Clover / OpenCore 引导与驱动合集，按机型整理 EFI 下载与更新记录。","date":"2021-10","category":""},{"title":"AW 17 R4 笔记本双显卡 MacOS","href":"/cn/","cover":"/img/alienwareb2-poster.webp","excerpt":"Alienware 17 R4（i7-7700HQ + HD630 / GTX 1060）双显卡黑苹果实录：BIOS 设置、驱动","date":"2021-10","category":""}]}</script><script type="module" src="/leibox-islands/islands.js?v=4c13ca5f92"></script></body></html>
+@media screen and (max-width:768px){.lb-nav-host{display:none}}</style><script id="lb-data" type="application/json">{"nav":[{"label":"灯控台","href":"/alienfx-deck/"},{"label":"安装","href":"/img/az.jpg"},{"label":"留言板","href":"/messageboard/"}],"featured":[{"title":"AlienFX 灯控台：用浏览器点亮整台 Alienware","href":"/alienfx-deck/","cover":"/img/alienfx-deck-cover.webp","excerpt":"不装软件、不装驱动，Chrome 里直接和 Alienware 的灯控芯片对话：笔记本、台式机、显示器、键盘、鼠标，9 种 Al","date":"2026-12","category":""},{"title":"外星人黑苹果clover/opencore收集 alienware hackintosh clover/opencore collection","href":"/ah/","cover":"/img/alienwarewb-poster.webp","excerpt":"Alienware 全系黑苹果的 Clover / OpenCore 引导与驱动合集，按机型整理 EFI 下载与更新记录。","date":"2021-10","category":""},{"title":"AW 17 R4 笔记本双显卡 MacOS","href":"/cn/","cover":"/img/alienwareb2-poster.webp","excerpt":"Alienware 17 R4（i7-7700HQ + HD630 / GTX 1060）双显卡黑苹果实录：BIOS 设置、驱动","date":"2021-10","category":""}]}</script><script>(function () {
+  var tries = 0, MAX = 3;
+  addEventListener("error", function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== "SCRIPT" || !/islands\.js/.test(t.src || "")) return;
+    if (tries >= MAX) return;
+    tries++;
+    var s = document.createElement("script");
+    s.type = "module";
+    s.src = t.src + (t.src.indexOf("?") > -1 ? "&" : "?") + "r=" + tries + "-" + Date.now();
+    document.body.appendChild(s);
+  }, true);
+})();</script><script type="module" src="/leibox-islands/islands.js?v=4c13ca5f92"></script></body></html>

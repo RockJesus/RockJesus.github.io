@@ -380,4 +380,16 @@ document.addEventListener('pjax:error', (e) => {
 .lb-featured-host{display:block;width:100%;margin:.4rem 0 1.2rem}
 .lb-featured-host[data-lb-mounted]{min-height:0}
 .lb-comment-host{max-width:820px;margin:1.6rem auto 0}
-@media screen and (max-width:768px){.lb-nav-host{display:none}}</style><script id="lb-data" type="application/json">{"nav":[{"label":"灯控台","href":"/alienfx-deck/"},{"label":"安装","href":"/img/az.jpg"},{"label":"留言板","href":"/messageboard/"}],"featured":[]}</script><script type="module" src="/leibox-islands/islands.js?v=4c13ca5f92"></script></body></html>
+@media screen and (max-width:768px){.lb-nav-host{display:none}}</style><script id="lb-data" type="application/json">{"nav":[{"label":"灯控台","href":"/alienfx-deck/"},{"label":"安装","href":"/img/az.jpg"},{"label":"留言板","href":"/messageboard/"}],"featured":[]}</script><script>(function () {
+  var tries = 0, MAX = 3;
+  addEventListener("error", function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== "SCRIPT" || !/islands\.js/.test(t.src || "")) return;
+    if (tries >= MAX) return;
+    tries++;
+    var s = document.createElement("script");
+    s.type = "module";
+    s.src = t.src + (t.src.indexOf("?") > -1 ? "&" : "?") + "r=" + tries + "-" + Date.now();
+    document.body.appendChild(s);
+  }, true);
+})();</script><script type="module" src="/leibox-islands/islands.js?v=4c13ca5f92"></script></body></html>
