@@ -37,4 +37,7 @@
   `border-radius:inherit` 会落到那个无圆角的容器上，表现为直角（踩过）。
 - 吸顶条 tint 用 0.86 / blur 36：0.6~0.72 时文章大标题会从玻璃后透出来像叠字；内容卡 0.72 / blur 18。
   `baseGlass(tint, blur)` 的 blur 曾经只改签名没接进对象字面量，导致恒为 10px（踩过）。
+- 色轮与滑块不是整组盖玻璃，而是量出「标签之后那排控件」的外框，在下面垫一条小胶囊
+  （`PILL_GLASS` 0.42 / blur 12）。`dock` 压成 `is-min` 时会藏掉色块，胶囊几何靠
+  `MutationObserver` 监听 `dock` 的 class 变化重算，窗口 resize 也重算。
 - 任一组件渲染失败时，小岛自行移除，原主题内容照旧。
