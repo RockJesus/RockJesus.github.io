@@ -1600,3 +1600,161 @@ html:not([data-theme='light']) #local-search .local-search-result-cls{
     width: auto; height: auto; max-height: 74vh; border-radius: 20px;
   }
 }
+
+/* ============================================================
+   27. 留言板 · 联系人改成玻璃卡（2026-12-18）
+   原来是一面 20 个彩色胶囊按钮 + shields 徽章，压在深色玻璃上像
+   一堆外挂件。改成三块：社群网格、资源 chips、数据条，
+   与关于页同一套语言（发丝边 + 微反光 + 悬停抬 2px）。
+   ============================================================ */
+#article-container .rj-mb-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(198px, 1fr));
+  gap: 10px;
+  margin: 14px 0 26px;
+}
+#article-container .rj-mb-grid--three{ grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+#article-container .rj-mb-tile{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .055);
+  border: 1px solid rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  text-decoration: none !important;
+  transition:
+    transform .28s cubic-bezier(.22, 1, .36, 1),
+    background .3s ease,
+    border-color .3s ease,
+    box-shadow .35s ease;
+}
+#article-container .rj-mb-tile i{
+  font-size: 18px;
+  line-height: 1;
+  color: rgba(214, 222, 245, .72);
+  transition: color .3s ease;
+}
+#article-container .rj-mb-tile b{
+  font-size: .95rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: rgba(233, 238, 252, .96);
+}
+#article-container .rj-mb-tile span{
+  font-size: .78rem;
+  line-height: 1.55;
+  color: rgba(206, 214, 238, .62);
+}
+#article-container .rj-mb-tile:hover{
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, .09);
+  border-color: rgba(255, 255, 255, .18);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, .28),
+    inset 0 0 24px rgba(255, 255, 255, .06);
+}
+#article-container .rj-mb-tile:hover i{ color: #c4b5fd; }
+
+#article-container .rj-mb-chips{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 26px;
+}
+#article-container .rj-mb-chip{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: .82rem;
+  line-height: 1.2;
+  color: rgba(214, 222, 245, .86) !important;
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid rgba(255, 255, 255, .09);
+  text-decoration: none !important;
+  transition: background .25s ease, border-color .25s ease, transform .25s ease, color .25s ease;
+}
+#article-container .rj-mb-chip i{ font-size: .85em; opacity: .8; }
+#article-container .rj-mb-chip:hover{
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, .09);
+  border-color: rgba(255, 255, 255, .17);
+  color: #fff !important;
+}
+
+#article-container .rj-mb-stats{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+#article-container .rj-mb-stat{
+  display: block;
+  padding: 16px 12px 14px;
+  border-radius: 16px;
+  text-align: center;
+  text-decoration: none !important;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  transition: background .28s ease, border-color .28s ease, transform .28s ease;
+}
+#article-container .rj-mb-stat b{
+  display: block;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: rgba(240, 244, 255, .98);
+  font-variant-numeric: tabular-nums;
+}
+#article-container .rj-mb-stat--text b{ font-size: 1.06rem; letter-spacing: .02em; }
+#article-container .rj-mb-stat span{
+  display: block;
+  margin-top: 4px;
+  font-size: .7rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(206, 214, 238, .55);
+}
+#article-container .rj-mb-stat:hover{
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, .085);
+  border-color: rgba(255, 255, 255, .17);
+}
+
+/* 浅色主题：同样是玻璃，只是换成白雾底 */
+html[data-theme='light'] #article-container .rj-mb-tile,
+html[data-theme='light'] #article-container .rj-mb-stat{
+  background: rgba(255, 255, 255, .62);
+  border-color: rgba(16, 24, 48, .09);
+}
+html[data-theme='light'] #article-container .rj-mb-tile i{ color: rgba(38, 48, 78, .6); }
+html[data-theme='light'] #article-container .rj-mb-tile b,
+html[data-theme='light'] #article-container .rj-mb-stat b{ color: rgba(18, 24, 42, .95); }
+html[data-theme='light'] #article-container .rj-mb-tile span,
+html[data-theme='light'] #article-container .rj-mb-stat span{ color: rgba(48, 58, 88, .62); }
+html[data-theme='light'] #article-container .rj-mb-chip{
+  background: rgba(255, 255, 255, .6);
+  border-color: rgba(16, 24, 48, .09);
+  color: rgba(30, 40, 68, .85) !important;
+}
+html[data-theme='light'] #article-container .rj-mb-tile:hover,
+html[data-theme='light'] #article-container .rj-mb-stat:hover,
+html[data-theme='light'] #article-container .rj-mb-chip:hover{
+  background: rgba(255, 255, 255, .82);
+  border-color: rgba(16, 24, 48, .16);
+}
+
+@media screen and (max-width: 768px){
+  #article-container .rj-mb-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #article-container .rj-mb-grid--three{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #article-container .rj-mb-tile{ padding: 12px 12px 10px; border-radius: 14px; }
+  #article-container .rj-mb-tile span{ font-size: .72rem; }
+  #article-container .rj-mb-stats{ grid-template-columns: 1fr 1fr; gap: 8px; }
+  #article-container .rj-mb-stat b{ font-size: 1.28rem; }
+}
