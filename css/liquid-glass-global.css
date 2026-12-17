@@ -1923,3 +1923,43 @@ html[data-theme='light'] .error-hint{ color: rgba(48, 58, 88, .55); }
   }
 }
 #body-wrap.error404 .error_subtitle{ text-wrap: balance; max-width: 26em !important; }
+
+/* 子页页头收口（2026-12-18）：原来每个子页都铺一张 header_post.webp + 暗罩，
+   那图本身是发灰的雾状星云，400px 高，整块页头又闷又空，和 404、首页的
+   彩色星云完全不是一套。这里撤掉那张图，让 #web_bg 的全站星云透上来，
+   只留一层从顶部往下淡出的暗罩保证标题可读，高度收到 300px。 */
+html:not([data-theme='light']) #page-header.not-home-page:not(.full_page){
+  height: 300px !important;
+  background-image: none !important;
+  background-color: transparent !important;
+}
+html:not([data-theme='light']) #page-header.not-home-page:not(.full_page)::before{
+  background:
+    radial-gradient(60% 120% at 50% 78%, rgba(6, 8, 14, .5) 0%, rgba(6, 8, 14, 0) 70%),
+    linear-gradient(180deg,
+      rgba(6, 8, 14, .72) 0%,
+      rgba(6, 8, 14, .48) 60%,
+      rgba(6, 8, 14, .12) 88%,
+      rgba(6, 8, 14, 0) 100%) !important;
+  opacity: 1 !important;
+}
+html:not([data-theme='light']) #page-header.not-home-page .page-title,
+html:not([data-theme='light']) #page-header.not-home-page #site-title{
+  text-shadow: 0 2px 18px rgba(4, 6, 12, .65);
+}
+@media screen and (max-width: 768px){
+  html:not([data-theme='light']) #page-header.not-home-page:not(.full_page){ height: 258px !important; }
+}
+
+/* 上面那条规则只管了图，主题还给 ::before 挂了 saturate(.32) 的 backdrop 滤镜，
+   于是页头里那 300px 星云是灰的、页头以下是彩的，交界一条硬线。
+   这里把滤镜和 8% 白罩都撤掉，并让暗罩在页头底部淡出，接缝消失。 */
+html:not([data-theme='light']) #page-header.not-home-page:not(.full_page)::before{
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
+}
+html:not([data-theme='light']) #page-header.not-home-page:not(.full_page)::after{
+  background: transparent !important;
+}
