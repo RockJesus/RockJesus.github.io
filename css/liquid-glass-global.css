@@ -1502,3 +1502,72 @@ html:not([data-theme='light']) #sidebar-menus .length-num{
     filter: brightness(.52) saturate(.85);
   }
 }
+
+
+/* ==========================================================================
+   25. v4.10.7 · 站内搜索（local_search）玻璃化
+   --------------------------------------------------------------------------
+   v4.10.6 起开启 local_search（hexo-generator-searchdb → /search.xml），
+   主题自带的弹窗是浅色底 + 白色径向高光，压在暗色首屏上像一块半透灰板，
+   输入框还是浅灰胶囊、白字，读起来发糊。这里统一成站内的暗玻璃语言：
+   深底 + blur + 发丝边，输入框改内凹暗槽，分隔线从虚线改发丝线。
+   浅色主题维持主题原样，只把圆角与描边对齐。
+   ========================================================================== */
+html:not([data-theme='light']) #local-search .search-dialog{
+  background-color: rgba(9, 11, 19, .84) !important;
+  background-image: radial-gradient(140% 120% at 22% -10%, rgba(255, 255, 255, .07) 0%, transparent 60%) !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 60px rgba(2, 6, 18, .62) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(1.3) brightness(.92) !important;
+          backdrop-filter: blur(30px) saturate(1.3) brightness(.92) !important;
+  overflow: hidden;
+}
+html:not([data-theme='light']) #local-search .search-dialog .search-nav{
+  border-bottom: 1px solid rgba(255, 255, 255, .08) !important;
+  background: transparent !important;
+}
+html:not([data-theme='light']) #local-search .search-dialog-title{
+  color: rgba(248, 250, 255, .96) !important;
+}
+html:not([data-theme='light']) #local-search .search-close-button{
+  color: rgba(236, 240, 252, .72) !important;
+}
+html:not([data-theme='light']) #local-search .search-close-button:hover{
+  color: #fff !important;
+}
+html:not([data-theme='light']) #local-search .local-search-box{
+  background: rgba(255, 255, 255, .06) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  border-radius: 12px !important;
+}
+html:not([data-theme='light']) #local-search .local-search-box--input{
+  background: transparent !important;
+  color: rgba(244, 247, 255, .95) !important;
+  caret-color: #a78bfa;
+}
+html:not([data-theme='light']) #local-search .local-search-box--input::placeholder{
+  color: rgba(200, 210, 235, .55) !important;
+}
+/* 主题把输入框下的 <hr> 画成虚线，在暗底上像一条断裂的扫描线，改发丝实线 */
+html:not([data-theme='light']) #local-search .search-wrap hr{
+  border: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, .08) !important;
+  margin: 12px 0 6px;
+}
+html:not([data-theme='light']) #local-search .search-result-title,
+html:not([data-theme='light']) #local-search .search-result-title a{
+  color: rgba(248, 250, 255, .96) !important;
+}
+/* 命中词走高亮，摘要正文保持中性色 —— 整段染黄会像报错文本 */
+html:not([data-theme='light']) #local-search .search-keyword{
+  color: rgba(255, 214, 120, .95) !important;
+}
+html:not([data-theme='light']) #local-search #local-search-results,
+html:not([data-theme='light']) #local-search .local-search-result-cls{
+  color: rgba(214, 222, 245, .8) !important;
+}
+/* 浅色主题：只对齐圆角，其余保持主题默认 */
+[data-theme='light'] #local-search .search-dialog{
+  border-radius: 20px !important;
+}
