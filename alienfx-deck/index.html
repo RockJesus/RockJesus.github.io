@@ -158,7 +158,7 @@
     <span class="rj-afx-console__badge">WebHID</span>
     <span class="rj-afx-console__tip">Chrome / Edge · 需点一次授权</span>
     <span class="rj-afx-console__spacer"></span>
-    <span class="rj-afx-console__ver">v4.9.9</span>
+    <span class="rj-afx-console__ver">v4.10.4</span>
   </div>
   <div class="rj-afx-console__body">
 <div class="afx-root" id="afxRoot">
@@ -1115,7 +1115,7 @@ KEY 05</textarea>
   <!-- 外设没有机位图：灯区页给一句去处说明，空页不留白 -->
   <div class="card" id="zoneEmpty" hidden>
     <div class="afxh"><span>外设没有灯区图</span></div>
-    <p class="hint">鼠标的 8 档灯效、色 1/色 2、亮度与节奏都在「控制台」页直接调；显示器看控制台页的显示器卡。这里画的是键盘机身 11 个可寻址灯区，只对内建灯机型有意义。</p>
+    <p class="hint">鼠标的 8 档灯效、色 1/色 2、亮度与节奏都在「控制台」页直接调；显示器看控制台页的显示器卡；0D62 逐键键盘（ACL / m15R3R4 / A51mR1）走 APIv5 的 64B 写块，键位表随机型不同，当前只下发整片直色，逐键要等上机对表。这里画的是键盘机身可寻址灯区，只对内建灯机型有意义。</p>
   </div>
 
   <div class="grid">
@@ -1271,8 +1271,12 @@ KEY 05</textarea>
         <div class="devlist">
           <div class="devitem"><div class="devrow"><b>17 R4 笔记本内置灯</b><span class="tag">实抓</span></div>
             <div class="devsub">187C:0530 · APIv3 12B · 11 灯区</div></div>
-          <div class="devitem"><div class="devrow"><b>m15 / m17 / x15 / x17 / Area51m</b><span class="tag">SDK 判定</span></div>
-            <div class="devsub">187C · APIv4 34B · 整机直色（含 Aurora R10–R14）</div></div>
+          <div class="devitem"><div class="devrow"><b>Area-51m R2 / m17R3 / m17R4</b><span class="tag">按控制器认机型</span></div>
+            <div class="devsub">187C:0550 + 0D62:1A1C · 机身 4 盏（StadiumT/B、Power、Alienhead）+ 逐键</div></div>
+          <div class="devitem"><div class="devrow"><b>m15R1 / m17R2 / 0550 单控制器机型</b><span class="tag">按控制器认机型</span></div>
+            <div class="devsub">187C:0550 单独在线 · APIv4 34B · 灯区数取设备回读</div></div>
+          <div class="devitem"><div class="devrow"><b>m15 / m17 / x15 / x17 / Aurora</b><span class="tag">SDK 判定</span></div>
+            <div class="devsub">187C · APIv4 34B · 整机直色（含 Aurora R10–R16）</div></div>
           <div class="devitem"><div class="devrow"><b>13R2 / 15R2 / M14x 老款</b><span class="tag">SDK 判定</span></div>
             <div class="devsub">187C · APIv2 9B / APIv1 已弃用</div></div>
           <div class="devitem"><div class="devrow"><b>AW3420DW / AW3423DW 显示器</b><span class="tag">SDK 判定</span></div>
@@ -1285,10 +1289,10 @@ KEY 05</textarea>
             <div class="devsub">0461 · APIv7 65B · 0x40/0x10/0x0C 直色</div></div>
           <div class="devitem"><div class="devrow"><b>AW510K / AW410K / AW768 键盘</b><span class="tag">开源实现</span></div>
             <div class="devsub">04F2 · APIv8 65B · 直色 + commit</div></div>
-          <div class="devitem"><div class="devrow"><b>Dell / Darfon 逐键键盘</b><span class="tag">SDK 判定</span></div>
-            <div class="devsub">0D62 · APIv5 64B Feature · 0x8C 写块 + 提交</div></div>
+          <div class="devitem"><div class="devrow"><b>Dell / Darfon 逐键键盘</b><span class="tag">待上机验</span></div>
+            <div class="devsub">0D62:1A1C / 0A1C / 2A1C / CABC / DABC / 3740 · APIv5 64B Feature · 0x8C 写块 + 提交</div></div>
           <div class="devitem"><div class="devrow"><b>Dell G 系列 LED 控制器</b><span class="tag">开源实现</span></div>
-            <div class="devsub">187C:0550 / 0551 · APIv4 34B Feature</div></div>
+            <div class="devsub">187C:0551 · APIv4 34B Feature（0550 已并入上面的按控制器认机型）</div></div>
           <div class="devitem"><div class="devrow"><b>Aurora R7 / 耳机 / 其它型号</b><span class="tag">试控</span></div>
             <div class="devsub">ACPI 或帧未知 → 试控台手动发帧</div></div>
         </div>
@@ -1319,6 +1323,11 @@ KEY 05</textarea>
           <b>外设</b>
           <p>AW558 的 <em>0x5A 帧</em>取自 AlienMAC 实机记录（灯控通道 000C/01）；其余 7 族帧取自 <em>AlienFX-SDK</em>（T-Troll/alien-tools）与 OpenRGB，网页侧尚未覆盖全部真机组合。</p>
         </div>
+        <div class="note">
+          <b>0550 怎么认机型</b>
+          <p><code>187C:0550</code> 是十几款机器共用的整机灯控控制器（m15R1 / m15R3R4 / m17R2R3R4 / Area-51m R1 R2 / Aurora R12–R16 / Dell G5 G7 / x15 x17），单看这一个 VID:PID 认不出来。这里按<b>实际在线的控制器集合</b>判：<code>0550 + 0D62:1A1C</code> 同时在线才认成 <em>Area-51m R2 / m17R3 / m17R4</em>，命中条数多的优先，同分才按表内顺序。</p>
+          <p>灯区数也不再写死：连接时先发 <code>03 20 02</code> 读配置，把回读的 <em>zones</em> 回填进去（一帧最多带 26 个索引）。AWCC 6 里 0550 那条控制器只有 <b>4 盏</b>——<code>StadiumT</code> / <code>StadiumB</code> / <code>Power</code> / <code>Alienhead</code>，回读到 4 就直接用这套名字；其它数量按「区域 N」逐区试。</p>
+        </div>
           </div>
         </div>
       </details>
@@ -1340,7 +1349,7 @@ KEY 05</textarea>
 
   </div>
 </div>
-<script src="/alienfx/app.js?v=4.9.9" defer></script>
+<script src="/alienfx/app.js?v=51721c9057" defer></script>
 <script>(function(){
   var root = document.getElementById("afxRoot");
   if (!root || root.__afxTopBound) return;

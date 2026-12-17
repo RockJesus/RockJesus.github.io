@@ -23,15 +23,26 @@
    * 0424 Microchip（APIv6 65B 外设）、0461 Primax（APIv7 65B 鼠标）、413C/0D62 兜底 */
   var AW_VIDS = [0x187c, 0x04f2, 0x04ca, 0x0424, 0x0461, 0x413c, 0x0d62];
 
-  /* 设备档案：VID/PID → 展示名 + 协议族 + 验证状态 */
+  /* 设备档案：VID/PID → 展示名 + 协议族 + 验证状态
+   * 187C:0550 是「整机灯控控制器」，但被十几款机器共用（m15R1 / m15R3R4 / m17R2R3R4 / Area-51m R1 R2 /
+   * Aurora R12–R16 / Dell G5 G7 / x15 x17）。单看这一个 VID:PID 认不出型号，所以这里标 family:true，
+   * 展示名交给 resolveModel() 按「实际在线的控制器集合」判定，而不是第一条命中。 */
   var PROFILES = [
     { vid: 0x187c, pid: 0x0530, name: 'Alienware 17 R4', kind: 'builtin',  tag: '17 R4', state: '实抓' },
     { vid: 0x187c, pid: 0x100e, name: 'Alienware AW3423DWF 显示器', kind: 'monitor', tag: '显示器', state: '开源' },
-    { vid: 0x187c, pid: 0x0550, name: 'Dell G 系列 LED 控制器', kind: 'legacy34', tag: 'G 系列', state: '开源' },
+    { vid: 0x187c, pid: 0x0550, name: 'Alienware / Dell 整机灯控控制器', kind: 'legacy34', tag: '0550 族', state: '待验', family: true },
     { vid: 0x187c, pid: 0x0551, name: 'Dell G 系列 LED 控制器', kind: 'legacy34', tag: 'G 系列', state: '开源' },
     { vid: 0x04ca, pid: 0x00a5, name: 'Alienware AW558 鼠标', kind: 'mouse5a', tag: 'AW558', state: '实机' },
     { vid: 0x04f2, pid: 0x1830, name: 'Alienware AW510K 键盘', kind: 'peri65', tag: 'AW510K', state: '开源' },
-    { vid: 0x04f2, pid: 0x1968, name: 'Alienware AW410K 键盘', kind: 'peri65', tag: 'AW410K', state: '开源' }
+    { vid: 0x04f2, pid: 0x1968, name: 'Alienware AW410K 键盘', kind: 'peri65', tag: 'AW410K', state: '开源' },
+    /* 0D62（Darfon）逐键 RGB 键盘：多款机型各带一只，键位表随机型不同。
+     * 以前只在 detectKind 里按 VID 兜到 APIv5，档案里没有条目 —— 面板上显示成「HID 设备 · 协议未识别」。 */
+    { vid: 0x0d62, pid: 0x1a1c, name: 'Alienware 逐键 RGB 键盘（ACL）', kind: 'v5', tag: 'ACL KB', state: '待验' },
+    { vid: 0x0d62, pid: 0x0a1c, name: 'Alienware m15R3/R4 逐键键盘', kind: 'v5', tag: 'm15R3/4 KB', state: '待验' },
+    { vid: 0x0d62, pid: 0x2a1c, name: 'Alienware Area-51m R1 逐键键盘', kind: 'v5', tag: 'A51mR1 KB', state: '待验' },
+    { vid: 0x0d62, pid: 0xcabc, name: 'Dell G 系列逐键键盘', kind: 'v5', tag: 'Dell G KB', state: '待验' },
+    { vid: 0x0d62, pid: 0xdabc, name: 'Alienware 逐键键盘（DABC）', kind: 'v5', tag: 'ACL KB', state: '待验' },
+    { vid: 0x0d62, pid: 0x3740, name: 'Alienware 逐键键盘（3740）', kind: 'v5', tag: 'ACL KB', state: '待验' }
   ];
 
   function profileOf(d) {
@@ -39,6 +50,44 @@
       if (PROFILES[i].vid === d.vendorId && PROFILES[i].pid === d.productId) return PROFILES[i];
     }
     return null;
+  }
+
+  /* 型号族：一项 = 一组「必须同时在线」的控制器。命中控制器多的胜出，同分取表内靠前的。
+   * 顺序即优先级 —— 110 区的 Area-51m R2 必须排在「0550 单控制器」前面，
+   * 否则会重演 AlienMAC 里 DeviceReportService 的 first-match 误判（把 A51m R2 报成 m15R1）。
+   * 数据源：AlienMAC Resources/ModelCatalog.json + awcc-generation-models.json（A51MR2 与 m17R3/R4 合并一条表）。 */
+  var FAMILIES = [
+    { id: 'A51MR2', name: 'Alienware Area-51m R2 / m17R3 / m17R4', tag: 'A51mR2 · 110区',
+      need: [[0x187c, 0x0550], [0x0d62, 0x1a1c]],
+      note: 'AWCC 6 把这三款合并成一条 110 灯区表：机身控制器只认 4 盏（StadiumT / StadiumB / Power / Alienhead），逐键在 0D62:1A1C 上。' },
+    { id: 'M15R3', name: 'Alienware m15R3 / m15R4', tag: 'm15R3/4 · 87区',
+      need: [[0x187c, 0x0550], [0x0d62, 0x0a1c]], note: '' },
+    { id: 'A51MR1', name: 'Alienware Area-51m R1', tag: 'A51mR1',
+      need: [[0x187c, 0x0550], [0x0d62, 0x2a1c]], note: '' },
+    { id: 'KBCABC', name: 'Dell G5 / G7（逐键键盘）', tag: 'Dell G · 逐键',
+      need: [[0x187c, 0x0550], [0x0d62, 0xcabc]], note: '' },
+    { id: 'ONLY550', name: '187C:0550 单控制器机型（m15R1 / m17R2 / Aurora R12–R16 / Dell G）', tag: '0550 单控',
+      need: [[0x187c, 0x0550]],
+      note: '这几款的 0550 控制器共用同一 VID:PID，没有伴随控制器可区分，只能按灯区回读数认（8 区 = m15R1 一族）。' }
+  ];
+
+  function onlineKeys(extraPairs) {
+    var set = {};
+    for (var i = 0; i < devs.length; i++) set[devs[i].vendorId + ':' + devs[i].pid] = true;
+    if (extraPairs) for (var k = 0; k < extraPairs.length; k++) set[extraPairs[k][0] + ':' + extraPairs[k][1]] = true;
+    return set;
+  }
+
+  /// 按在线控制器集合认机型：全是「必须项命中」才算候选，命中条数多者优先
+  /// extraPairs 传还没进 devs 的 VID/PID 对（正在注册的那只），不该因此漏判
+  function resolveModel(extraPairs) {
+    var have = onlineKeys(extraPairs), best = null, bestHit = 0;
+    for (var i = 0; i < FAMILIES.length; i++) {
+      var f = FAMILIES[i], hit = 0;
+      for (var j = 0; j < f.need.length; j++) if (have[f.need[j][0] + ':' + f.need[j][1]]) hit++;
+      if (hit === f.need.length && hit > bestHit) { best = f; bestHit = hit; }
+    }
+    return best;
   }
 
   var KIND = { BUILTIN: 'builtin', V2: 'v2', MOUSE5A: 'mouse5a', PERI65: 'peri65', LEGACY34: 'legacy34', V5: 'v5', V6: 'v6', V7: 'v7', MONITOR: 'monitor', UNKNOWN: 'unknown' };
@@ -96,6 +145,38 @@
   var baseRgb = [168, 85, 247];
   var state = { on: [], rgb: [] };
   var pz = { count: 8, on: [] };
+
+  /* ---------- 34B（APIv4）灯区：数不是常数，按设备回读走 ----------
+   * 以前这里只有一个 8 —— 任何 0550 机器都按索引 0–7 发。可 0550 是十几款共用的控制器：
+   * m15R1 是 8 区，Area-51m R2 的机身只有 4 盏（AWCC 6 表里的 StadiumT / StadiumB / Power / Alienhead）。
+   * legProbe() 的 0x20/0x02 本来就回读 zones，现在把它回填进 pz.count，不再硬编码。 */
+  var LEG_MAX_ZONES = 26;   // 0x27 直色帧：索引区 b[7..32]，一帧最多 26 个索引
+  var LEG4_NAMES = ['StadiumT · 上圈', 'StadiumB · 下圈', 'Power · 电源键', 'Alienhead · 外星人头'];
+  var legZoneNames = null;  // 回读 zones=4 时才用 AWCC 的 4 盏名字，其它数量一律「区域 N」
+
+  /// 回读到的灯区数落到 pz：夹到 1..26，同步 pz.on 长度，4 区时换成 AWCC 的灯名
+  function applyLegZones(n) {
+    n = parseInt(n, 10);
+    if (!(n > 0)) return false;
+    var capped = n > LEG_MAX_ZONES ? LEG_MAX_ZONES : n;
+    pz.count = capped;
+    while (pz.on.length < capped) pz.on.push(true);
+    if (pz.on.length > capped) pz.on.length = capped;
+    legZoneNames = (capped === 4) ? LEG4_NAMES.slice() : null;
+    if (capped !== n) log('设备报 ' + n + ' 个灯区，34B 一帧只带得下 ' + LEG_MAX_ZONES + ' 个索引，按前 ' + LEG_MAX_ZONES + ' 个发', 'dim');
+    return true;
+  }
+
+  /* pz.count 在多个族里共用（9B 最多 8、65B 最多 12 或 4）。34B 回读会把 4 区的机器压到 4，
+   * 切到别的族必须复位，否则 9B/65B 会跟着少发。 */
+  var PZ_DEFAULT = { v2: 8, v5: 8, v6: 12, v7: 4, legacy34: 8 };
+  function resetPz(kind) {
+    var n = PZ_DEFAULT[kind] || 8;
+    pz.count = n;
+    pz.on = [];
+    for (var i = 0; i < n; i++) pz.on.push(true);
+    if (kind !== KIND.LEGACY34) legZoneNames = null;
+  }
   var pendingInput = null;   // 显示器登录要等一条输入回包
 
   var $ = function (id) { return document.getElementById(id); };
@@ -510,7 +591,8 @@
       row.className = 'devitem' + (active === r ? ' active' : '');
       row.innerHTML =
         '<div class="devrow"><b>' + (r.name || 'HID 设备') + '</b>' +
-        (r.profile ? '<span class="tag">' + r.profile.tag + '</span>' : '') +
+        (r.tag ? '<span class="tag">' + r.tag + '</span>' : '') +
+        (r.profile && r.profile.state ? '<span class="tag">' + r.profile.state + '</span>' : '') +
         (r.vendorId !== VID ? '<span class="tag">0x' + r.vendorId.toString(16).toUpperCase() + '</span>' : '') +
         (r.writable === false ? '<span class="tag warn">只读</span>' : '') + '</div>' +
         '<div class="devsub">PID 0x' + r.pid.toString(16).toUpperCase() + ' · ' + (r.usage || '—') + ' · ' + KIND_LABEL[r.kind] + '</div>' +
@@ -521,15 +603,31 @@
     });
   }
 
+  /// 设备是分批授权的：0550 可能比伴随键盘先到，先认成「单控」。
+  /// 每注册一只就整体重算一遍，机型名与标签跟着在线集合走，不吃注册顺序。
+  function refreshFamilies() {
+    var fam = resolveModel();
+    for (var i = 0; i < devs.length; i++) {
+      var r = devs[i];
+      if (!(r.profile && r.profile.family)) continue;
+      r.family = fam;
+      if (fam) { r.name = fam.name; r.tag = fam.tag; }
+    }
+  }
+
   async function register(d) {
     if (!d.opened) await d.open();
     var prof = profileOf(d);
+    /* 0550 家族：按在线控制器集合认机型（A51m R2 要 0550 + 0D62:1A1C 同时在线才算） */
+    var fam = resolveModel([[d.vendorId, d.productId]]);
     var rec = {
       dev: d,
       pid: d.productId,
       vendorId: d.vendorId,
       profile: prof,
-      name: (prof && prof.name) || d.productName || 'HID 设备',
+      family: fam,
+      name: (prof && prof.family && fam) ? fam.name : ((prof && prof.name) || d.productName || 'HID 设备'),
+      tag: (prof && prof.family && fam) ? fam.tag : (prof && prof.tag) || '',
       usage: usageLabel(d),
       kind: detectKind(d),
       out: reportSizes(d, 'outputReports'),
@@ -538,6 +636,7 @@
     rec.writable = writable(rec);
     var idx = devs.findIndex(function (x) { return x.dev === d; });
     if (idx >= 0) devs[idx] = rec; else devs.push(rec);
+    refreshFamilies();
     if (!rec._wired) {
       rec._wired = true;
       d.addEventListener('inputreport', function (ev) {
@@ -584,6 +683,9 @@
     btnScan.disabled = rec.kind === KIND.BUILTIN || rec.kind === KIND.MONITOR || rec.kind === KIND.MOUSE5A ||
       rec.kind === KIND.V2 || rec.kind === KIND.V5 || rec.kind === KIND.V6 || rec.kind === KIND.V7;
     renderDevList();
+    /* 换设备前先把灯区数复位到这个族的基线：34B 回读把 4 区机器压成 4 之后，
+       再切到 9B / 65B 不能让它们跟着只发 4 个。 */
+    resetPz(rec.kind);
     renderZones();
     renderTargets();
     renderBpick();
@@ -608,7 +710,8 @@
       var basic = b.dataset.mode === 'static' || b.dataset.mode === 'off';
       b.disabled = isSimple ? !basic : (rec.kind !== KIND.BUILTIN && !basic);
     });
-    setStatus('已连接 · ' + KIND_LABEL[rec.kind], 'busy', 'PID 0x' + rec.pid.toString(16).toUpperCase());
+    setStatus('已连接 · ' + KIND_LABEL[rec.kind], 'busy',
+      'PID 0x' + rec.pid.toString(16).toUpperCase() + (rec.family ? ' · ' + rec.family.tag : ''));
     elWarn.hidden = true;
     if (rec.writable === false) {
       elWarn.hidden = false;
@@ -1591,7 +1694,7 @@
     var resp = null;
     try { resp = await active.dev.receiveFeatureReport(0); } catch (e) { /* 有的设备不回 */ }
     if (!resp) {
-      elProbe.textContent = 'Feature 0x20/0x02 无回读，设备未响应配置查询。';
+      elProbe.textContent = 'Feature 0x20/0x02 无回读，设备未响应配置查询。灯区数沿用 ' + pz.count + '（可在试控台手动发帧）。';
       log('Legacy 配置查询无回读', 'dim');
       return;
     }
@@ -1600,20 +1703,79 @@
     var zones = d.getUint8(6);
     var raw = [];
     for (var i = 0; i < Math.min(d.byteLength, 16); i++) raw.push(d.getUint8(i));
+    var synced = applyLegZones(zones);
     elProbe.textContent = '配置回读: ' + hexStr(raw) +
-      '\nplatform 0x' + platform.toString(16).toUpperCase().padStart(4, '0') + ' · zones ' + zones;
+      '\nplatform 0x' + platform.toString(16).toUpperCase().padStart(4, '0') + ' · zones ' + zones +
+      (synced ? '\n→ 灯区数已按回读同步为 ' + pz.count +
+        (legZoneNames ? '（' + legZoneNames.join(' / ') + '）' : '') : '');
     log('Legacy 配置 · platform 0x' + platform.toString(16).toUpperCase() + ' · zones ' + zones, 'ok');
+    if (synced) {
+      log('灯区数按回读同步 → ' + pz.count + ' 个索引', 'ok');
+      renderZones();
+    }
+    return zones;
+  }
+
+  /* 逐区直色：34B 帧里直接塞索引列表（0 基）。同一帧最多带 26 个索引 ——
+   * 0x27 的索引区从 b[7] 起、帧长 33，33-7=26；0x26 亮度从 b[5] 起是 28，取小者。 */
+  /// 34B 直色帧（纯函数，无硬件自检也走这一份）：ids 为空 = 全部灯区
+  function legColorFrame(ids, c) {
+    var list = (ids && ids.length ? ids : range(0, pz.count - 1)).slice(0, LEG_MAX_ZONES);
+    if (!list.length) return null;
+    var b = new Uint8Array(33);
+    b[0] = 0x03; b[1] = 0x27; b[2] = c[0]; b[3] = c[1]; b[4] = c[2];
+    b[5] = 0; b[6] = list.length;
+    for (var i = 0; i < list.length; i++) b[7 + i] = list[i];
+    return { buf: b, list: list };
+  }
+
+  async function legZone(ids, c) {
+    var f = legColorFrame(ids, c);
+    if (!f) return;
+    await legCmd(f.buf);
+    log('Legacy 分区直色 · ' + rgb2hex(c) + ' · idx ' + f.list.join(','), 'tx');
+    bump();
   }
 
   async function legColor(c) {
-    var b = new Uint8Array(33);
-    b[0] = 0x03; b[1] = 0x27; b[2] = c[0]; b[3] = c[1]; b[4] = c[2];
-    b[5] = 0; b[6] = pz.count;
-    for (var i = 0; i < pz.count; i++) b[7 + i] = i;
-    await legCmd(b);
-    log('Legacy 直色 · ' + rgb2hex(c), 'tx');
-    bump();
+    await legZone(null, c);
   }
+
+  /* 无硬件自检口：控制台里 __afxDiag.modelOf([...]) / .frame([...], [r,g,b]) / .zones(4)
+   * 用来核对「认机型 / 灯区数 / 34B 帧字节」这三件事，不碰任何设备。 */
+  var diagPrevActive;
+  window.__afxDiag = {
+    modelOf: function (pairs) { return resolveModel(pairs || []); },
+    families: function () { return FAMILIES.map(function (f) { return { id: f.id, tag: f.tag, need: f.need }; }); },
+    zones: function (n) { return applyLegZones(n); },
+    zoneNames: function () { return legZoneNames ? legZoneNames.slice() : null; },
+    pz: function () { return { count: pz.count, on: pz.on.slice() }; },
+    frame: function (ids, rgb) {
+      var f = legColorFrame(ids || null, rgb || [1, 2, 3]);
+      return f ? { bytes: Array.prototype.slice.call(f.buf, 0, 16), indices: f.list } : null;
+    },
+    /* 按 34B 族的「已连接」状态渲染一次灯区条，把标题与小格标题读回来 ——
+       没有真机也能验「4 盏用 AWCC 名字」这条 UI 分支 */
+    previewLegacy: function (n, keep) {
+      /* 记住「真实连接」，不是上一次的 diag 假设备 —— 否则连点两次 keep 会把假设备当成真身留下面 */
+      if (diagPrevActive === undefined) diagPrevActive = active;
+      active = { kind: KIND.LEGACY34, name: 'diag · 0550', pid: 0x0550, vendorId: 0x187c, family: null };
+      applyLegZones(n);
+      renderZones();
+      paintDevMap();
+      var out = {
+        title: elZoneTitle.textContent,
+        chips: [].map.call(elZones.children, function (c) { return c.title + '|' + c.textContent; })
+      };
+      if (!keep) {
+        active = diagPrevActive;
+        diagPrevActive = undefined;
+        renderZones();
+        paintDevMap();
+      }
+      return out;
+    }
+  };
 
   /* ---------- APIv2：9B Output（ReportID 2，4bit 色，AlienFX-SDK 调用链） ---------- */
 
@@ -2043,7 +2205,11 @@
   function zDetailSet(i) {
     if (!elZDetail) return;
     if (active && active.kind !== KIND.BUILTIN) {
-      elZDetail.textContent = '点小格逐区开关 · 灯带拖选可多段试灯';
+      /* 小格只写 Z1/Z2，全名放在这行里 —— 4 盏的机器直接用 AWCC 的灯名 */
+      elZDetail.textContent = (active.kind === KIND.LEGACY34 && legZoneNames)
+        ? legZoneNames.map(function (n, k) { return 'Z' + (k + 1) + ' ' + n; }).join(' · ') +
+          ' · 点小格逐盏开关'
+        : '点小格逐区开关 · 灯带拖选可多段试灯';
       return;
     }
     elZDetail.innerHTML = (i >= 0 && i < ZONES.length) ? zDetailOf(i) : zDetailDefault();
@@ -2407,6 +2573,11 @@
 
   function paintDevMap() {
     if (!elMap || !elMapBody) return;
+    /* 机位图是按 17 R4 的 11 个可寻址位画的；34B / 65B 外设族的灯区数和位置都不一样
+       （Area-51m R2 的机身只有 4 盏），继续摆 17 R4 的键盘图会让人以为点的是键盘段。 */
+    var other = !!(active && active.kind !== KIND.BUILTIN);
+    elMap.hidden = other;
+    if (other) return;
     var kind = active ? (active.kind === KIND.MOUSE5A ? 'mouse'
                       : active.kind === KIND.MONITOR ? 'mon' : 'kbd') : 'kbd';
     if (mapKind !== kind) {
@@ -2679,6 +2850,7 @@
     c.style.setProperty('--zc', rgb2hex(color));
     c.setAttribute('aria-label', label + ' · ' + num);
     c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    c.title = label;   // 小格只放得下 Z1/Z2，全名留给悬停
     c.innerHTML = '<i></i>' + num;
     c.addEventListener('click', onClick);
     return c;
@@ -2719,6 +2891,28 @@
             applyOnce();
           }));
       });
+    } else if (active.kind === KIND.LEGACY34) {
+      /* 34B 族按「索引区」认灯：索引是 0 基，一帧最多 26 个。
+         4 区的机器（Area-51m R2 那类）直接用 AWCC 表里的灯名，别再说「区域 1..4」。 */
+      zoneNote(false);
+      elZoneTitle.textContent = legZoneNames
+        ? '灯区 · ' + pz.count + ' 盏（AWCC 表命名）'
+        : '整机分区 · 1–' + pz.count + '（逐区试）';
+      for (var i = 0; i < pz.count; i++) {
+        (function (idx) {
+          var nm = legZoneNames ? legZoneNames[idx] : '区域 ' + (idx + 1);
+          elZones.appendChild(zChip(
+            nm,
+            'Z' + (idx + 1),
+            pz.on[idx] ? baseRgb : [40, 40, 48], pz.on[idx],
+            function () {
+              pz.on[idx] = !pz.on[idx];
+              renderZones();
+              zHover(hoverZone);
+              legZone([idx], pz.on[idx] ? baseRgb : [0, 0, 0]).catch(fail);
+            }));
+        })(i);
+      }
     } else {
       zoneNote(false);
       elZoneTitle.textContent = '外设分区 · 1–' + pz.count + '（逐区试）';
@@ -3883,6 +4077,8 @@
            0.4s 后静默试一次重连：真的拔了就不会出现在已授权列表里，什么也不做。 */
         setTimeout(function () { revive('断开后自动重连'); }, 400);
       }
+      /* 伴随键盘拔掉后，0550 就不再是 Area-51m R2 了：机型名跟着在线集合退回 */
+      refreshFamilies();
       renderDevList(); renderZones(); renderTargets();
     });
 
