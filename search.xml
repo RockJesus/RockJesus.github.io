@@ -1333,6 +1333,190 @@ KEY 05
     var min = (!wide || wide.matches) && (top  nh / 2 && r.bottom ]]></content>
   </entry>
   <entry>
+    <title>AW 17 R4 DUAL-GPU MacOS</title>
+    <url>/en/</url>
+    <content><![CDATA[
+
+https://bbs.pcbeta.com/viewthread-1797200-1-1.html
+
+
+https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
+
+
+My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
+
+
+BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
+
+
+OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
+
+
+What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
+
+
+What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
+
+
+What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
+
+
+InstallIf you can’t see install partition try to press F3 on clover boot screen
+
+
+Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
+
+
+Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
+
+
+Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
+
+
+AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
+
+
+Change log
+
+hdmi audio changed to hotpatch from dsdt patch
+usbports.kext
+cpu pm 800-3800mhz
+Add smcmotionsensor
+Fixed BT issue by droping DMAR table
+change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
+Add intel &amp; nvidia GPU PM
+alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
+smbios&#x3D;mbp15,1
+New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
+changed to virtualsmc
+
+
+
+Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
+
+
+Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
+    <title>一行patch驱动NVIDIA HDMI声音</title>
+    <url>/hdmi/</url>
+    <content><![CDATA[成功测试硬件
+Alienware 17 R4alc298 英特尔HD 630和Nvidia GeForce GT 1060
+
+
+测试环境10.13.6 ，9系10系n卡可做参考，当webdriver更新10.14后应该同理
+
+
+
+
+原帖地址：WhateverGreen&#x2F;FAQ.GeForce.en.md at master · acidanthera&#x2F;WhateverGreen · GitHub按照这里的操作确实可行，但是只讲到修改dsdt来显示被隐藏的hdmi声音HDAU设备，下面讲到如何通过hotpatch显示设备和驱动设备
+
+#hotpatch驱动方法：
+
+
+win下到设备管理器-声音-nvidia hdmi-记录硬件id和bios硬件位置例如我的硬件id为：厂商id&#x3D;0x10de  设备id&#x3D;0x10f1 （这里注意是硬件id不要记录成codecid）bios硬件位置为：_SB&#x2F;PCI0&#x2F;PEG0&#x2F;PEGP
+
+
+
+
+
+mac下需要安装对应版本webdriver来驱动独显，外接显示器视频正常输出，但系统检测不到hdmi声音hdau硬件设备
+
+
+
+
+
+hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios硬件位置，和我一样的就不用改了，直接放到clover-acpi-patched里面*我没有做原帖里面的第二步，因为在我的ssdt里搜索到了相同代码，无需操作，你的如果不行的话参考原帖尝试第二步修改
+
+
+
+
+
+
+改名使ssdt生效打开config.plist-acpi-patches添加改名补丁：Comment：_PRT to XPRT in Device peg0Find:5F505254Replace:58505254tgtbridge:50454730如果和我的硬件位置不一样，参考下图修改,这步完成之后如果重启应该就可以看到hdmi声音设备了
+
+
+
+
+
+
+
+终于可以看到硬件了，那下一步就是驱动了，我的alc298 使用applealc驱动，但是驱动不了hdmi声音，这里给出临时解决方案：利用voodoohda驱动hdmi声音，并且和applealc互不影响。打开voodoohda模版的info.plist  注意这里修改为你的硬件ID&#x3D;0x设备id+厂商id和我一样的就不用改了，直接放到clover-kext-other里面完工！重启进入mac测试你的hdmi声音吧
+
+
+
+
+
+待完善使用applealc来驱动hdmi声音，持续测试中。。。
+
+
+模版下载：n卡hdmi声音模版   （最新方法看下面）
+
+
+
+最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>AW 17 R4 笔记本双显卡 MacOS</title>
     <url>/cn/</url>
     <content><![CDATA[
@@ -1425,95 +1609,6 @@ Q1：cpu必须使用这个VoodooTSCSync.kext才能正常使用，否则进入系
 问题多多不够完美，要完善的地方还有很多，慢慢更新吧 寻找机油一起研究 QQ群: 308469644
 
 clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
-    <title>一行patch驱动NVIDIA HDMI声音</title>
-    <url>/hdmi/</url>
-    <content><![CDATA[成功测试硬件
-Alienware 17 R4alc298 英特尔HD 630和Nvidia GeForce GT 1060
-
-
-测试环境10.13.6 ，9系10系n卡可做参考，当webdriver更新10.14后应该同理
-
-
-
-
-原帖地址：WhateverGreen&#x2F;FAQ.GeForce.en.md at master · acidanthera&#x2F;WhateverGreen · GitHub按照这里的操作确实可行，但是只讲到修改dsdt来显示被隐藏的hdmi声音HDAU设备，下面讲到如何通过hotpatch显示设备和驱动设备
-
-#hotpatch驱动方法：
-
-
-win下到设备管理器-声音-nvidia hdmi-记录硬件id和bios硬件位置例如我的硬件id为：厂商id&#x3D;0x10de  设备id&#x3D;0x10f1 （这里注意是硬件id不要记录成codecid）bios硬件位置为：_SB&#x2F;PCI0&#x2F;PEG0&#x2F;PEGP
-
-
-
-
-
-mac下需要安装对应版本webdriver来驱动独显，外接显示器视频正常输出，但系统检测不到hdmi声音hdau硬件设备
-
-
-
-
-
-hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios硬件位置，和我一样的就不用改了，直接放到clover-acpi-patched里面*我没有做原帖里面的第二步，因为在我的ssdt里搜索到了相同代码，无需操作，你的如果不行的话参考原帖尝试第二步修改
-
-
-
-
-
-
-改名使ssdt生效打开config.plist-acpi-patches添加改名补丁：Comment：_PRT to XPRT in Device peg0Find:5F505254Replace:58505254tgtbridge:50454730如果和我的硬件位置不一样，参考下图修改,这步完成之后如果重启应该就可以看到hdmi声音设备了
-
-
-
-
-
-
-
-终于可以看到硬件了，那下一步就是驱动了，我的alc298 使用applealc驱动，但是驱动不了hdmi声音，这里给出临时解决方案：利用voodoohda驱动hdmi声音，并且和applealc互不影响。打开voodoohda模版的info.plist  注意这里修改为你的硬件ID&#x3D;0x设备id+厂商id和我一样的就不用改了，直接放到clover-kext-other里面完工！重启进入mac测试你的hdmi声音吧
-
-
-
-
-
-待完善使用applealc来驱动hdmi声音，持续测试中。。。
-
-
-模版下载：n卡hdmi声音模版   （最新方法看下面）
-
-
-
-最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
@@ -1664,101 +1759,6 @@ MQTT 一直连不上 — 应用会给出具体原因（端口拒绝、认证失�
 下载 Parallels Desktop 安装，支持 BootCamp，无需再单独装 Win，直接开启硬盘上的 Win 虚拟机。
 进入 Win 虚拟机后，点右上角 USB，挂载 aw1517 键盘 LED 设备到虚拟机里（这里查找你的键盘 LED 灯设备，我的是 aw1517）。
 打开 AWCC 等修改软件即可开始调整背景灯。
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
-    <title>AW 17 R4 DUAL-GPU MacOS</title>
-    <url>/en/</url>
-    <content><![CDATA[
-
-https://bbs.pcbeta.com/viewthread-1797200-1-1.html
-
-
-https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
-
-
-My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
-
-
-BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
-
-
-OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
-
-
-What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
-
-
-What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
-
-
-What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
-
-
-InstallIf you can’t see install partition try to press F3 on clover boot screen
-
-
-Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
-
-
-Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
-
-
-Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
-
-
-AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
-
-
-Change log
-
-hdmi audio changed to hotpatch from dsdt patch
-usbports.kext
-cpu pm 800-3800mhz
-Add smcmotionsensor
-Fixed BT issue by droping DMAR table
-change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
-Add intel &amp; nvidia GPU PM
-alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
-smbios&#x3D;mbp15,1
-New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
-changed to virtualsmc
-
-
-
-Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
-
-
-Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
