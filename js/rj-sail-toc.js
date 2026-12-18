@@ -44,6 +44,11 @@
     mask.id = 'rj-toc-mask';
     mask.setAttribute('aria-hidden', 'true');
     mask.addEventListener('click', closeToc);
+    // touch-action 是沿祖先链取交集的，给 html 设 none 会连面板一起冻住；
+    // 所以只在纱自己身上吃掉滚动，面板内的 .toc-content 不受影响。
+    var swallow = function (e) { e.preventDefault(); };
+    mask.addEventListener('wheel', swallow, { passive: false });
+    mask.addEventListener('touchmove', swallow, { passive: false });
     // 必须挂进 #content-inner：它自带 z-index:2 的层叠上下文，
     // 挂到 body 上会给到 95，反而盖住 z-index:100 的目录卡。
     var host = document.getElementById('content-inner') || document.body;
@@ -61,6 +66,9 @@
       parseFloat(window.getComputedStyle(card).opacity) > 0.06;
     if (open) maskNode().classList.add('is-on');
     else if (mask) mask.classList.remove('is-on');
+    // 浮层开着时锁住背后的正文：手指落在纱上滑动，不该把文章带着滚，
+    // 更不该让船标跟着跳。目录面板自己的 .toc-content 照常滚。
+    document.documentElement.classList.toggle('rj-toc-lock', open);
   }
 
   function scheduleMask() {
@@ -123,6 +131,7 @@
       mask.classList.remove('is-on');
       mask.parentNode.removeChild(mask);
     }
+    document.documentElement.classList.remove('rj-toc-lock');
     mask = null;
     window.removeEventListener('resize', schedule);
     if (count && count.parentNode) count.parentNode.removeChild(count);

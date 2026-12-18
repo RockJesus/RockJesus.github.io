@@ -2437,3 +2437,13 @@ html #sidebar > .rj-drawer-close{ display: none }
 @media (prefers-reduced-motion: reduce){
   #rj-toc-mask{ transition: none }
 }
+
+/* 浮层目录打开时锁住正文滚动：只锁 html/body，面板内的 .toc-content 照滚 */
+html.rj-toc-lock,
+html.rj-toc-lock body{
+  overflow: hidden;
+}
+html.rj-toc-lock #card-toc .toc-content{
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
