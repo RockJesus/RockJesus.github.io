@@ -792,6 +792,24 @@ document.addEventListener('DOMContentLoaded', function () {
     tabsFn.backToTop()
     switchComments()
     document.getElementById('toggle-menu').addEventListener('click', () => { sidebarFn.open() })
+
+    // 全宽抽屉：右上角关闭键 + Esc，都转成「点遮罩」，复用主题的关闭流程
+    const $rjClose = document.querySelector('.rj-drawer-close')
+    const $rjMenus = document.getElementById('sidebar-menus')
+    if ($rjClose && !$rjClose.dataset.rjBound) {
+      $rjClose.dataset.rjBound = '1'
+      $rjClose.addEventListener('click', () => { document.getElementById('menu-mask').click() })
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && $rjMenus.classList.contains('open')) {
+          document.getElementById('menu-mask').click()
+        }
+      })
+    }
+    if ($rjClose && $rjMenus) {
+      const rjSync = () => { $rjClose.classList.toggle('is-on', $rjMenus.classList.contains('open')) }
+      new MutationObserver(rjSync).observe($rjMenus, { attributes: true, attributeFilter: ['class'] })
+      rjSync()
+    }
   }
 
   refreshFn()

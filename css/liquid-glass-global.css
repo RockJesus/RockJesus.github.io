@@ -2040,3 +2040,73 @@ body:has(#sidebar-menus.open) .rj-muted-tip{
 @supports not selector(:has(*)){
   /* 老浏览器没有 :has 就当没这回事，保持原样 */
 }
+
+/* ==========================================================================
+   30. 手机抽屉铺满全宽（v4.11.4）
+   --------------------------------------------------------------------------
+   主题把抽屉钉成 $sidebar-width = 300px，390px 屏上左边留 90px 模糊页面，
+   菜单文字又只能在 298px 里折行。这里改成 100vw。
+   注意不能只改 width：主题的初始位是 right:-300px，靠 translate3d(-100%) 拉进来，
+   宽度一变、位移量跟着变，right 也得同步成 -100vw，否则会停在一半位置。
+   ========================================================================== */
+@media screen and (max-width: 768px){
+  html #sidebar-menus,
+  html #sidebar #sidebar-menus{
+    width: 100vw !important;
+    right: -100vw !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+  }
+  html #sidebar-menus.open,
+  html #sidebar #sidebar-menus.open{
+    width: 100vw !important;
+  }
+  /* 铺满之后行会更宽，左右留白给多一点，避免文字顶着屏幕边 */
+  /* 水平方向一律别让它横滚：主题的 hr 带 100% 宽 + 左右外边距，一叠加就撑出 36px */
+  html #sidebar-menus{ overflow-x: hidden !important; }
+  html #sidebar-menus .lb-mobile-host{
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  html #sidebar-menus .sidebar-site-data a{ padding: 4px 16px; }
+  html #sidebar-menus hr{
+    width: auto !important;
+    box-sizing: border-box;
+    margin: 10px 20px 6px !important;
+  }
+}
+
+/* 全宽抽屉的关闭键：右上角一颗玻璃圆钮，与站内其它浮动钮同语言
+   抽屉铺满后 #menu-mask 被整块盖住、点不到，主题也没有内建关闭按钮，
+   所以补这一颗；JS 打开抽屉时挂 .is-on，老浏览器没有 :has 也照常显示。 */
+html #sidebar > .rj-drawer-close{ display: none }
+@media screen and (max-width: 768px){
+  html #sidebar > .rj-drawer-close{
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 1002;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: rgba(238, 243, 255, .78);
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .13);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    text-decoration: none !important;
+    transition: background .2s ease, color .2s ease;
+  }
+  html #sidebar > .rj-drawer-close.is-on{ display: inline-flex }
+  html #sidebar > .rj-drawer-close:hover,
+  html #sidebar > .rj-drawer-close:active{
+    color: #fff;
+    background: rgba(255, 255, 255, .14);
+  }
+  html #sidebar > .rj-drawer-close svg{ width: 15px; height: 15px }
+}

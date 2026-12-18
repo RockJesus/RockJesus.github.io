@@ -771,11 +771,11 @@ ${Fy}
 .lb-dropitem{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:12px;font:12.5px/1.3 "PingFang SC",system-ui,sans-serif;
   color:rgba(240,240,250,.9);text-decoration:none;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.3)}
 .lb-dropitem:hover,.lb-dropitem:focus-visible{background:rgba(255,255,255,.12);color:#fff;outline:none}
-.lb-mrow{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;color:rgba(240,244,255,.94);
+.lb-mrow{display:flex;align-items:center;gap:12px;padding:12px 20px;border-radius:12px;color:rgba(240,244,255,.94);
   text-decoration:none;font:13.5px/1.3 "PingFang SC",system-ui,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.3)}
 .lb-mrow:hover{background:rgba(255,255,255,.08);color:#fff}
-.lb-mhead{padding:12px 12px 5px;color:rgba(255,255,255,.52);font-weight:600;letter-spacing:.06em;font-size:12px;text-transform:none}
-.lb-mrow.lb-msub{padding:9px 12px 9px 34px;font-size:13px;color:rgba(226,232,248,.82)}
+.lb-mhead{padding:13px 20px 5px;color:rgba(255,255,255,.52);font-weight:600;letter-spacing:.06em;font-size:12px;text-transform:none}
+.lb-mrow.lb-msub{padding:10px 20px 10px 46px;font-size:13.5px;color:rgba(226,232,248,.82)}
 .lb-mrow.lb-msub:hover{color:#fff}
 @keyframes lb-rise{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lb-dropwrap{animation:none}.lb-chev{transition:none}}
