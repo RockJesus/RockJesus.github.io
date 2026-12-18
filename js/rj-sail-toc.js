@@ -1,15 +1,20 @@
 /**
- * rj-sail-toc.js v1.0.0 — 航线目录
+ * rj-sail-toc.js v1.1.0 — 航线目录
  * 目的：把侧边栏那张普通目录卡变成一条"航线"——
- *      左侧一条虚线航道、已读段落点亮成实线、一艘小船停在当前小节。
+ *      左侧一条虚线航道、已读段落点亮成实线、一艘小船停在当前小节；
+ *      标题右侧的数字跟船标同源，报"当前第几节 / 共几节"。
  * 约定：只做视觉层，不动主题的 active 判定与点击跳转；
  *      没有目录 / 条目太少时保持原样。
  */
 (function () {
   'use strict';
+  var card = null;
   var ol = null;
   var done = null;
   var boat = null;
+  var count = null;
+  var countCur = null;
+  var countTotal = null;
   var links = [];
   var mo = null;
   var pending = false;
@@ -20,6 +25,12 @@
     '<path d="M10.6 5.8 L10.6 12.6 L4 12.6 Z" fill="currentColor" opacity=".78"/>' +
     '<path d="M3 15.4 L21 15.4 L17.8 20.4 L6.2 20.4 Z" fill="#eafbff"/>' +
     '</svg>';
+
+  function pad(n, width) {
+    var s = String(n);
+    while (s.length < width) s = '0' + s;
+    return s;
+  }
 
   function schedule() {
     if (pending) return;
@@ -42,18 +53,51 @@
     // 稍微前倾 10°，静态的小三角才不像箭头，像一条在航道上走的船
     boat.style.transform = 'translate(-50%, ' + (y - 12).toFixed(1) + 'px) rotate(-10deg)';
     done.style.height = y.toFixed(1) + 'px';
+
+    // 数字与船标同一个来源：当前 active 项在目录里的序号
+    if (count) {
+      var idx = links.indexOf(active);
+      if (idx < 0) idx = 0;
+      var width = String(links.length).length;
+      countCur.textContent = pad(idx + 1, width);
+      countTotal.textContent = String(links.length);
+    }
   }
 
   function teardown() {
     if (mo) { mo.disconnect(); mo = null; }
     window.removeEventListener('resize', schedule);
-    ol = done = boat = null;
+    if (count && count.parentNode) count.parentNode.removeChild(count);
+    if (card) card.classList.remove('rj-sail-has-count');
+    card = ol = done = boat = count = countCur = countTotal = null;
     links = [];
+  }
+
+  function buildCount(head) {
+    count = document.createElement('span');
+    count.className = 'rj-sail-count';
+    count.setAttribute('aria-hidden', 'true');
+
+    countCur = document.createElement('b');
+    countCur.className = 'rj-sail-cur';
+
+    var sep = document.createElement('i');
+    sep.className = 'rj-sail-sep';
+    sep.textContent = '/';
+
+    countTotal = document.createElement('span');
+    countTotal.className = 'rj-sail-total';
+
+    count.appendChild(countCur);
+    count.appendChild(sep);
+    count.appendChild(countTotal);
+    head.appendChild(count);
+    card.classList.add('rj-sail-has-count');
   }
 
   function build() {
     teardown();
-    var card = document.getElementById('card-toc');
+    card = document.getElementById('card-toc');
     if (!card) return;
     ol = card.querySelector('.toc-content > ol');
     if (!ol) return;
@@ -73,6 +117,12 @@
 
     ol.appendChild(done);
     ol.appendChild(boat);
+
+    // 主题每帧把整篇阅读百分比写进 .toc-percentage，和船标位置对不上，
+    // 所以收起来，换成同一来源的"第几节 / 共几节"。
+    var head = card.querySelector('.item-headline');
+    if (head) buildCount(head);
+
     place();
 
     mo = new MutationObserver(schedule);

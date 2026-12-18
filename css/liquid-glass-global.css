@@ -2371,3 +2371,43 @@ html #sidebar > .rj-drawer-close{ display: none }
     max-height: calc(100vh - 186px);
   }
 }
+
+/* ---------- 35 目录计数：跟船标同源的「第几节 / 共几节」 ----------
+   主题原本在标题右侧写整篇阅读百分比，几百行里它和船的停靠位置
+   对不上（船在第 6 节，数字可能已经是 47%），越长的文章越割裂。
+   这里把百分比收起来，换成同一来源的序号。 */
+#aside-content #card-toc.rj-sail-has-count .toc-percentage{
+  display: none !important;
+}
+#card-toc .item-headline{
+  display: flex;
+  align-items: center;
+}
+#card-toc .rj-sail-count{
+  margin-left: auto !important;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+#card-toc .rj-sail-count .rj-sail-cur{
+  font-size: .86rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: linear-gradient(135deg, var(--rj-brand-4), var(--rj-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#card-toc .rj-sail-count .rj-sail-sep{
+  font-style: normal;
+  font-size: .7rem;
+  color: rgba(233, 230, 255, .3);
+}
+#card-toc .rj-sail-count .rj-sail-total{
+  font-size: .72rem;
+  letter-spacing: .02em;
+  color: rgba(233, 230, 255, .5);
+}
