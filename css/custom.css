@@ -6412,10 +6412,23 @@ html.rj-anim #aside-content .card-widget.rj-reveal.rj-in {
   color: var(--rj-brand-3);
 }
 .article-sort-item-img {
-  width: 76px;
-  height: 56px;
-  border-radius: 8px;
-  opacity: 0.92;
+  /* v4.12.2：76×56 时封面里的深色截图只剩一块黑，放大到 112×72，
+     加一道细边把封面和玻璃底分开，暗图再提亮一点点。 */
+  width: 112px;
+  height: 72px;
+  border-radius: 10px;
+  opacity: 0.96;
+  box-shadow: 0 0 0 1px var(--rj-border-soft);
+  transition: opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.article-sort-item-img img {
+  /* 只提对比：加亮度会让原本的白底封面（ALIENWARE 铭牌）糊成一片纯白 */
+  filter: contrast(1.05) saturate(1.03);
+}
+.article-sort-item:hover .article-sort-item-img {
+  opacity: 1;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rj-brand) 42%, transparent);
+  transform: translateY(-1px);
 }
 .article-sort-item-time {
   font-size: 12px;
