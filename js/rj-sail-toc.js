@@ -1,5 +1,5 @@
 /**
- * rj-sail-toc.js v1.1.1 — 航线目录
+ * rj-sail-toc.js v1.2.0 — 航线目录
  * 目的：把侧边栏那张普通目录卡变成一条"航线"——
  *      左侧一条虚线航道、已读段落点亮成实线、一艘小船停在当前小节；
  *      标题右侧的数字跟船标同源，报"当前第几节 / 共几节"。
@@ -19,6 +19,9 @@
   var tops = [];
   var mo = null;
   var pending = false;
+  var mask = null;
+  var styleMo = null;
+  var maskTimer = 0;
 
   // 24px 显示：两片错落帆 + 梯形船体，这个尺寸下还能一眼认出是船
   var BOAT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -26,6 +29,47 @@
     '<path d="M10.6 5.8 L10.6 12.6 L4 12.6 Z" fill="currentColor" opacity=".78"/>' +
     '<path d="M3 15.4 L21 15.4 L17.8 20.4 L6.2 20.4 Z" fill="#eafbff"/>' +
     '</svg>';
+
+  /* 窄屏浮层目录原来只有一条退路：再点一次同一颗按钮。
+     给它铺一层薄纱，点空白、按 Esc 都能退出来。 */
+  function closeToc() {
+    if (window.mobileToc && typeof window.mobileToc.close === 'function') {
+      window.mobileToc.close();
+    }
+  }
+
+  function maskNode() {
+    if (mask && mask.isConnected) return mask;
+    mask = document.createElement('div');
+    mask.id = 'rj-toc-mask';
+    mask.setAttribute('aria-hidden', 'true');
+    mask.addEventListener('click', closeToc);
+    // 必须挂进 #content-inner：它自带 z-index:2 的层叠上下文，
+    // 挂到 body 上会给到 95，反而盖住 z-index:100 的目录卡。
+    var host = document.getElementById('content-inner') || document.body;
+    host.appendChild(mask);
+    return mask;
+  }
+
+  function syncMask() {
+    if (!card || !card.isConnected) {
+      if (mask) mask.classList.remove('is-on');
+      return;
+    }
+    // 主题 open() 写行内 opacity:1，close() 结束后把 style 清空回到 CSS 的 0
+    var open = window.innerWidth < 900 &&
+      parseFloat(window.getComputedStyle(card).opacity) > 0.06;
+    if (open) maskNode().classList.add('is-on');
+    else if (mask) mask.classList.remove('is-on');
+  }
+
+  function scheduleMask() {
+    if (maskTimer) return;
+    maskTimer = window.setTimeout(function () {
+      maskTimer = 0;
+      syncMask();
+    }, 60);
+  }
 
   function pad(n, width) {
     var s = String(n);
@@ -73,6 +117,13 @@
 
   function teardown() {
     if (mo) { mo.disconnect(); mo = null; }
+    if (styleMo) { styleMo.disconnect(); styleMo = null; }
+    if (maskTimer) { clearTimeout(maskTimer); maskTimer = 0; }
+    if (mask && mask.parentNode) {
+      mask.classList.remove('is-on');
+      mask.parentNode.removeChild(mask);
+    }
+    mask = null;
     window.removeEventListener('resize', schedule);
     if (count && count.parentNode) count.parentNode.removeChild(count);
     if (card) card.classList.remove('rj-sail-has-count');
@@ -142,6 +193,13 @@
     mo = new MutationObserver(schedule);
     mo.observe(ol, { attributes: true, subtree: true, attributeFilter: ['class'] });
     window.addEventListener('resize', schedule, { passive: true });
+
+    // 浮层开合只看 #card-toc 的行内样式：主题 open/close 全靠它
+    styleMo = new MutationObserver(scheduleMask);
+    styleMo.observe(card, { attributes: true, attributeFilter: ['style'] });
+    card.addEventListener('animationend', scheduleMask);
+    window.addEventListener('resize', scheduleMask, { passive: true });
+    syncMask();
   }
 
   if (document.readyState === 'loading') {
@@ -151,4 +209,15 @@
   }
   document.addEventListener('pjax:complete', build);
   document.addEventListener('pjax:send', teardown);
+
+  // 点右下角「目录」按钮或点目录项后，主题会改样式，这里再对一次账
+  document.addEventListener('click', function (e) {
+    if (!card) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest('#rightside') || t.closest('#card-toc'))) scheduleMask();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (mask && mask.classList.contains('is-on')) closeToc();
+  });
 })();

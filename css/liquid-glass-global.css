@@ -2411,3 +2411,29 @@ html #sidebar > .rj-drawer-close{ display: none }
   letter-spacing: .02em;
   color: rgba(233, 230, 255, .5);
 }
+
+/* ---------- 36 浮层目录的薄纱 ----------
+   窄屏目录是右侧滑出的浮层，原来只能再点一次同一颗按钮才收得掉。
+   加一层极薄的纱：给浮层一个"在上面"的层次，也顺手当关闭区。 */
+#rj-toc-mask{
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(4, 6, 12, .46);
+  -webkit-backdrop-filter: blur(3px) saturate(112%);
+  backdrop-filter: blur(3px) saturate(112%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#rj-toc-mask.is-on{
+  opacity: 1;
+  pointer-events: auto;
+}
+@media screen and (min-width: 901px){
+  #rj-toc-mask{ display: none }
+}
+@media (prefers-reduced-motion: reduce){
+  #rj-toc-mask{ transition: none }
+}
