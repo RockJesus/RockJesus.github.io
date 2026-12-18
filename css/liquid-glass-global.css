@@ -2333,6 +2333,51 @@ html #sidebar > .rj-drawer-close{ display: none }
   box-shadow: 0 0 10px color-mix(in srgb, var(--rj-accent) 80%, transparent);
 }
 
+/* ---------- 34e 到港：航道要有个终点 ----------
+   长目录底部原本空着一大截虚线拖到面板边缘，像没画完。在最后一条
+   一级标题下方落一个港口标记，虚线收在那儿；读到最后一节时
+   （ol.is-arrived）实线一路亮到港口，航道收尾。 */
+#card-toc .toc-content > ol.rj-sail::before{
+  bottom: auto;
+  height: calc(var(--rj-port-y, 0px) - 11px);
+}
+#card-toc .rj-sail-port{
+  position: absolute;
+  left: 9px;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .26);
+  background: rgba(8, 12, 20, .92);
+  pointer-events: none;
+  transition: border-color .3s ease, box-shadow .3s ease, background .3s ease;
+}
+#card-toc .rj-sail-port::after{
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, .34);
+  transition: background .3s ease;
+}
+#card-toc ol.rj-sail.is-arrived .rj-sail-port{
+  border-color: color-mix(in srgb, var(--rj-accent-2) 82%, transparent);
+  background: color-mix(in srgb, var(--rj-accent) 16%, rgba(8, 12, 20, .92));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rj-accent) 62%, transparent);
+}
+#card-toc ol.rj-sail.is-arrived .rj-sail-port::after{
+  background: var(--rj-accent-2);
+}
+@media (prefers-reduced-motion: reduce){
+  #card-toc .rj-sail-port{ transition: none }
+}
+
 /* 当前项从「整块底色」改成一层薄光，免得和船标抢眼睛 */
 #card-toc .toc-content .toc-link{
   border-radius: 7px;
@@ -2352,6 +2397,7 @@ html #sidebar > .rj-drawer-close{ display: none }
   #card-toc .toc-content > ol.rj-sail::before{ left: 7px }
   #card-toc .rj-sail-done{ left: 6.5px }
   #card-toc .rj-sail-boat{ left: 7px }
+  #card-toc .rj-sail-port{ left: 7px }
   #card-toc .toc-content > ol.rj-sail > li.toc-item::before{ left: -21px }
 }
 

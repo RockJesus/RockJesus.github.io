@@ -12,6 +12,7 @@
   var ol = null;
   var done = null;
   var boat = null;
+  var port = null;
   var count = null;
   var countCur = null;
   var countTotal = null;
@@ -172,25 +173,43 @@
     var max = ol.scrollHeight - 10;
     if (y < 10) y = 10;
     if (y > max) y = max;
-    // 稍微前倾 10°，静态的小三角才不像箭头，像一条在航道上走的船
-    boat.style.transform = 'translate(-50%, ' + (y - 12).toFixed(1) + 'px) rotate(-10deg)';
-    done.style.height = y.toFixed(1) + 'px';
+
+    // 航线得有终点：最后一条一级标题下方 26px 落一个港口标记，
+    // 虚线航道收在那里，不再一路拖到面板底部的空白里。
+    var lastLi = tops.length ? tops[tops.length - 1] : null;
+    var portY = 0;
+    if (lastLi) {
+      portY = lastLi.getBoundingClientRect().bottom - oRect.top + 26;
+      if (portY > ol.scrollHeight - 16) portY = ol.scrollHeight - 16;
+      if (portY < 40) portY = 40;
+      port.style.transform = 'translate(-50%, ' + portY.toFixed(1) + 'px)';
+      ol.style.setProperty('--rj-port-y', portY.toFixed(1) + 'px');
+    }
 
     // 数字与船标同一个来源：当前 active 项所属的一级节序号。
     // 带 h3 的文章里有二级条目，但读者看到的是"1. 2. 3."这套编号，
     // 所以分母只数一级，分子取 active 最外层 li 的位置。
+    var li = active.closest('li');
+    while (li && li.parentElement && li.parentElement !== ol) {
+      li = li.parentElement.closest('li');
+    }
+    var idx = tops.indexOf(li);
+    if (idx < 0) idx = 0;
+    var arrived = !!tops.length && idx === tops.length - 1;
+    ol.classList.toggle('is-arrived', arrived);
+    if (card) card.classList.toggle('rj-sail-arrived', arrived);
+
+    // 稍微前倾 10°，静态的小三角才不像箭头，像一条在航道上走的船
+    boat.style.transform = 'translate(-50%, ' + (y - 12).toFixed(1) + 'px) rotate(-10deg)';
+    // 到港时实线一路亮到港口，航道才算走完
+    done.style.height = (arrived && portY ? Math.max(y, portY - 11) : y).toFixed(1) + 'px';
+
     if (active !== lastActive) {
       lastActive = active;
       centerActive();
     }
 
     if (count && tops.length) {
-      var li = active.closest('li');
-      while (li && li.parentElement && li.parentElement !== ol) {
-        li = li.parentElement.closest('li');
-      }
-      var idx = tops.indexOf(li);
-      if (idx < 0) idx = 0;
       var width = String(tops.length).length;
       countCur.textContent = pad(idx + 1, width);
       countTotal.textContent = String(tops.length);
@@ -224,7 +243,8 @@
     window.removeEventListener('resize', schedule);
     if (count && count.parentNode) count.parentNode.removeChild(count);
     if (card) card.classList.remove('rj-sail-has-count');
-    card = ol = done = boat = count = countCur = countTotal = null;
+    if (card) card.classList.remove('rj-sail-arrived');
+    card = ol = done = boat = port = count = countCur = countTotal = null;
     links = [];
     tops = [];
   }
@@ -277,8 +297,13 @@
     boat.setAttribute('aria-hidden', 'true');
     boat.innerHTML = BOAT_SVG;
 
+    port = document.createElement('span');
+    port.className = 'rj-sail-port';
+    port.setAttribute('aria-hidden', 'true');
+
     ol.appendChild(done);
     ol.appendChild(boat);
+    ol.appendChild(port);
 
     // 主题每帧把整篇阅读百分比写进 .toc-percentage，和船标位置对不上，
     // 所以收起来，换成同一来源的"第几节 / 共几节"。
