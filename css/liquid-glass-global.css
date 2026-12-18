@@ -2220,8 +2220,9 @@ html #sidebar > .rj-drawer-close{ display: none }
 /* ---------- 33c 搜索点阵加载 ---------- */
 #loading-status{ display: inline-flex; align-items: center; gap: 8px }
 #loading-status .rj-dots{
-  width: 34px;
-  height: 34px;
+  /* 画布按 44px 绘制，标题栏里缩到 32px，和「搜索」那行字号更配 */
+  width: 32px !important;
+  height: 32px !important;
   display: block;
 }
 #loading-database .rj-dots{

@@ -6,8 +6,8 @@
    允许同时挂多个（搜索框标题栏 + 首次打开时的「加载数据」占位）共用一个 rAF。
 --------------------------------------------------------------------------- */
 const rjDotLoader = (() => {
-  const N = 16
-  const SIZE = 40
+  const N = 12
+  const SIZE = 44
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const live = new Map()   // host -> { canvas, ctx }
   let raf = 0
@@ -17,7 +17,7 @@ const rjDotLoader = (() => {
     const t = (now - start) / 1000
     const dpr = canvas.width / SIZE
     const step = SIZE / N
-    const dot = Math.max(1.2, step * 0.44) * dpr
+    const dot = Math.max(1.4, step * 0.52) * dpr
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.fillStyle = '#ffffff'
     // 两个光核反向绕行，形成一团会呼吸的点云
@@ -25,7 +25,7 @@ const rjDotLoader = (() => {
     const c1y = 0.5 + 0.30 * Math.sin(t * 1.15)
     const c2x = 0.5 - 0.30 * Math.cos(t * 0.75 + 1.6)
     const c2y = 0.5 - 0.30 * Math.sin(t * 1.0 + 0.4)
-    const sigma2 = 2 * 0.20 * 0.20
+    const sigma2 = 2 * 0.16 * 0.16
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
         const px = (x + 0.5) / N
@@ -33,8 +33,9 @@ const rjDotLoader = (() => {
         const d1 = (px - c1x) * (px - c1x) + (py - c1y) * (py - c1y)
         const d2 = (px - c2x) * (px - c2x) + (py - c2y) * (py - c2y)
         const g = Math.max(Math.exp(-d1 / sigma2), Math.exp(-d2 / sigma2))
-        const a = 0.07 + 0.72 * g
-        if (a < 0.09) continue
+        // 只留高斯的亮核，不加底噪：不然暗点会把整块方格描出一条硬边
+        const a = 0.95 * g
+        if (a < 0.06) continue
         ctx.globalAlpha = a
         ctx.fillRect((x + 0.5) * step * dpr - dot / 2, (y + 0.5) * step * dpr - dot / 2, dot, dot)
       }
