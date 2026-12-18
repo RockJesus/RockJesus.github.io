@@ -2447,3 +2447,23 @@ html.rj-toc-lock #card-toc .toc-content{
   touch-action: pan-y;
   overscroll-behavior: contain;
 }
+
+/* 目录列表滚到中途时上下各留一层渐隐（is-scrolled = 上方还有内容、
+   is-more = 下方还有内容）：文字被硬切一刀比滚动本身更刺眼 */
+#card-toc .toc-content{
+  --rj-toc-fade-top: 0px;
+  --rj-toc-fade-bot: 0px;
+  -webkit-mask-image: linear-gradient(to bottom,
+    transparent 0,
+    #000 var(--rj-toc-fade-top),
+    #000 calc(100% - var(--rj-toc-fade-bot)),
+    transparent 100%);
+  mask-image: linear-gradient(to bottom,
+    transparent 0,
+    #000 var(--rj-toc-fade-top),
+    #000 calc(100% - var(--rj-toc-fade-bot)),
+    transparent 100%);
+  transition: -webkit-mask-image .18s linear;
+}
+#card-toc .toc-content.is-scrolled{ --rj-toc-fade-top: 18px }
+#card-toc .toc-content.is-more{ --rj-toc-fade-bot: 18px }

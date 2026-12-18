@@ -20,6 +20,7 @@
   var mo = null;
   var pending = false;
   var mask = null;
+  var scroller = null;
   var styleMo = null;
   var maskTimer = 0;
 
@@ -79,6 +80,15 @@
     }, 60);
   }
 
+  // 目录列表自己会滚：滚到中途时顶/底要做渐隐，否则文字被硬切一刀
+  function edge() {
+    if (!scroller) return;
+    var top = scroller.scrollTop;
+    var bottom = top + scroller.clientHeight;
+    scroller.classList.toggle('is-scrolled', top > 2);
+    scroller.classList.toggle('is-more', bottom < scroller.scrollHeight - 2);
+  }
+
   function pad(n, width) {
     var s = String(n);
     while (s.length < width) s = '0' + s;
@@ -133,6 +143,7 @@
     }
     document.documentElement.classList.remove('rj-toc-lock');
     mask = null;
+    if (scroller) { scroller.removeEventListener('scroll', edge); scroller = null; }
     window.removeEventListener('resize', schedule);
     if (count && count.parentNode) count.parentNode.removeChild(count);
     if (card) card.classList.remove('rj-sail-has-count');
@@ -202,6 +213,12 @@
     mo = new MutationObserver(schedule);
     mo.observe(ol, { attributes: true, subtree: true, attributeFilter: ['class'] });
     window.addEventListener('resize', schedule, { passive: true });
+
+    scroller = card.querySelector('.toc-content');
+    if (scroller) {
+      scroller.addEventListener('scroll', edge, { passive: true });
+      edge();
+    }
 
     // 浮层开合只看 #card-toc 的行内样式：主题 open/close 全靠它
     styleMo = new MutationObserver(scheduleMask);
