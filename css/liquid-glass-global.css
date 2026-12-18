@@ -1963,3 +1963,80 @@ html:not([data-theme='light']) #page-header.not-home-page:not(.full_page)::befor
 html:not([data-theme='light']) #page-header.not-home-page:not(.full_page)::after{
   background: transparent !important;
 }
+
+/* ==========================================================================
+   29. 手机抽屉菜单（v4.11.3）
+   --------------------------------------------------------------------------
+   原来抽屉里塞的是一整块 LeiBox GlassCard：它自带 canvas，会把「背后画面」
+   重新画一遍当玻璃底——手机 Safari 上画成一块亮粉色板子，桌面 Chromium 上
+   还会留一块没绘制完的灰块；高度又被 56vh 钉死，菜单从「黑果小兵」那里直接
+   被切掉。抽屉本身已经是暗玻璃，不需要再套一层。
+   现在岛里只排文字行，宿主那层 brightness(.52) 的压暗也一起去掉（它原本只是
+   为了压住那块 canvas 快照，结果把 13px 的菜单字压成了灰线）。
+   ========================================================================== */
+html .lb-mobile-host{
+  filter: none !important;
+}
+html .lb-mobile-host,
+html #sidebar-menus .lb-mobile-host{
+  margin: .35rem 0 .6rem;
+}
+
+/* 抽屉顶部的「文章/标签/分类」三个数字：原来是三段 inline 直接挨在一起，
+   读出来是 "文章12标签0分类0"，补成一组带分隔点的数据条 */
+html #sidebar-menus .sidebar-site-data{
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 12px 0 4px;
+}
+html #sidebar-menus .sidebar-site-data a{
+  position: relative;
+  display: inline-flex !important;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 14px;
+  text-decoration: none !important;
+}
+html #sidebar-menus .sidebar-site-data a + a::before{
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  width: 1px;
+  height: 12px;
+  margin-top: -6px;
+  background: rgba(255, 255, 255, .16);
+}
+html:not([data-theme='light']) #sidebar-menus .sidebar-site-data .headline{
+  font-size: 12.5px;
+  color: rgba(214, 222, 245, .66) !important;
+}
+html:not([data-theme='light']) #sidebar-menus .sidebar-site-data .length-num{
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(246, 248, 255, .96) !important;
+}
+
+/* 抽屉整体：头像与数据条之间那条主题的 <hr> 在暗玻璃上是亮白实线，压成发丝 */
+html #sidebar-menus hr{
+  border: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, .1) !important;
+  margin: 10px 14px 6px !important;
+}
+@media screen and (max-width: 768px){
+  html #sidebar-menus .sidebar-site-data a{ padding: 4px 11px; }
+  html #sidebar-menus .lb-mobile-host{ margin-top: .25rem; }
+}
+
+/* 抽屉打开时，左下角播放器与「浏览器不允许自动出声」提示条正好压在菜单底部，
+   把最后几行（视频号/电影）盖住。抽屉在的时候先让这两块让位。 */
+body:has(#sidebar-menus.open) #site-player,
+body:has(#sidebar-menus.open) .rj-muted-tip{
+  display: none !important;
+}
+@supports not selector(:has(*)){
+  /* 老浏览器没有 :has 就当没这回事，保持原样 */
+}
