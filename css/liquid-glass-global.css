@@ -2467,3 +2467,8 @@ html.rj-toc-lock #card-toc .toc-content{
 }
 #card-toc .toc-content.is-scrolled{ --rj-toc-fade-top: 18px }
 #card-toc .toc-content.is-more{ --rj-toc-fade-bot: 18px }
+
+/* 36e 底部余量：长目录最后一节要能滚进面板、而不是被切在底边上 */
+#aside-content #card-toc .toc-content > ol.toc {
+  padding-bottom: min(34%, 220px) !important; /* 主题给这条 ol 写了 padding:0!important */
+}

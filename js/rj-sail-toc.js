@@ -21,6 +21,11 @@
   var pending = false;
   var mask = null;
   var scroller = null;
+  var lastActive = null;
+  var userTouchAt = 0;
+  var glide = 0;
+  var topProp = null;
+  var holdTimer = 0;
   var styleMo = null;
   var maskTimer = 0;
 
@@ -80,6 +85,39 @@
     }, 60);
   }
 
+  /* 主题的 autoScrollToc 是按 150px 步进的，17 节这种长目录里
+     船标一两屏就贴到面板边上、甚至停在渐隐区里。这里改成把当前项
+     送到面板高度 45% 的位置；用户刚手动滚过列表就先让位 1.5 秒。 */
+  function glideTo(target) {
+    cancelAnimationFrame(glide);
+    var from = scroller.scrollTop;
+    var t0 = performance.now();
+    var dur = 220;
+    var tick = function (now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      setTop(from + (target - from) * e);
+      if (p < 1) glide = requestAnimationFrame(tick);
+    };
+    glide = requestAnimationFrame(tick);
+  }
+
+  function centerActive() {
+    if (!scroller || !ol) return;
+    if (Date.now() - userTouchAt < 1500) return;
+    var active = ol.querySelector('a.toc-link.active');
+    if (!active) return;
+    var r = active.getBoundingClientRect();
+    var sr = scroller.getBoundingClientRect();
+    if (sr.height < 80) return;
+    var center = (r.top + r.height / 2) - sr.top;
+    var target = scroller.scrollTop + center - sr.height * 0.45;
+    var max = scroller.scrollHeight - scroller.clientHeight;
+    target = Math.max(0, Math.min(max, target));
+    if (Math.abs(target - scroller.scrollTop) < 8) return;
+    glideTo(target);
+  }
+
   // 目录列表自己会滚：滚到中途时顶/底要做渐隐，否则文字被硬切一刀
   function edge() {
     if (!scroller) return;
@@ -87,6 +125,27 @@
     var bottom = top + scroller.clientHeight;
     scroller.classList.toggle('is-scrolled', top > 2);
     scroller.classList.toggle('is-more', bottom < scroller.scrollHeight - 2);
+  }
+
+  function setTop(v) {
+    if (topProp) topProp.set.call(scroller, v);
+    else scroller.scrollTop = v;
+  }
+
+  function markUser() {
+    userTouchAt = Date.now();
+    cancelAnimationFrame(glide);
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () {
+      // 让位结束：只有当前项被滚出上下安全区时才接回来，否则保持用户视角
+      if (!scroller) return;
+      var active = ol && ol.querySelector('a.toc-link.active');
+      if (!active) return;
+      var r = active.getBoundingClientRect();
+      var sr = scroller.getBoundingClientRect();
+      var pos = (r.top + r.height / 2 - sr.top) / sr.height;
+      if (pos < 0.12 || pos > 0.88) centerActive();
+    }, 1560);
   }
 
   function pad(n, width) {
@@ -120,6 +179,11 @@
     // 数字与船标同一个来源：当前 active 项所属的一级节序号。
     // 带 h3 的文章里有二级条目，但读者看到的是"1. 2. 3."这套编号，
     // 所以分母只数一级，分子取 active 最外层 li 的位置。
+    if (active !== lastActive) {
+      lastActive = active;
+      centerActive();
+    }
+
     if (count && tops.length) {
       var li = active.closest('li');
       while (li && li.parentElement && li.parentElement !== ol) {
@@ -143,7 +207,20 @@
     }
     document.documentElement.classList.remove('rj-toc-lock');
     mask = null;
-    if (scroller) { scroller.removeEventListener('scroll', edge); scroller = null; }
+    if (scroller) {
+      try { delete scroller.scrollTop; } catch (e) {}
+      topProp = null;
+      scroller.removeEventListener('scroll', edge);
+      scroller.removeEventListener('wheel', markUser);
+      scroller.removeEventListener('touchstart', markUser);
+      scroller.removeEventListener('pointerdown', markUser);
+      scroller = null;
+    }
+    clearTimeout(holdTimer);
+    holdTimer = 0;
+    cancelAnimationFrame(glide);
+    glide = 0;
+    lastActive = null;
     window.removeEventListener('resize', schedule);
     if (count && count.parentNode) count.parentNode.removeChild(count);
     if (card) card.classList.remove('rj-sail-has-count');
@@ -216,7 +293,19 @@
 
     scroller = card.querySelector('.toc-content');
     if (scroller) {
+      topProp = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        get: function () { return topProp.get.call(scroller); },
+        set: function (v) {
+          if (Date.now() - userTouchAt < 1500) return; // 用户正在看列表，主题别抢
+          topProp.set.call(scroller, v);
+        }
+      });
       scroller.addEventListener('scroll', edge, { passive: true });
+      scroller.addEventListener('wheel', markUser, { passive: true });
+      scroller.addEventListener('touchstart', markUser, { passive: true });
+      scroller.addEventListener('pointerdown', markUser, { passive: true });
       edge();
     }
 
