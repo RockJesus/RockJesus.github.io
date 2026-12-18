@@ -1,5 +1,5 @@
 /**
- * rj-sail-toc.js v1.1.0 — 航线目录
+ * rj-sail-toc.js v1.1.1 — 航线目录
  * 目的：把侧边栏那张普通目录卡变成一条"航线"——
  *      左侧一条虚线航道、已读段落点亮成实线、一艘小船停在当前小节；
  *      标题右侧的数字跟船标同源，报"当前第几节 / 共几节"。
@@ -16,6 +16,7 @@
   var countCur = null;
   var countTotal = null;
   var links = [];
+  var tops = [];
   var mo = null;
   var pending = false;
 
@@ -54,13 +55,19 @@
     boat.style.transform = 'translate(-50%, ' + (y - 12).toFixed(1) + 'px) rotate(-10deg)';
     done.style.height = y.toFixed(1) + 'px';
 
-    // 数字与船标同一个来源：当前 active 项在目录里的序号
-    if (count) {
-      var idx = links.indexOf(active);
+    // 数字与船标同一个来源：当前 active 项所属的一级节序号。
+    // 带 h3 的文章里有二级条目，但读者看到的是"1. 2. 3."这套编号，
+    // 所以分母只数一级，分子取 active 最外层 li 的位置。
+    if (count && tops.length) {
+      var li = active.closest('li');
+      while (li && li.parentElement && li.parentElement !== ol) {
+        li = li.parentElement.closest('li');
+      }
+      var idx = tops.indexOf(li);
       if (idx < 0) idx = 0;
-      var width = String(links.length).length;
+      var width = String(tops.length).length;
       countCur.textContent = pad(idx + 1, width);
-      countTotal.textContent = String(links.length);
+      countTotal.textContent = String(tops.length);
     }
   }
 
@@ -71,6 +78,7 @@
     if (card) card.classList.remove('rj-sail-has-count');
     card = ol = done = boat = count = countCur = countTotal = null;
     links = [];
+    tops = [];
   }
 
   function buildCount(head) {
@@ -103,6 +111,12 @@
     if (!ol) return;
     links = Array.prototype.slice.call(ol.querySelectorAll('a.toc-link'));
     if (links.length < 3) return;
+
+    tops = [];
+    for (var i = 0; i < ol.children.length; i++) {
+      var child = ol.children[i];
+      if (child.tagName === 'LI' && child.querySelector(':scope > a.toc-link')) tops.push(child);
+    }
 
     ol.classList.add('rj-sail');
 
