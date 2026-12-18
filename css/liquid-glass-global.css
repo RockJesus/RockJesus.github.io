@@ -2110,3 +2110,16 @@ html #sidebar > .rj-drawer-close{ display: none }
   }
   html #sidebar > .rj-drawer-close svg{ width: 15px; height: 15px }
 }
+
+/* ==========================================================================
+   31. 搜索结果列表：条目之间补发丝线（v4.11.6）
+   --------------------------------------------------------------------------
+   摘要清干净以后，几条结果挤在暗玻璃上分不清边界，加一条极淡的分隔线。
+   ========================================================================== */
+#local-search .local-search__hit-item{
+  padding: 9px 2px !important;
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+#local-search .local-search__hit-item:first-child{ border-top: 0 !important; padding-top: 4px !important }
+#local-search .local-search__hit-item .search-result-title{ font-weight: 600 }
+#local-search .local-search__hit-item .search-result{ margin-top: 3px; opacity: .82 }

@@ -148,7 +148,35 @@ const __lsBoot = () => {
 
               let matchContent = dataContent.substring(start, end)
               // 摘要里经常夹着代码块边界（/* ====、*/、##），看着像报错，先清掉连续符号
-              matchContent = matchContent.replace(/[/*#~=`|]{2,}/g, ' ').replace(/\s+/g, ' ').trim()
+              // 摘要来自 search.xml 的正文，css/scss 片段经常整段落进来（{--dim2}; .log{color:#86869b} 这种）。
+              // 先砍 <style>/<script> 块、花括号块、选择器行与颜色值，再收标点，最后压空白。
+              matchContent = matchContent
+                .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+                .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+                .replace(/\{[^{}]{0,400}\}/g, ' ')
+                .replace(/--[a-z0-9-]+\s*:\s*[^;{}]{0,40};?/gi, ' ')
+                .replace(/[a-z-]+\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\)|\d+(\.\d+)?(px|rem|em|vh|vw|s|ms|%)?)\s*;?/gi, ' ')
+                .replace(/[/*#~=`|]{2,}/g, ' ')
+                .replace(/[{}<>;]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+              // 有些文章内联样式在 search.xml 里没有花括号包着，摘录会切在 css 中间，
+              // 单靠删块删不干净：按词判断，成片的 css 记号（.class / :hover / prop:val / 12px）直接剔掉。
+              {
+                const words = matchContent.split(/\s+/)
+                const isCss = (w) => /^[.:#][a-z][\w-]*$/.test(w) ||
+                  /^[a-z-]+:[^/\s]/.test(w) ||
+                  /^\d+(\.\d+)?(px|rem|em|vh|vw|s|ms|%)$/.test(w) ||
+                  /^(rgba?|hsla?)\(/.test(w)
+                if (words.filter(isCss).length >= 3) {
+                  matchContent = words.filter(w => !isCss(w) || /[\u4e00-\u9fa5]/.test(w)).join(' ').trim()
+                }
+              }
+
+              // 清完只剩标点/零星字母时，摘要已经没有信息量：宁可不显示，也不塞一行「......」
+              if (matchContent.replace(/[^\w\u4e00-\u9fa5]/g, '').length < 8) {
+                matchContent = ''
+              }
 
               // highlight all keywords
               keywords.forEach(keyword => {
@@ -161,7 +189,7 @@ const __lsBoot = () => {
               count += 1
 
               if (dataContent !== '') {
-                str += '<p class="search-result">' + pre + matchContent + post + '</p>'
+                if (matchContent) str += '<p class="search-result">' + pre + matchContent + post + '</p>'
               }
             }
             str += '</div>'
