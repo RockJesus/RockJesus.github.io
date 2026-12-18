@@ -2132,11 +2132,106 @@ html #sidebar > .rj-drawer-close{ display: none }
    ========================================================================== */
 @media screen and (max-width: 768px){
   html #sidebar #sidebar-menus{
-    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    /* 48px = 22px 安全留白 + 26px 底部渐隐高度，保证最后一项能整行滑到渐隐带之上 */
+    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)) !important;
   }
   html #sidebar-menus .avatar-img img{
     box-shadow: 0 14px 40px rgba(0, 0, 0, .55),
                 0 0 0 1px rgba(255, 255, 255, .10),
                 0 0 26px rgba(126, 132, 255, .16);
   }
+}
+
+/* ==========================================================================
+   33. 按压式抽屉：页面退后 + 玻璃提示条 + 搜索点阵加载（v4.12.0）
+   --------------------------------------------------------------------------
+   33a 抽屉打开时整页轻微下沉（push 感），让「菜单是压上来的」成立；
+       只做 transform，不动布局，关掉即回位。JS 在 main.js 里同步 body 类名，
+       同时用 :has 兜一层（不支持 :has 的浏览器则完全无效果，不影响可用性）。
+   33b 复制类一次性操作的反馈条：底部居中的玻璃胶囊，不挡点击。
+   33c 搜索等待：把转圈换成 20×20 点阵呼吸（canvas，脚本在 local-search.js）。
+   ========================================================================== */
+
+/* ---------- 33a 抽屉滚动边缘渐隐 ---------- */
+/* 抽屉铺满全宽，"页面被压下去"这件事在视觉上看不出来（试过 translateY+scale，
+   只会在顶部漏出 7px 的页面底色，反而像裂缝，已撤）。真正能看见的是滚动边缘：
+   内容滑到顶部/底部安全区时渐隐，不再硬切一条横线。 */
+@media screen and (max-width: 768px){
+  html #sidebar #sidebar-menus{
+    -webkit-mask-image: linear-gradient(to bottom,
+      transparent 0, #000 16px,
+      #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to bottom,
+      transparent 0, #000 16px,
+      #000 calc(100% - 26px), transparent 100%);
+  }
+}
+
+
+/* ---------- 33b 玻璃提示条 ---------- */
+.rj-toast-host{
+  position: fixed;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 100050;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.rj-toast{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(78vw, 420px);
+  padding: 10px 16px 10px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, .94);
+  background: rgba(26, 26, 34, .62);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .42),
+              inset 0 1px 0 rgba(255, 255, 255, .16),
+              0 0 22px rgba(126, 132, 255, .12);
+  opacity: 0;
+  transform: translateY(10px) scale(.97);
+  transition: opacity .22s ease, transform .24s cubic-bezier(.22, .8, .3, 1);
+}
+.rj-toast.is-in{ opacity: 1; transform: none }
+.rj-toast.is-static{ transition: none }
+.rj-toast svg{
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: #8ff0c0;
+  filter: drop-shadow(0 0 6px rgba(120, 240, 190, .45));
+}
+.rj-toast span{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 33c 搜索点阵加载 ---------- */
+#loading-status{ display: inline-flex; align-items: center; gap: 8px }
+#loading-status .rj-dots{
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+#loading-database .rj-dots{
+  display: inline-block;
+  vertical-align: -14px;
+  margin-right: 7px;
+}
+#loading-database .rj-dots-label{ font-size: 13.5px; opacity: .72 }
+#loading-status .rj-dots-label{
+  font-size: 12.5px;
+  opacity: .62;
+  letter-spacing: .01em;
 }

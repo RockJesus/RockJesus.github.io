@@ -1,3 +1,75 @@
+
+/* ---------------------------------------------------------------------------
+   点阵加载（v4.12.0）—— 等 search.xml / 匹配期间显示 20×20 的呼吸点阵。
+   原先是一个 fa-spinner 转圈，看不出「在翻索引」这件事；点阵两个光核缓慢游走，
+   比转圈更安静，也和站上玻璃语言里的小点元素一致。reduced-motion 下只画一帧静态。
+   允许同时挂多个（搜索框标题栏 + 首次打开时的「加载数据」占位）共用一个 rAF。
+--------------------------------------------------------------------------- */
+const rjDotLoader = (() => {
+  const N = 16
+  const SIZE = 40
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const live = new Map()   // host -> { canvas, ctx }
+  let raf = 0
+  let start = 0
+
+  const paintOne = (canvas, ctx, now) => {
+    const t = (now - start) / 1000
+    const dpr = canvas.width / SIZE
+    const step = SIZE / N
+    const dot = Math.max(1.2, step * 0.44) * dpr
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = '#ffffff'
+    // 两个光核反向绕行，形成一团会呼吸的点云
+    const c1x = 0.5 + 0.30 * Math.cos(t * 0.9)
+    const c1y = 0.5 + 0.30 * Math.sin(t * 1.15)
+    const c2x = 0.5 - 0.30 * Math.cos(t * 0.75 + 1.6)
+    const c2y = 0.5 - 0.30 * Math.sin(t * 1.0 + 0.4)
+    const sigma2 = 2 * 0.20 * 0.20
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const px = (x + 0.5) / N
+        const py = (y + 0.5) / N
+        const d1 = (px - c1x) * (px - c1x) + (py - c1y) * (py - c1y)
+        const d2 = (px - c2x) * (px - c2x) + (py - c2y) * (py - c2y)
+        const g = Math.max(Math.exp(-d1 / sigma2), Math.exp(-d2 / sigma2))
+        const a = 0.07 + 0.72 * g
+        if (a < 0.09) continue
+        ctx.globalAlpha = a
+        ctx.fillRect((x + 0.5) * step * dpr - dot / 2, (y + 0.5) * step * dpr - dot / 2, dot, dot)
+      }
+    }
+    ctx.globalAlpha = 1
+  }
+
+  const tick = (now) => {
+    live.forEach(({ canvas, ctx }) => { if (canvas.isConnected) paintOne(canvas, ctx, now) })
+    raf = live.size && !reduce && !document.hidden ? requestAnimationFrame(tick) : 0
+  }
+
+  return {
+    show (host, label) {
+      if (!host || live.has(host)) return
+      host.dataset.rjDots = '1'
+      host.innerHTML = '<canvas class="rj-dots" width="' + SIZE * 2 + '" height="' + SIZE * 2 + '"></canvas>' +
+        '<span class="rj-dots-label">' + (label || '翻索引中') + '</span>'
+      const canvas = host.querySelector('canvas')
+      canvas.style.width = SIZE + 'px'
+      canvas.style.height = SIZE + 'px'
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      if (!start) start = performance.now()
+      live.set(host, { canvas, ctx })
+      paintOne(canvas, ctx, performance.now())
+      if (!reduce && !raf) raf = requestAnimationFrame(tick)
+    },
+    hide (host) {
+      live.delete(host)
+      if (!live.size && raf) { cancelAnimationFrame(raf); raf = 0 }
+    }
+  }
+})()
+
 const __lsBoot = () => {
   let loadFlag = false
   let dataObj = []
@@ -66,6 +138,7 @@ const __lsBoot = () => {
     }
     if (response.ok) {
       const $loadDataItem = document.getElementById('loading-database')
+      rjDotLoader.hide($loadDataItem)
       $loadDataItem.nextElementSibling.style.display = 'block'
       $loadDataItem.remove()
     }
@@ -74,6 +147,8 @@ const __lsBoot = () => {
 
   const search = () => {
     if (!GLOBAL_CONFIG.localSearch.preload) {
+      // 首次打开：preload 关着，这里要等整份 search.xml（几百 KB），给点阵反馈
+      rjDotLoader.show(document.getElementById('loading-database'), '正在加载索引')
       dataObj = fetchData(GLOBAL_CONFIG.localSearch.path)
     }
 
@@ -83,7 +158,10 @@ const __lsBoot = () => {
 
     $input.addEventListener('input', function () {
       const keywords = this.value.trim().toLowerCase().split(/[\s]+/)
-      if (keywords[0] !== '') $loadingStatus.innerHTML = '<i class="fas fa-spinner fa-pulse"></i>'
+      if (keywords[0] !== '') {
+        // 索引还在下载时，上面已经有「正在加载索引」的点阵，这里不再叠一个
+        if (!document.getElementById('loading-database')) rjDotLoader.show($loadingStatus)
+      }
 
       $resultContent.innerHTML = ''
       let str = '<div class="search-result-list">'
@@ -201,6 +279,7 @@ const __lsBoot = () => {
         }
         str += '</div>'
         $resultContent.innerHTML = str
+        rjDotLoader.hide()
         if (keywords[0] !== '') $loadingStatus.innerHTML = ''
         window.pjax && window.pjax.refresh($resultContent)
       })

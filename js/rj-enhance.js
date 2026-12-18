@@ -125,6 +125,8 @@
       var ok = function () {
         btn.classList.add('rj-hcopy-ok');
         btn.setAttribute('aria-label', '已复制');
+        // v4.12.0：图标变色太轻，补一条玻璃提示条（rj-toast.js）
+        if (window.rjToast) window.rjToast('已复制本节链接');
         setTimeout(function () {
           btn.classList.remove('rj-hcopy-ok');
           btn.setAttribute('aria-label', '复制本节链接');
