@@ -1333,101 +1333,6 @@ KEY 05
     var min = (!wide || wide.matches) && (top  nh / 2 && r.bottom ]]></content>
   </entry>
   <entry>
-    <title>AW 17 R4 DUAL-GPU MacOS</title>
-    <url>/en/</url>
-    <content><![CDATA[
-
-https://bbs.pcbeta.com/viewthread-1797200-1-1.html
-
-
-https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
-
-
-My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
-
-
-BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
-
-
-OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
-
-
-What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
-
-
-What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
-
-
-What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
-
-
-InstallIf you can’t see install partition try to press F3 on clover boot screen
-
-
-Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
-
-
-Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
-
-
-Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
-
-
-AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
-
-
-Change log
-
-hdmi audio changed to hotpatch from dsdt patch
-usbports.kext
-cpu pm 800-3800mhz
-Add smcmotionsensor
-Fixed BT issue by droping DMAR table
-change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
-Add intel &amp; nvidia GPU PM
-alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
-smbios&#x3D;mbp15,1
-New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
-changed to virtualsmc
-
-
-
-Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
-
-
-Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>一行patch驱动NVIDIA HDMI声音</title>
     <url>/hdmi/</url>
     <content><![CDATA[成功测试硬件
@@ -1609,6 +1514,101 @@ Q1：cpu必须使用这个VoodooTSCSync.kext才能正常使用，否则进入系
 问题多多不够完美，要完善的地方还有很多，慢慢更新吧 寻找机油一起研究 QQ群: 308469644
 
 clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
+    <title>AW 17 R4 DUAL-GPU MacOS</title>
+    <url>/en/</url>
+    <content><![CDATA[
+
+https://bbs.pcbeta.com/viewthread-1797200-1-1.html
+
+
+https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
+
+
+My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
+
+
+BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
+
+
+OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
+
+
+What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
+
+
+What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
+
+
+What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
+
+
+InstallIf you can’t see install partition try to press F3 on clover boot screen
+
+
+Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
+
+
+Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
+
+
+Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
+
+
+AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
+
+
+Change log
+
+hdmi audio changed to hotpatch from dsdt patch
+usbports.kext
+cpu pm 800-3800mhz
+Add smcmotionsensor
+Fixed BT issue by droping DMAR table
+change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
+Add intel &amp; nvidia GPU PM
+alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
+smbios&#x3D;mbp15,1
+New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
+changed to virtualsmc
+
+
+
+Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
+
+
+Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
@@ -1889,108 +1889,6 @@ Alienware 17 R4 长期维护 Long-term maintenance：https://github.com/RockJesu
 ]]></content>
   </entry>
   <entry>
-    <title>五国/日常问题集合Q&amp;A</title>
-    <url>/qa/</url>
-    <content><![CDATA[Busy Timeout[0], kextd wait(0):’AppleACPICPU’这个错误找了很多帖子，最后将Clover 更新到最新版本，并将Clover下的kexts&#x2F;other目录下的kext全部复制到kexts&#x2F;10.13下解决。
-
-换 fakesmc
-删除 4 个温度 kext
-开机 clover-option-Bin 下选项打勾尝试
-
-hd4400-4600花屏 8苹果一、添加 AzulPatcher4600.kext
-
-ig-platform-id 0x04128086
-fake-id-intelgfx 0x0a260006
-
-二、在 clover 中注入一个修改过的 EDID
-00FFFFFFFFFFFF000DAE351700000000321601049526157802D495A355509D270F505400000001010101010101010101010101010101B43B804A71383440302035007ED710000018000000FE004E3137334847452D4531310A20000000FE00434D4E0A202020202020202020000000FE004E3137334847452D4531310A2000E0
-
-或者直接贴 clover config 代码
-&lt;key&gt;Graphics&lt;/key&gt;&lt;dict&gt;&lt;key&gt;EDID&lt;/key&gt;&lt;dict&gt;&lt;key&gt;Custom&lt;/key&gt;&lt;data&gt;AP///////wANrjUXAAAAADIWAQSVJhV4AtSVo1VQnScPUFQAAAABAQEBAQEBAQEBAQEBAQEBtDuASnE4NEAwIDUAftcQAAAYAAAA/gBOMTczSEdFLUUxMQogAAAA/gBDTU4KICAgICAgICAgAAAA/gBOMTczSEdFLUUxMQogAOA=&lt;/data&gt;&lt;key&gt;Inject&lt;/key&gt;&lt;true/&gt;&lt;/dict&gt;&lt;key&gt;Inject&lt;/key&gt;&lt;dict&gt;&lt;key&gt;ATI&lt;/key&gt;&lt;false/&gt;&lt;key&gt;Intel&lt;/key&gt;&lt;true/&gt;&lt;key&gt;NVidia&lt;/key&gt;&lt;false/&gt;&lt;/dict&gt;&lt;key&gt;NvidiaSingle&lt;/key&gt;&lt;false/&gt;&lt;key&gt;ig-platform-id&lt;/key&gt;&lt;string&gt;0x0a260006&lt;/string&gt;&lt;/dict&gt;
-
-still waiting for root device
-开启 ahci
-换 usb 口尝试
-CPUS＝1
-更新 fakesmc
-
-Mbr安装找不到内核-v &#x2F;System&#x2F;Library&#x2F;PrelinkedKernels&#x2F;Prelinkedkernel
-双显卡上两行 &amp;解决外接屏幕滞留问题
-clover injectNv&#x3D;&#x3D; 的都打勾
-添加 clover&#x2F;drivers64UEFI&#x2F;EmuVariableUefi-64.efi
-
-在安装High Sierra启动过程中，选择-v跑时会出现”Attempting system restart…MACH Reboot”，而不用-v图跑直接显示苹果标志时则不会出现。
-更换 fakesmc
-删除 4 个温度 kexts
-fix headers 打勾
-drop 掉 mach
-Drop 掉 DMAR
-drop 掉 MATS
-drop 掉 BGRT
-drop 掉 #MCFG
-drop oem 都不勾
-dart&#x3D;0
-
-app store下载有问题设置 网络 dns 8.8.8.8
-启动完成后，安装器提示 OSInstall 已缺失或损坏【更新】解决：删掉clover&#x2F;drivers64UEFI&#x2F;EmuVariableUefi-64.efi
-卡osaptio ++++++++++
-cpu kernel lapic 打勾
-更换 OsxAptioFix。。。efi
-
-n卡 驱动
-web 打勾
-添加 clover&#x2F;drivers64UEFI&#x2F;EmuVariableUefi-64.efi
-device 设置里删 nv 相关 patch
-删除 dgpu.aml
-nvram&#x3D;no（开机 clover 界面 f11 可清除 nvram）
-nvda_drv&#x3D;1
-lilu + nvidiagraphicsfixup
-
-更新系统后闪退重启bash &amp;lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
-
-更新 fakesmc+lilu 等相关驱动，删除 4 个温度传感器驱动
--lilubeta
--liluoff
-
-蓝牙开关usbinjectall+btinjector 添加usb里蓝牙id
-登录转圈卡顿改smbios尝试
-多显示器同时连接开机黑屏
-Bios 下修改
-csm&#x3D;enable
-legacy option oprom&#x3D;enable
-
-蓝牙搜不到设备无法使用去win下卸载自带蓝牙驱动，尝试安装不同版本的蓝牙驱动，Drop tables 添加DMAR表单再回到mac尝试
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>Mac雷电3 type-c 热拔插支持</title>
     <url>/tb/</url>
     <content><![CDATA[
@@ -2120,6 +2018,108 @@ alienwarevertical
 
 使用方法：1.解压文件夹到efi&#x2F;clover&#x2F;themes2.修改efi&#x2F;clover&#x2F;config.plistTheme xxxxxx&#x3D;下载的文件夹名 （例awmanhd ）
 
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
+    <title>五国/日常问题集合Q&amp;A</title>
+    <url>/qa/</url>
+    <content><![CDATA[Busy Timeout[0], kextd wait(0):’AppleACPICPU’这个错误找了很多帖子，最后将Clover 更新到最新版本，并将Clover下的kexts&#x2F;other目录下的kext全部复制到kexts&#x2F;10.13下解决。
+
+换 fakesmc
+删除 4 个温度 kext
+开机 clover-option-Bin 下选项打勾尝试
+
+hd4400-4600花屏 8苹果一、添加 AzulPatcher4600.kext
+
+ig-platform-id 0x04128086
+fake-id-intelgfx 0x0a260006
+
+二、在 clover 中注入一个修改过的 EDID
+00FFFFFFFFFFFF000DAE351700000000321601049526157802D495A355509D270F505400000001010101010101010101010101010101B43B804A71383440302035007ED710000018000000FE004E3137334847452D4531310A20000000FE00434D4E0A202020202020202020000000FE004E3137334847452D4531310A2000E0
+
+或者直接贴 clover config 代码
+&lt;key&gt;Graphics&lt;/key&gt;&lt;dict&gt;&lt;key&gt;EDID&lt;/key&gt;&lt;dict&gt;&lt;key&gt;Custom&lt;/key&gt;&lt;data&gt;AP///////wANrjUXAAAAADIWAQSVJhV4AtSVo1VQnScPUFQAAAABAQEBAQEBAQEBAQEBAQEBtDuASnE4NEAwIDUAftcQAAAYAAAA/gBOMTczSEdFLUUxMQogAAAA/gBDTU4KICAgICAgICAgAAAA/gBOMTczSEdFLUUxMQogAOA=&lt;/data&gt;&lt;key&gt;Inject&lt;/key&gt;&lt;true/&gt;&lt;/dict&gt;&lt;key&gt;Inject&lt;/key&gt;&lt;dict&gt;&lt;key&gt;ATI&lt;/key&gt;&lt;false/&gt;&lt;key&gt;Intel&lt;/key&gt;&lt;true/&gt;&lt;key&gt;NVidia&lt;/key&gt;&lt;false/&gt;&lt;/dict&gt;&lt;key&gt;NvidiaSingle&lt;/key&gt;&lt;false/&gt;&lt;key&gt;ig-platform-id&lt;/key&gt;&lt;string&gt;0x0a260006&lt;/string&gt;&lt;/dict&gt;
+
+still waiting for root device
+开启 ahci
+换 usb 口尝试
+CPUS＝1
+更新 fakesmc
+
+Mbr安装找不到内核-v &#x2F;System&#x2F;Library&#x2F;PrelinkedKernels&#x2F;Prelinkedkernel
+双显卡上两行 &amp;解决外接屏幕滞留问题
+clover injectNv&#x3D;&#x3D; 的都打勾
+添加 clover&#x2F;drivers64UEFI&#x2F;EmuVariableUefi-64.efi
+
+在安装High Sierra启动过程中，选择-v跑时会出现”Attempting system restart…MACH Reboot”，而不用-v图跑直接显示苹果标志时则不会出现。
+更换 fakesmc
+删除 4 个温度 kexts
+fix headers 打勾
+drop 掉 mach
+Drop 掉 DMAR
+drop 掉 MATS
+drop 掉 BGRT
+drop 掉 #MCFG
+drop oem 都不勾
+dart&#x3D;0
+
+app store下载有问题设置 网络 dns 8.8.8.8
+启动完成后，安装器提示 OSInstall 已缺失或损坏【更新】解决：删掉clover&#x2F;drivers64UEFI&#x2F;EmuVariableUefi-64.efi
+卡osaptio ++++++++++
+cpu kernel lapic 打勾
+更换 OsxAptioFix。。。efi
+
+n卡 驱动
+web 打勾
+添加 clover&#x2F;drivers64UEFI&#x2F;EmuVariableUefi-64.efi
+device 设置里删 nv 相关 patch
+删除 dgpu.aml
+nvram&#x3D;no（开机 clover 界面 f11 可清除 nvram）
+nvda_drv&#x3D;1
+lilu + nvidiagraphicsfixup
+
+更新系统后闪退重启bash &amp;lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
+
+更新 fakesmc+lilu 等相关驱动，删除 4 个温度传感器驱动
+-lilubeta
+-liluoff
+
+蓝牙开关usbinjectall+btinjector 添加usb里蓝牙id
+登录转圈卡顿改smbios尝试
+多显示器同时连接开机黑屏
+Bios 下修改
+csm&#x3D;enable
+legacy option oprom&#x3D;enable
+
+蓝牙搜不到设备无法使用去win下卸载自带蓝牙驱动，尝试安装不同版本的蓝牙驱动，Drop tables 添加DMAR表单再回到mac尝试
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
 
