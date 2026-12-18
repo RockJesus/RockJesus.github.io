@@ -2123,3 +2123,20 @@ html #sidebar > .rj-drawer-close{ display: none }
 #local-search .local-search__hit-item:first-child{ border-top: 0 !important; padding-top: 4px !important }
 #local-search .local-search__hit-item .search-result-title{ font-weight: 600 }
 #local-search .local-search__hit-item .search-result{ margin-top: 3px; opacity: .82 }
+
+/* ==========================================================================
+   32. 抽屉细节：底部安全区 + 头像柔光（v4.11.7）
+   --------------------------------------------------------------------------
+   全宽铺满后最后一项会贴着 iPhone 底部横条，留出安全区；
+   头像给一圈很淡的冷光，和顶栏玻璃菜单的发光语言对齐。
+   ========================================================================== */
+@media screen and (max-width: 768px){
+  html #sidebar #sidebar-menus{
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html #sidebar-menus .avatar-img img{
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .55),
+                0 0 0 1px rgba(255, 255, 255, .10),
+                0 0 26px rgba(126, 132, 255, .16);
+  }
+}
