@@ -1,6 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>外星人黑苹果clover/opencore收集 alienware hackintosh clover/opencore collection</title>
+    <url>/ah/</url>
+    <content><![CDATA[Alienware 全系黑苹果的 Clover &#x2F; OpenCore 引导与驱动合集。收集网友分享的各机型 EFI，欢迎 push 你自己的配置 —— Collection of Alienware hackintosh EFI shared by the community; PRs are welcome.
+  
+
+资源与链接 &#x2F; Resources
+EFI 合集（主仓库）：github.com&#x2F;RockJesus&#x2F;Alienware-Hackintosh
+17 R4 长期维护机型：Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14
+更多台式机型：DELL-Alienware-Aurora-R7-macOS
+安装指南：中文版 ｜ English
+分项指南：低音炮 subwoofer ｜ HDMI 音频 ｜ 灯效 LED ｜ 鼠标主题 ｜ Clover 主题 ｜ 雷电 Thunderbolt ｜ 常见问题 Q&amp;A
+讨论区：远景论坛帖 ｜ tonymacx86 帖 ｜ Gitter 群
+新手教程：黑果小兵 blog.daliansky.net（安装流程看这里最快）
+本站：rockjesus.cn
+其他品牌机型：daliansky&#x2F;Hackintosh ｜ zhih.me&#x2F;hackintosh
+常用站点：远景论坛 ｜ InsanelyMac ｜ tonymacx86 ｜ Lilu ｜ RehabMan
+
+驱动情况与支持 &#x2F; Compatibility &amp; Support显卡：先在 Windows 下打开「设备管理器 → 监视器 → 通用即插即用监视器 → 常规 → 位置」，确认显示器接的是双显还是只有独显，不同情况结论完全不同。
+
+可切换显卡机型（双显，FN+F7 切模式）：10.13.6 下装 WebDriver 可驱动双显卡，支持三种模式 —— 单核显（需 SSDT 屏蔽独显省电）、单独显（需 Windows 下切换，支持外接显示器）、双显卡（支持外接显示器）。10.14 &#x2F; 10.15 起只能用核显。
+不可切换显卡机型（只有 N 卡输出，GSYNC 版本默认屏蔽核显）：配合 WebDriver 最高只能装到 10.13.6，10.14 &#x2F; 10.15 显卡无解。
+N 卡支持范围：只支持 10x0 系列及以下，16x0 &#x2F; 20x0 系列无解。
+
+网卡：Killer 有线网卡与蓝牙可驱动，无线网卡无解，建议换内置无线网卡 DW1560 —— DW1820 问题多，DW1830 尺寸偏大装不进去。Intel 有线网卡与蓝牙可驱动，无线同样暂时无解。
+有补充的可以 @我；需要人工协助请进 QQ 群 308469644，或到 Gitter 群 提问。
+
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者 —— If u like, buy me a coffee :)
+
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>终于驱动了笔记本ALC269VC的低音炮</title>
     <url>/alc/</url>
     <content><![CDATA[
@@ -43,63 +100,6 @@
 
 
 如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
-    <title>外星人黑苹果clover/opencore收集 alienware hackintosh clover/opencore collection</title>
-    <url>/ah/</url>
-    <content><![CDATA[Alienware 全系黑苹果的 Clover &#x2F; OpenCore 引导与驱动合集。收集网友分享的各机型 EFI，欢迎 push 你自己的配置 —— Collection of Alienware hackintosh EFI shared by the community; PRs are welcome.
-  
-
-资源与链接 &#x2F; Resources
-EFI 合集（主仓库）：github.com&#x2F;RockJesus&#x2F;Alienware-Hackintosh
-17 R4 长期维护机型：Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14
-更多台式机型：DELL-Alienware-Aurora-R7-macOS
-安装指南：中文版 ｜ English
-分项指南：低音炮 subwoofer ｜ HDMI 音频 ｜ 灯效 LED ｜ 鼠标主题 ｜ Clover 主题 ｜ 雷电 Thunderbolt ｜ 常见问题 Q&amp;A
-讨论区：远景论坛帖 ｜ tonymacx86 帖 ｜ Gitter 群
-新手教程：黑果小兵 blog.daliansky.net（安装流程看这里最快）
-本站：rockjesus.cn
-其他品牌机型：daliansky&#x2F;Hackintosh ｜ zhih.me&#x2F;hackintosh
-常用站点：远景论坛 ｜ InsanelyMac ｜ tonymacx86 ｜ Lilu ｜ RehabMan
-
-驱动情况与支持 &#x2F; Compatibility &amp; Support显卡：先在 Windows 下打开「设备管理器 → 监视器 → 通用即插即用监视器 → 常规 → 位置」，确认显示器接的是双显还是只有独显，不同情况结论完全不同。
-
-可切换显卡机型（双显，FN+F7 切模式）：10.13.6 下装 WebDriver 可驱动双显卡，支持三种模式 —— 单核显（需 SSDT 屏蔽独显省电）、单独显（需 Windows 下切换，支持外接显示器）、双显卡（支持外接显示器）。10.14 &#x2F; 10.15 起只能用核显。
-不可切换显卡机型（只有 N 卡输出，GSYNC 版本默认屏蔽核显）：配合 WebDriver 最高只能装到 10.13.6，10.14 &#x2F; 10.15 显卡无解。
-N 卡支持范围：只支持 10x0 系列及以下，16x0 &#x2F; 20x0 系列无解。
-
-网卡：Killer 有线网卡与蓝牙可驱动，无线网卡无解，建议换内置无线网卡 DW1560 —— DW1820 问题多，DW1830 尺寸偏大装不进去。Intel 有线网卡与蓝牙可驱动，无线同样暂时无解。
-有补充的可以 @我；需要人工协助请进 QQ 群 308469644，或到 Gitter 群 提问。
-
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者 —— If u like, buy me a coffee :)
-
 
 
 支付宝打赏
@@ -1333,101 +1333,6 @@ KEY 05
     var min = (!wide || wide.matches) && (top  nh / 2 && r.bottom ]]></content>
   </entry>
   <entry>
-    <title>AW 17 R4 DUAL-GPU MacOS</title>
-    <url>/en/</url>
-    <content><![CDATA[
-
-https://bbs.pcbeta.com/viewthread-1797200-1-1.html
-
-
-https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
-
-
-My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
-
-
-BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
-
-
-OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
-
-
-What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
-
-
-What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
-
-
-What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
-
-
-InstallIf you can’t see install partition try to press F3 on clover boot screen
-
-
-Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
-
-
-Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
-
-
-Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
-
-
-AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
-
-
-Change log
-
-hdmi audio changed to hotpatch from dsdt patch
-usbports.kext
-cpu pm 800-3800mhz
-Add smcmotionsensor
-Fixed BT issue by droping DMAR table
-change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
-Add intel &amp; nvidia GPU PM
-alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
-smbios&#x3D;mbp15,1
-New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
-changed to virtualsmc
-
-
-
-Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
-
-
-Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>AW 17 R4 笔记本双显卡 MacOS</title>
     <url>/cn/</url>
     <content><![CDATA[
@@ -1552,6 +1457,101 @@ clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU
 ]]></content>
   </entry>
   <entry>
+    <title>AW 17 R4 DUAL-GPU MacOS</title>
+    <url>/en/</url>
+    <content><![CDATA[
+
+https://bbs.pcbeta.com/viewthread-1797200-1-1.html
+
+
+https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
+
+
+My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
+
+
+BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
+
+
+OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
+
+
+What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
+
+
+What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
+
+
+What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
+
+
+InstallIf you can’t see install partition try to press F3 on clover boot screen
+
+
+Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
+
+
+Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
+
+
+Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
+
+
+AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
+
+
+Change log
+
+hdmi audio changed to hotpatch from dsdt patch
+usbports.kext
+cpu pm 800-3800mhz
+Add smcmotionsensor
+Fixed BT issue by droping DMAR table
+change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
+Add intel &amp; nvidia GPU PM
+alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
+smbios&#x3D;mbp15,1
+New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
+changed to virtualsmc
+
+
+
+Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
+
+
+Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>一行patch驱动NVIDIA HDMI声音</title>
     <url>/hdmi/</url>
     <content><![CDATA[成功测试硬件
@@ -1609,51 +1609,6 @@ hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios�
 
 
 最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
-    <title>【Alienware】MAC动 态 鼠 标 主 题</title>
-    <url>/mouse/</url>
-    <content><![CDATA[
-
-
-
-移植自windows，安装方法在附件里第一次用ps，感谢群里朋友的指点
-
-
-软件来自https://github.com/alexzielenski/Mousecape
-
-
-mac版和win版打包下载https://pan.baidu.com/s/1pN8iGCJg3cgICsGZBkxJ9g
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
@@ -1836,28 +1791,20 @@ MQTT 一直连不上 — 应用会给出具体原因（端口拒绝、认证失�
 ]]></content>
   </entry>
   <entry>
-    <title>外星人黑苹果opencore主题 Alienware-Opencore-Theme</title>
-    <url>/oc/</url>
-    <content><![CDATA[Alienware-Opencore-ThemeAlienware Opencore Theme v3 👽操作指南： 仅适用于OC0.6.5 正式版及以上版本
-下载v3附件中Resources文件夹替换EFI&#x2F;OC&#x2F;同名文件夹；下载地址：https://github.com/RockJesus/Alienware-Opencore-ThemeEFI&#x2F;OC&#x2F;Drivers&#x2F;中必须存在CrScreenshotDxe.efi（F10截图快捷键驱动） 并在config.plist加载该驱动；
-替换oc文件夹下的resource文件夹，config-misc-boot-pickervariant-RockJesus.cn\Alienware
-Setup：Replace EFI &gt; OC &gt; ResourcesMisc &gt; Boot &gt; PickerVariant: RockJesus.cn\AlienwareMisc &gt; Boot &gt; PickerAttribute: 17
-PS：已上传 opencore configuratort theme downloaderAlienware Opencore Theme v2 👽操作指南： 仅适用于OC0.6.5 正式版及以上版本
-下载v2附件中Resources文件夹替换EFI&#x2F;OC&#x2F;同名文件夹；
-EFI&#x2F;OC&#x2F;Drivers&#x2F;中必须存在CrScreenshotDxe.efi（截图快捷键驱动） 并在config.plist加载该驱动；
-替换oc文件夹下的resource文件夹，config-misc-boot-pickervariant-Auto
-Setup：Replace EFI &gt; OC &gt; ResourcesMisc &gt; Boot &gt; PickerVariant: AutoMisc &gt; Boot &gt; PickerAttribute: 17
+    <title>【Alienware】MAC动 态 鼠 标 主 题</title>
+    <url>/mouse/</url>
+    <content><![CDATA[
 
-Alienware Opencore Theme v1 👽操作指南： 仅适用于OC0.6.5 正式版及以上版本
-下载v1附件中Resources文件夹替换EFI&#x2F;OC&#x2F;同名文件夹；
-EFI&#x2F;OC&#x2F;Drivers&#x2F;中必须存在CrScreenshotDxe.efi（截图快捷键驱动） 并在config.plist加载该驱动；
-替换oc文件夹下的resource文件夹，config-misc-boot-pickervariant-modern
-Setup：Replace EFI &gt; OC &gt; ResourcesMisc &gt; Boot &gt; PickerVariant: ModernMisc &gt; Boot &gt; PickerAttribute: 17
-Alienware 17 R4 长期维护 Long-term maintenance：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh更多台式机型 More desktop models: https://github.com/jianghaizhi/DELL-Alienware-Aurora-R7-macOSGuides 中文版|||English|||subwoofer|||hdmi audio|||led light|||mouse theme|||clover theme|||thunderbolt|||Q&amp;A|||远景论坛|||tonymacx86欢迎来我的博客 Welcome to my blog：https://rockjesus.cn黑果小兵的部落阁 daliansky’s blog: https://blog.daliansky.net （安装教程等新手看这里）其他各品牌机型 other brands:https://github.com/daliansky/Hackintoshhttps://zhih.me/hackintosh/#/
-黑苹果常用网站 credits:https://bbs.pcbeta.com/https://www.insanelymac.com/https://www.tonymacx86.com/https://github.com/acidanthera/Liluhttps://bitbucket.org/RehabMan/
-外星人电脑黑苹果驱动情况总结:1.首先win下-设备管理器-监视器-通用即插即用监视器-常规-位置-确认显示器链接的显卡是双显还是只有独显, A:可切换显卡机型(双显FN+F7切换模式)10.13.6下安装webdriver可驱动双显卡,可以3种模式运行(单核显模式需ssdt等屏蔽独显节能省电,单独显模式需win下切换支持外接显示器,双显卡模式支持外接显示器),10.14&#x2F;15下只能用核显 B:不可切换显卡机型(只有N卡输出GSYNC版本默认屏蔽核显)配合webdriver只能安装最高到10.13.6,如果安装10.14&#x2F;15显卡无解 C:黑苹果只支持10x0系列以下n卡,16x0&#x2F;20x0系列显卡无解
-2.killer 有线网卡和蓝牙可驱动, 无线网卡无解,推荐换内置无线网卡DW1560,dw1820问题多多麻烦，dw1830有点大装不进去，intel有线网卡蓝牙可驱动，无线网卡暂时无解
-3.大家有补充的可以@我
+
+
+移植自windows，安装方法在附件里第一次用ps，感谢群里朋友的指点
+
+
+软件来自https://github.com/alexzielenski/Mousecape
+
+
+mac版和win版打包下载https://pan.baidu.com/s/1pN8iGCJg3cgICsGZBkxJ9g
+
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
 
@@ -1889,30 +1836,28 @@ Alienware 17 R4 长期维护 Long-term maintenance：https://github.com/RockJesu
 ]]></content>
   </entry>
   <entry>
-    <title>Mac雷电3 type-c 热拔插支持</title>
-    <url>/tb/</url>
-    <content><![CDATA[
-配置Alienware 17 r4雷电3:8086, 15DA,Intel JHL6340 Thunderbolt 3 Bridge (C step) [Alpine Ridge 2C 2016]
+    <title>外星人黑苹果opencore主题 Alienware-Opencore-Theme</title>
+    <url>/oc/</url>
+    <content><![CDATA[Alienware-Opencore-ThemeAlienware Opencore Theme v3 👽操作指南： 仅适用于OC0.6.5 正式版及以上版本
+下载v3附件中Resources文件夹替换EFI&#x2F;OC&#x2F;同名文件夹；下载地址：https://github.com/RockJesus/Alienware-Opencore-ThemeEFI&#x2F;OC&#x2F;Drivers&#x2F;中必须存在CrScreenshotDxe.efi（F10截图快捷键驱动） 并在config.plist加载该驱动；
+替换oc文件夹下的resource文件夹，config-misc-boot-pickervariant-RockJesus.cn\Alienware
+Setup：Replace EFI &gt; OC &gt; ResourcesMisc &gt; Boot &gt; PickerVariant: RockJesus.cn\AlienwareMisc &gt; Boot &gt; PickerAttribute: 17
+PS：已上传 opencore configuratort theme downloaderAlienware Opencore Theme v2 👽操作指南： 仅适用于OC0.6.5 正式版及以上版本
+下载v2附件中Resources文件夹替换EFI&#x2F;OC&#x2F;同名文件夹；
+EFI&#x2F;OC&#x2F;Drivers&#x2F;中必须存在CrScreenshotDxe.efi（截图快捷键驱动） 并在config.plist加载该驱动；
+替换oc文件夹下的resource文件夹，config-misc-boot-pickervariant-Auto
+Setup：Replace EFI &gt; OC &gt; ResourcesMisc &gt; Boot &gt; PickerVariant: AutoMisc &gt; Boot &gt; PickerAttribute: 17
 
-
-原先没有任何修改时，开机前插着雷电启动，可以使用雷电设备，但是不能热拔插，睡醒回来也会挂。。。后来发现@the-darkvoid写了macOS-IOElectrify这个KEXT，拿来试试终于可以热拔插了，感谢作者！！！
-
-
-
-貌似把雷电仿冒成了express card所以thunderbolt下无显示。。同机型可直接使用前往https://github.com/RockJesus/macOS-IOElectrify
-
-
-待解决问题：开机必须插着雷电启动才能使用，睡醒后雷电口依旧会挂，重新拔插也不行
-
-[backcolor=rgba(27, 31, 35, 0.05)]UB31@00200000: AppleUSBXHCIPort::powerOn: deadline passed (PORTSC 0x00000000) UB21@00100000: AppleUSBXHCIPort::powerOn: deadline passed (PORTSC 0x00000000) TBTU@00000000: AppleUSBHostController::setPowerStateGated: going to state 1 returned 0xe00002e9 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: attempting recovery TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: 0x00000004 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: attempting recovery TBTU@00000000: AppleUSBHostController::setPowerStateGated: going to state 2 failed with 0xe00002e9 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: 0x00000008[backcolor=rgba(27, 31, 35, 0.05)]
-
-日志里一直循环这些，求大神帮助解决！!
-
-xps或者其他机型参考作者的https://github.com/the-darkvoid/macOS-IOElectrify1.自行修改ssdt内雷电路径举例:Scope (_SB.PCI0.PEG2.PEGP)Scope (_SB.PCI0.RP05.PXSX)2.（可选不确定作用）IOElectrify.kext&#x2F;info.plist里添加你的雷电bridge id ， 删除所有#举例：IOPCIPrimaryMatch       0x76158086空格0x15da8086空格你的id
-
-
-附上参考文章：https://www.tonymacx86.com/threads/usb-c-hotplug-not-working.223534/https://www.tonymacx86.com/threads/usb-c-hotplug-questions.211313/https://github.com/gunslinger23/XPS15-9560-High-Sierra/tree/master/CLOVER/ACPI/patchedhttps://github.com/wmchris/DellXPS15-9550-OSX/tree/10.13/10.13/Advanced/DSDT-HotPatches/Patches
-
+Alienware Opencore Theme v1 👽操作指南： 仅适用于OC0.6.5 正式版及以上版本
+下载v1附件中Resources文件夹替换EFI&#x2F;OC&#x2F;同名文件夹；
+EFI&#x2F;OC&#x2F;Drivers&#x2F;中必须存在CrScreenshotDxe.efi（截图快捷键驱动） 并在config.plist加载该驱动；
+替换oc文件夹下的resource文件夹，config-misc-boot-pickervariant-modern
+Setup：Replace EFI &gt; OC &gt; ResourcesMisc &gt; Boot &gt; PickerVariant: ModernMisc &gt; Boot &gt; PickerAttribute: 17
+Alienware 17 R4 长期维护 Long-term maintenance：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh更多台式机型 More desktop models: https://github.com/jianghaizhi/DELL-Alienware-Aurora-R7-macOSGuides 中文版|||English|||subwoofer|||hdmi audio|||led light|||mouse theme|||clover theme|||thunderbolt|||Q&amp;A|||远景论坛|||tonymacx86欢迎来我的博客 Welcome to my blog：https://rockjesus.cn黑果小兵的部落阁 daliansky’s blog: https://blog.daliansky.net （安装教程等新手看这里）其他各品牌机型 other brands:https://github.com/daliansky/Hackintoshhttps://zhih.me/hackintosh/#/
+黑苹果常用网站 credits:https://bbs.pcbeta.com/https://www.insanelymac.com/https://www.tonymacx86.com/https://github.com/acidanthera/Liluhttps://bitbucket.org/RehabMan/
+外星人电脑黑苹果驱动情况总结:1.首先win下-设备管理器-监视器-通用即插即用监视器-常规-位置-确认显示器链接的显卡是双显还是只有独显, A:可切换显卡机型(双显FN+F7切换模式)10.13.6下安装webdriver可驱动双显卡,可以3种模式运行(单核显模式需ssdt等屏蔽独显节能省电,单独显模式需win下切换支持外接显示器,双显卡模式支持外接显示器),10.14&#x2F;15下只能用核显 B:不可切换显卡机型(只有N卡输出GSYNC版本默认屏蔽核显)配合webdriver只能安装最高到10.13.6,如果安装10.14&#x2F;15显卡无解 C:黑苹果只支持10x0系列以下n卡,16x0&#x2F;20x0系列显卡无解
+2.killer 有线网卡和蓝牙可驱动, 无线网卡无解,推荐换内置无线网卡DW1560,dw1820问题多多麻烦，dw1830有点大装不进去，intel有线网卡蓝牙可驱动，无线网卡暂时无解
+3.大家有补充的可以@我
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
 
@@ -2015,6 +1960,61 @@ csm&#x3D;enable
 legacy option oprom&#x3D;enable
 
 蓝牙搜不到设备无法使用去win下卸载自带蓝牙驱动，尝试安装不同版本的蓝牙驱动，Drop tables 添加DMAR表单再回到mac尝试
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
+    <title>Mac雷电3 type-c 热拔插支持</title>
+    <url>/tb/</url>
+    <content><![CDATA[
+配置Alienware 17 r4雷电3:8086, 15DA,Intel JHL6340 Thunderbolt 3 Bridge (C step) [Alpine Ridge 2C 2016]
+
+
+原先没有任何修改时，开机前插着雷电启动，可以使用雷电设备，但是不能热拔插，睡醒回来也会挂。。。后来发现@the-darkvoid写了macOS-IOElectrify这个KEXT，拿来试试终于可以热拔插了，感谢作者！！！
+
+
+
+貌似把雷电仿冒成了express card所以thunderbolt下无显示。。同机型可直接使用前往https://github.com/RockJesus/macOS-IOElectrify
+
+
+待解决问题：开机必须插着雷电启动才能使用，睡醒后雷电口依旧会挂，重新拔插也不行
+
+[backcolor=rgba(27, 31, 35, 0.05)]UB31@00200000: AppleUSBXHCIPort::powerOn: deadline passed (PORTSC 0x00000000) UB21@00100000: AppleUSBXHCIPort::powerOn: deadline passed (PORTSC 0x00000000) TBTU@00000000: AppleUSBHostController::setPowerStateGated: going to state 1 returned 0xe00002e9 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: attempting recovery TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: 0x00000004 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: attempting recovery TBTU@00000000: AppleUSBHostController::setPowerStateGated: going to state 2 failed with 0xe00002e9 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: 0x00000008[backcolor=rgba(27, 31, 35, 0.05)]
+
+日志里一直循环这些，求大神帮助解决！!
+
+xps或者其他机型参考作者的https://github.com/the-darkvoid/macOS-IOElectrify1.自行修改ssdt内雷电路径举例:Scope (_SB.PCI0.PEG2.PEGP)Scope (_SB.PCI0.RP05.PXSX)2.（可选不确定作用）IOElectrify.kext&#x2F;info.plist里添加你的雷电bridge id ， 删除所有#举例：IOPCIPrimaryMatch       0x76158086空格0x15da8086空格你的id
+
+
+附上参考文章：https://www.tonymacx86.com/threads/usb-c-hotplug-not-working.223534/https://www.tonymacx86.com/threads/usb-c-hotplug-questions.211313/https://github.com/gunslinger23/XPS15-9560-High-Sierra/tree/master/CLOVER/ACPI/patchedhttps://github.com/wmchris/DellXPS15-9550-OSX/tree/10.13/10.13/Advanced/DSDT-HotPatches/Patches
+
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
 
