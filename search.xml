@@ -58,6 +58,64 @@ N 卡支持范围：只支持 10x0 系列及以下，16x0 &#x2F; 20x0 系列无�
 ]]></content>
   </entry>
   <entry>
+    <title>终于驱动了笔记本ALC269VC的低音炮</title>
+    <url>/alc/</url>
+    <content><![CDATA[
+本子型号 三星NT550P7C-S65 声卡 ALC269VC 2.1声道，一个前面板左右声道扬声器，后面板一个低音炮
+
+
+之前一直在使用voodoohda，虽然可以驱动扬声器和低音炮但是耳机死活驱动不了，所以改用applealc，经过多次尝试终于成功，耳机，扬声器，低音炮，两个mic全部正常工作，但是不算完美。。
+
+
+待解决：a.开机和睡醒时有爆音b.耳机插拔时不能自动切换，需要手动切换c.扬声器和低音炮音量不能总体控制，需要单独调节（附件里包含音量软件方便调节）用到的软件和alc文件打包 
+
+
+
+12.30更新 准完美版解决自动切换和音量总体调节
+
+
+说下我的步骤：1.layout修改intspeaker下添加一项 dspfunction 如图2.platform文件由idsdt获得，把低音炮和扬声器放在一组（注意子母项位置），修改低音炮channel格式如图3.使用PinConfigurator获得pinconfigdata把codec里有用节点都add进去，点applefix，再手动修改低音炮倒数第二个数与扬声器相同（这里为4），最后一个数改为1，点get configdata，最后加上01b70c02这组数据，修改PinConfigs.kext替换对应数据4.注意layout和platform要打包成xml.zlib格式，info.plist里对应这两个文件名，编译安装Applealc.kext5.修改dsdt里layoutid为0x0E （layoutid&#x3D;14），ok重启
+
+
+还有两个小问题a。唤醒时有爆音b。唤醒后低音炮无声，但是耳机插拔后或者更改音量后又恢复正常望大神指点迷津
+
+
+12.31 已上传 https://github.com/vit9696/AppleALC layoutid&#x3D;14，改dsdt里为0x0E即可直接使用
+
+
+文件下载https://pan.baidu.com/s/1QLCznYTq523vwP-OoQCtpw
+
+
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>AlienFX 灯控台：用浏览器点亮整台 Alienware</title>
     <url>/alienfx-deck/</url>
     <content><![CDATA[
@@ -1275,64 +1333,6 @@ KEY 05
     var min = (!wide || wide.matches) && (top  nh / 2 && r.bottom ]]></content>
   </entry>
   <entry>
-    <title>终于驱动了笔记本ALC269VC的低音炮</title>
-    <url>/alc/</url>
-    <content><![CDATA[
-本子型号 三星NT550P7C-S65 声卡 ALC269VC 2.1声道，一个前面板左右声道扬声器，后面板一个低音炮
-
-
-之前一直在使用voodoohda，虽然可以驱动扬声器和低音炮但是耳机死活驱动不了，所以改用applealc，经过多次尝试终于成功，耳机，扬声器，低音炮，两个mic全部正常工作，但是不算完美。。
-
-
-待解决：a.开机和睡醒时有爆音b.耳机插拔时不能自动切换，需要手动切换c.扬声器和低音炮音量不能总体控制，需要单独调节（附件里包含音量软件方便调节）用到的软件和alc文件打包 
-
-
-
-12.30更新 准完美版解决自动切换和音量总体调节
-
-
-说下我的步骤：1.layout修改intspeaker下添加一项 dspfunction 如图2.platform文件由idsdt获得，把低音炮和扬声器放在一组（注意子母项位置），修改低音炮channel格式如图3.使用PinConfigurator获得pinconfigdata把codec里有用节点都add进去，点applefix，再手动修改低音炮倒数第二个数与扬声器相同（这里为4），最后一个数改为1，点get configdata，最后加上01b70c02这组数据，修改PinConfigs.kext替换对应数据4.注意layout和platform要打包成xml.zlib格式，info.plist里对应这两个文件名，编译安装Applealc.kext5.修改dsdt里layoutid为0x0E （layoutid&#x3D;14），ok重启
-
-
-还有两个小问题a。唤醒时有爆音b。唤醒后低音炮无声，但是耳机插拔后或者更改音量后又恢复正常望大神指点迷津
-
-
-12.31 已上传 https://github.com/vit9696/AppleALC layoutid&#x3D;14，改dsdt里为0x0E即可直接使用
-
-
-文件下载https://pan.baidu.com/s/1QLCznYTq523vwP-OoQCtpw
-
-
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>AW 17 R4 笔记本双显卡 MacOS</title>
     <url>/cn/</url>
     <content><![CDATA[
@@ -1552,95 +1552,6 @@ Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS
 ]]></content>
   </entry>
   <entry>
-    <title>一行patch驱动NVIDIA HDMI声音</title>
-    <url>/hdmi/</url>
-    <content><![CDATA[成功测试硬件
-Alienware 17 R4alc298 英特尔HD 630和Nvidia GeForce GT 1060
-
-
-测试环境10.13.6 ，9系10系n卡可做参考，当webdriver更新10.14后应该同理
-
-
-
-
-原帖地址：WhateverGreen&#x2F;FAQ.GeForce.en.md at master · acidanthera&#x2F;WhateverGreen · GitHub按照这里的操作确实可行，但是只讲到修改dsdt来显示被隐藏的hdmi声音HDAU设备，下面讲到如何通过hotpatch显示设备和驱动设备
-
-#hotpatch驱动方法：
-
-
-win下到设备管理器-声音-nvidia hdmi-记录硬件id和bios硬件位置例如我的硬件id为：厂商id&#x3D;0x10de  设备id&#x3D;0x10f1 （这里注意是硬件id不要记录成codecid）bios硬件位置为：_SB&#x2F;PCI0&#x2F;PEG0&#x2F;PEGP
-
-
-
-
-
-mac下需要安装对应版本webdriver来驱动独显，外接显示器视频正常输出，但系统检测不到hdmi声音hdau硬件设备
-
-
-
-
-
-hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios硬件位置，和我一样的就不用改了，直接放到clover-acpi-patched里面*我没有做原帖里面的第二步，因为在我的ssdt里搜索到了相同代码，无需操作，你的如果不行的话参考原帖尝试第二步修改
-
-
-
-
-
-
-改名使ssdt生效打开config.plist-acpi-patches添加改名补丁：Comment：_PRT to XPRT in Device peg0Find:5F505254Replace:58505254tgtbridge:50454730如果和我的硬件位置不一样，参考下图修改,这步完成之后如果重启应该就可以看到hdmi声音设备了
-
-
-
-
-
-
-
-终于可以看到硬件了，那下一步就是驱动了，我的alc298 使用applealc驱动，但是驱动不了hdmi声音，这里给出临时解决方案：利用voodoohda驱动hdmi声音，并且和applealc互不影响。打开voodoohda模版的info.plist  注意这里修改为你的硬件ID&#x3D;0x设备id+厂商id和我一样的就不用改了，直接放到clover-kext-other里面完工！重启进入mac测试你的hdmi声音吧
-
-
-
-
-
-待完善使用applealc来驱动hdmi声音，持续测试中。。。
-
-
-模版下载：n卡hdmi声音模版   （最新方法看下面）
-
-
-
-最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>macOS 下修改外星人键盘背光：AlienMAC 原生灯控（17 R4）</title>
     <url>/light/</url>
     <content><![CDATA[
@@ -1759,6 +1670,95 @@ MQTT 一直连不上 — 应用会给出具体原因（端口拒绝、认证失�
 下载 Parallels Desktop 安装，支持 BootCamp，无需再单独装 Win，直接开启硬盘上的 Win 虚拟机。
 进入 Win 虚拟机后，点右上角 USB，挂载 aw1517 键盘 LED 设备到虚拟机里（这里查找你的键盘 LED 灯设备，我的是 aw1517）。
 打开 AWCC 等修改软件即可开始调整背景灯。
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
+    <title>一行patch驱动NVIDIA HDMI声音</title>
+    <url>/hdmi/</url>
+    <content><![CDATA[成功测试硬件
+Alienware 17 R4alc298 英特尔HD 630和Nvidia GeForce GT 1060
+
+
+测试环境10.13.6 ，9系10系n卡可做参考，当webdriver更新10.14后应该同理
+
+
+
+
+原帖地址：WhateverGreen&#x2F;FAQ.GeForce.en.md at master · acidanthera&#x2F;WhateverGreen · GitHub按照这里的操作确实可行，但是只讲到修改dsdt来显示被隐藏的hdmi声音HDAU设备，下面讲到如何通过hotpatch显示设备和驱动设备
+
+#hotpatch驱动方法：
+
+
+win下到设备管理器-声音-nvidia hdmi-记录硬件id和bios硬件位置例如我的硬件id为：厂商id&#x3D;0x10de  设备id&#x3D;0x10f1 （这里注意是硬件id不要记录成codecid）bios硬件位置为：_SB&#x2F;PCI0&#x2F;PEG0&#x2F;PEGP
+
+
+
+
+
+mac下需要安装对应版本webdriver来驱动独显，外接显示器视频正常输出，但系统检测不到hdmi声音hdau硬件设备
+
+
+
+
+
+hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios硬件位置，和我一样的就不用改了，直接放到clover-acpi-patched里面*我没有做原帖里面的第二步，因为在我的ssdt里搜索到了相同代码，无需操作，你的如果不行的话参考原帖尝试第二步修改
+
+
+
+
+
+
+改名使ssdt生效打开config.plist-acpi-patches添加改名补丁：Comment：_PRT to XPRT in Device peg0Find:5F505254Replace:58505254tgtbridge:50454730如果和我的硬件位置不一样，参考下图修改,这步完成之后如果重启应该就可以看到hdmi声音设备了
+
+
+
+
+
+
+
+终于可以看到硬件了，那下一步就是驱动了，我的alc298 使用applealc驱动，但是驱动不了hdmi声音，这里给出临时解决方案：利用voodoohda驱动hdmi声音，并且和applealc互不影响。打开voodoohda模版的info.plist  注意这里修改为你的硬件ID&#x3D;0x设备id+厂商id和我一样的就不用改了，直接放到clover-kext-other里面完工！重启进入mac测试你的hdmi声音吧
+
+
+
+
+
+待完善使用applealc来驱动hdmi声音，持续测试中。。。
+
+
+模版下载：n卡hdmi声音模版   （最新方法看下面）
+
+
+
+最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
