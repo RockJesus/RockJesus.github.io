@@ -1218,12 +1218,10 @@ html #giscus-wrap iframe.giscus-frame{
   border: 0 !important;
   border-radius: 16px !important;
   background: transparent !important;
-  color-scheme: dark;
   display: block;
-}
-[data-theme='light'] #giscus-wrap iframe.giscus-frame{
-  color-scheme: light;
-  background: transparent !important;
+  /* 千万别在这里写 color-scheme：一旦给跨域 iframe 声明 color-scheme，
+     Chromium 会把 iframe 的透明画布按不透明浅色底合成，深色主题的组
+     件整块变成白底黑字（实测 transparent_dark 直接废掉）。 */
 }
 /* giscus 未安装时的落地态：不把 iframe 里的红色报错摆给读者看，
    改成一句说明 + 两个入口，仍在同一层玻璃底上，不加新框。 */
