@@ -2,13 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://rockjesus.cn/ha-repos/</loc>
-    
-    <lastmod>2026-12-23</lastmod>
-    
-  </url>
-  
-  <url>
     <loc>https://rockjesus.cn/data/playlist.json</loc>
     
     <lastmod>2026-12-23</lastmod>
@@ -31,6 +24,13 @@
   
   <url>
     <loc>https://rockjesus.cn/bing.json</loc>
+    
+    <lastmod>2026-12-23</lastmod>
+    
+  </url>
+  
+  <url>
+    <loc>https://rockjesus.cn/ha-repos/</loc>
     
     <lastmod>2026-12-23</lastmod>
     
