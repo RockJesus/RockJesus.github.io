@@ -1188,6 +1188,109 @@ html #post-comment .vcount{
 }
 
 
+/* —— 19.9 v4.13.0 · 评论区换成 giscus（GitHub Discussions）——
+   上面 19.1~19.8 是 Valine/Gitalk 时代的皮肤，评论组件退场后那套选择器
+   在页面里已经找不到节点（.vwrap / .veditor / #comment-switch 都不再渲染），
+   留着只是零成本的历史，不用也不必删。这里补的是 giscus 自己的收口：
+     · #post-comment 那层玻璃底继续用，iframe 不再另起一块实色板
+     · giscus 深色主题选 transparent_dark，透明底正好露出下面的玻璃底图
+     · 圆角、留白跟卡片同一档，避免 iframe 直角咬掉 20px 外框 */
+html #post-comment .comment-wrap > div{
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+html #giscus-wrap{
+  /* 懒加载落地前这里是空的：给个高度，避免滚动到评论区时页面往下跳一屏 */
+  min-height: 200px;
+  padding: 2px 4px 8px !important;
+}
+html #giscus-wrap:empty{
+  min-height: 200px;
+}
+html #giscus-wrap .giscus,
+html #giscus-wrap .giscus-frame{
+  width: 100% !important;
+  max-width: 100% !important;
+}
+html #giscus-wrap iframe.giscus-frame{
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: transparent !important;
+  color-scheme: dark;
+  display: block;
+}
+[data-theme='light'] #giscus-wrap iframe.giscus-frame{
+  color-scheme: light;
+  background: transparent !important;
+}
+/* giscus 未安装时的落地态：不把 iframe 里的红色报错摆给读者看，
+   改成一句说明 + 两个入口，仍在同一层玻璃底上，不加新框。 */
+html #giscus-wrap[data-rj-giscus-off]{
+  /* 落地态没有 iframe，懒加载留的高度余量也一并收掉 */
+  min-height: 0 !important;
+}
+html #giscus-wrap .rj-giscus-off{
+  padding: 22px 6px 26px;
+  text-align: center;
+}
+html #giscus-wrap .rj-giscus-off-t{
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--rj-text-strong);
+}
+html #giscus-wrap .rj-giscus-off-d{
+  margin: 0 auto 16px;
+  max-width: 46em;
+  font-size: 13px;
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--rj-text-mute) 86%, transparent);
+}
+html #giscus-wrap .rj-giscus-off-l{
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+html #giscus-wrap .rj-giscus-off-l a{
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--rj-text-strong);
+  background: color-mix(in srgb, var(--rjp-white) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rjp-white) 16%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rjp-white) 20%, transparent);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+html #giscus-wrap .rj-giscus-off-l a:hover{
+  color: #fff;
+  background: color-mix(in srgb, var(--rj-brand) 30%, transparent);
+  border-color: color-mix(in srgb, var(--rj-brand) 55%, transparent);
+}
+[data-theme='light'] #giscus-wrap .rj-giscus-off-t{
+  color: var(--rjp-ink-900);
+  text-shadow: none;
+}
+[data-theme='light'] #giscus-wrap .rj-giscus-off-d{
+  color: color-mix(in srgb, var(--rjp-ink-900) 66%, transparent);
+}
+[data-theme='light'] #giscus-wrap .rj-giscus-off-l a{
+  background: color-mix(in srgb, var(--rjp-white) 70%, transparent);
+  border-color: color-mix(in srgb, var(--rjp-ink-900) 14%, transparent);
+  color: var(--rjp-ink-900);
+}
+
 /* ==========================================================================
    20. 首页卡片封面：动图视频（替代 1~4MB 的 GIF 首帧静态图）
    --------------------------------------------------------------------------
