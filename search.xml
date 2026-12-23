@@ -116,130 +116,6 @@ N 卡支持范围：只支持 10x0 系列及以下，16x0 &#x2F; 20x0 系列无�
 ]]></content>
   </entry>
   <entry>
-    <title>AW 17 R4 笔记本双显卡 MacOS</title>
-    <url>/cn/</url>
-    <content><![CDATA[
-
-https://bbs.pcbeta.com/viewthread-1761528-1-1.html
-
-
-https://bbs.pcbeta.com/viewthread-1797200-1-1.html
-
-
-配置Alienware 17 R4bios版本1.2.4CPU:Intel i7-7700hq显卡:Intel HD630 &#x2F; Nvidia GeForce GT 1060内存:16g硬盘:Sandisk m.2 256G &#x2F;希捷 1T （添加nvme sm961 256g）声卡：alc298网卡：killer e2500 (wifi 更换为dw1560-bcm94352z )
-
-
-成功驱动「HD630+nvidia 1060双显卡」声卡网卡，满足日常使用（双显卡模式请看第二部分）
-
-
-第一部分（核显模式）
-
-只能在win10下fn+f7以核显模式启动 ，独显模式启动会黑屏 使用情况
-
-hotpatch屏蔽NVIDIA 1060 （优点节能省电低温）
-
-原生驱动I7-7700HQ 核显 HD630 （外接hdmi显示器无信号，内屏连接hd630输出正常，thunderbolt&#x2F;dp未测试）
-
-声卡ALC298也叫ALC3266（自制applealc已上传github layoutid&#x3D;11 精简版下载请看2楼） （笔记本自带2.1声道，左右扬声器声音正常无破音，低音炮安装boom2后低音正常并且提高了整体最大音量，内置mic正常，外接耳机声音极小（2楼已修复），外接mic未测试）
-
-网卡Killer E2500 （有线正常，killer-wifi无解，自配小米usb wifi正常使用
-
-电池驱动 （电量信息显示正确）
-
-USB 3.0 (两个usb口正常，type-c测试看2楼)
-
-蓝牙&#x2F;摄像头正常使用 （蓝牙开关无法关闭，2楼已修复）
-
-ALIENFX灯光正常，键盘&#x2F;触摸板使用正常 （键盘和logo灯光保持win下配置好的颜色，   触摸板bios&#x3D;auto时无光，bios开启touchpad backlight可常亮，不会自动熄灭，2楼更新解决方案）
-
-cpu 15档变频，睡眠能睡醒不来，黑屏但有光 （2楼已修复）
-
-核显版本CLOVER文件分享 CLOVERhd630 (适合不需要hdmi的同学&amp;安装时使用)
-
-第二部分 （双显卡模式&amp;单独显模式） 特别感谢@【解】小天
-
-使用前提：安装webdriver （补充一点安装完重启前要删除hotpatch屏蔽独显的ssdt或直接覆盖下面附件）
-此配置config兼容两种启动方式
-
-A：win10下fn+f7 以核显启动-双显卡模式（个人推荐 长期更新双显版本CLOVERhd630+1060 适合需要hdmi的同学使用）原生驱动I7-7700HQ HD630 &#x2F; webdriver 驱动nvidia 1060 （外接hdmi显示器连接1060视频输出正常，hdmi声音不出声（已修复），内屏连接hd630输出正常，HDMI热拔插正常，thunderbolt未测试）
-
-B：win10下fn+f7 以独显启动-单独显模式 （单独显版本CLOVER+1060 适合需要hdmi的同学使用）HD630貌似被屏蔽 &#x2F; webdriver 驱动nvidia 1060 （外接hdmi显示器和内屏连接1060视频输出正常，有个问题插着hdmi启动会黑屏，不插hdmi启动正常（bios legacy option rom&#x3D;enable 解决此问题），HDMI热拔插正常，hdmi声音不出声（已修复），thunderbolt&#x2F;dp未测试）
-
-声卡 网卡 电池 USB 蓝牙&#x2F;摄像头 ALIENFX灯光 睡眠 cpu变频 （和第一部分相同）
-两部分三种启动方式优缺点自行斟酌
-
-
-2楼
-
-10&#x2F;7更新 亮度保存
-10&#x2F;8更新 耳机&#x2F;睡醒无声修复 ALCPlugFix-master 感谢@darkhandz
-10&#x2F;10更新 解决关机重启问题
-10&#x2F;11更新 自己制作的 applealc for alc298 (alc3266) 已经上传applealc github，你也可以到https://github.com/vit9696/AppleALC 这里自行下载编译 layoutid&#x3D;11
-10&#x2F;16更新 优化核显版本
-10&#x2F;31 更新
-
-添加蓝牙注入（解决蓝牙开关问题）
-添加 lpc 注入（kabylake 到底需不需要加载 lpc？）
-自行删除 fakesmc 下蓝牙和 lpc 条目，以后可以无痛更新 fakesmc 了
-
-11&#x2F;1更新 终于能睡醒了！适用于睡醒黑屏的情况 （删除clover里edid注入相关选项）
-11&#x2F;6更新 安卓手机做wifi网卡 HoRNDIS
-11&#x2F;7更新 双显模式 睡眠完美 解决睡醒黑屏&amp;无声 （前提要使用10&#x2F;8耳机补丁）更新clover&amp;kexts版本，替换了新的hwp驱动方法精简优化设置，仿冒facetimehd摄像头等 （用核显版本的同学自行添加屏蔽独显补丁）
-11&#x2F;9更新 仿冒白苹果鼠标 （自行修改info下的pidvid为你的鼠标id，注意十六进制转十进制）
-11&#x2F;10更新 SSDT-PCIALL-Rockjesus 显示所有pci设备信息 适合双显卡版本，可注入声显卡id (clover设置删除相关选项，并勾选injectnvidia)，其他机型可自行参考修改
-11&#x2F;13更新 修复雷电usb-c口支持热拔插 https://bbs.pcbeta.com/viewthread-1769978-1-1.html
-1&#x2F;27更新 增加nvme sm961 256g 替换wifi dw1560（bcm94352z）无线蓝牙完美更新clover&#x2F;驱动&#x2F;优化等
-
-附上KBLFB edp&#x2F;hdmi补丁：com.apple.driver.AppleIntelKBLGraphicsFramebuffer00000800 02000000 9800000000000800 00040000 980000000-edp
-
-
-com.apple.driver.AppleIntelKBLGraphicsFramebuffer01050900 00040000 8701000001050900 00080000 870100001-hdmi
-
-10&#x2F;24更新 修复hdmi声音输出
-
-clover美化贴:https://bbs.pcbeta.com/viewthread-1725492-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1724405-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1770623-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1766401-1-1.html声卡帖子：https://bbs.pcbeta.com/viewthread-1729541-1-1.html鼠标主题：https://bbs.pcbeta.com/viewthread-1766401-1-1.html
-
-PS： mac下修改键盘灯方法 https://bbs.pcbeta.com/viewthread-1780839-1-1.html
-更新10.13.4后发现不用屏蔽独显了，也不需修改或添加edid文件，睡眠完美，又省了两步，不错！
-推荐软件boom2或者boom3d
-bios设置：raid on 改为ahci secure boot 关闭 touchpad backlight改为on （可选）
-10&#x2F;18测试雷电口&#x2F;type-c可正常使用，热拔插ok，但睡醒后会挂
-Q1：cpu必须使用这个VoodooTSCSync.kext才能正常使用，否则进入系统响应超慢，请问这个问题有解吗？ Q2: hdmi声音至今未搞定（已修复） Q3: 未驱动硬件 image
-问题多多不够完美，要完善的地方还有很多，慢慢更新吧 寻找机油一起研究 QQ群: 308469644
-
-clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>AlienFX 灯控台：用浏览器点亮整台 Alienware</title>
     <url>/alienfx-deck/</url>
     <content><![CDATA[
@@ -251,7 +127,7 @@ clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU
     WebHID
     Chrome / Edge · 需点一次授权
     
-    v4.13.1
+    v4.13.2
   
   
 
@@ -1457,6 +1333,130 @@ KEY 05
     var min = (!wide || wide.matches) && (top  nh / 2 && r.bottom ]]></content>
   </entry>
   <entry>
+    <title>AW 17 R4 笔记本双显卡 MacOS</title>
+    <url>/cn/</url>
+    <content><![CDATA[
+
+https://bbs.pcbeta.com/viewthread-1761528-1-1.html
+
+
+https://bbs.pcbeta.com/viewthread-1797200-1-1.html
+
+
+配置Alienware 17 R4bios版本1.2.4CPU:Intel i7-7700hq显卡:Intel HD630 &#x2F; Nvidia GeForce GT 1060内存:16g硬盘:Sandisk m.2 256G &#x2F;希捷 1T （添加nvme sm961 256g）声卡：alc298网卡：killer e2500 (wifi 更换为dw1560-bcm94352z )
+
+
+成功驱动「HD630+nvidia 1060双显卡」声卡网卡，满足日常使用（双显卡模式请看第二部分）
+
+
+第一部分（核显模式）
+
+只能在win10下fn+f7以核显模式启动 ，独显模式启动会黑屏 使用情况
+
+hotpatch屏蔽NVIDIA 1060 （优点节能省电低温）
+
+原生驱动I7-7700HQ 核显 HD630 （外接hdmi显示器无信号，内屏连接hd630输出正常，thunderbolt&#x2F;dp未测试）
+
+声卡ALC298也叫ALC3266（自制applealc已上传github layoutid&#x3D;11 精简版下载请看2楼） （笔记本自带2.1声道，左右扬声器声音正常无破音，低音炮安装boom2后低音正常并且提高了整体最大音量，内置mic正常，外接耳机声音极小（2楼已修复），外接mic未测试）
+
+网卡Killer E2500 （有线正常，killer-wifi无解，自配小米usb wifi正常使用
+
+电池驱动 （电量信息显示正确）
+
+USB 3.0 (两个usb口正常，type-c测试看2楼)
+
+蓝牙&#x2F;摄像头正常使用 （蓝牙开关无法关闭，2楼已修复）
+
+ALIENFX灯光正常，键盘&#x2F;触摸板使用正常 （键盘和logo灯光保持win下配置好的颜色，   触摸板bios&#x3D;auto时无光，bios开启touchpad backlight可常亮，不会自动熄灭，2楼更新解决方案）
+
+cpu 15档变频，睡眠能睡醒不来，黑屏但有光 （2楼已修复）
+
+核显版本CLOVER文件分享 CLOVERhd630 (适合不需要hdmi的同学&amp;安装时使用)
+
+第二部分 （双显卡模式&amp;单独显模式） 特别感谢@【解】小天
+
+使用前提：安装webdriver （补充一点安装完重启前要删除hotpatch屏蔽独显的ssdt或直接覆盖下面附件）
+此配置config兼容两种启动方式
+
+A：win10下fn+f7 以核显启动-双显卡模式（个人推荐 长期更新双显版本CLOVERhd630+1060 适合需要hdmi的同学使用）原生驱动I7-7700HQ HD630 &#x2F; webdriver 驱动nvidia 1060 （外接hdmi显示器连接1060视频输出正常，hdmi声音不出声（已修复），内屏连接hd630输出正常，HDMI热拔插正常，thunderbolt未测试）
+
+B：win10下fn+f7 以独显启动-单独显模式 （单独显版本CLOVER+1060 适合需要hdmi的同学使用）HD630貌似被屏蔽 &#x2F; webdriver 驱动nvidia 1060 （外接hdmi显示器和内屏连接1060视频输出正常，有个问题插着hdmi启动会黑屏，不插hdmi启动正常（bios legacy option rom&#x3D;enable 解决此问题），HDMI热拔插正常，hdmi声音不出声（已修复），thunderbolt&#x2F;dp未测试）
+
+声卡 网卡 电池 USB 蓝牙&#x2F;摄像头 ALIENFX灯光 睡眠 cpu变频 （和第一部分相同）
+两部分三种启动方式优缺点自行斟酌
+
+
+2楼
+
+10&#x2F;7更新 亮度保存
+10&#x2F;8更新 耳机&#x2F;睡醒无声修复 ALCPlugFix-master 感谢@darkhandz
+10&#x2F;10更新 解决关机重启问题
+10&#x2F;11更新 自己制作的 applealc for alc298 (alc3266) 已经上传applealc github，你也可以到https://github.com/vit9696/AppleALC 这里自行下载编译 layoutid&#x3D;11
+10&#x2F;16更新 优化核显版本
+10&#x2F;31 更新
+
+添加蓝牙注入（解决蓝牙开关问题）
+添加 lpc 注入（kabylake 到底需不需要加载 lpc？）
+自行删除 fakesmc 下蓝牙和 lpc 条目，以后可以无痛更新 fakesmc 了
+
+11&#x2F;1更新 终于能睡醒了！适用于睡醒黑屏的情况 （删除clover里edid注入相关选项）
+11&#x2F;6更新 安卓手机做wifi网卡 HoRNDIS
+11&#x2F;7更新 双显模式 睡眠完美 解决睡醒黑屏&amp;无声 （前提要使用10&#x2F;8耳机补丁）更新clover&amp;kexts版本，替换了新的hwp驱动方法精简优化设置，仿冒facetimehd摄像头等 （用核显版本的同学自行添加屏蔽独显补丁）
+11&#x2F;9更新 仿冒白苹果鼠标 （自行修改info下的pidvid为你的鼠标id，注意十六进制转十进制）
+11&#x2F;10更新 SSDT-PCIALL-Rockjesus 显示所有pci设备信息 适合双显卡版本，可注入声显卡id (clover设置删除相关选项，并勾选injectnvidia)，其他机型可自行参考修改
+11&#x2F;13更新 修复雷电usb-c口支持热拔插 https://bbs.pcbeta.com/viewthread-1769978-1-1.html
+1&#x2F;27更新 增加nvme sm961 256g 替换wifi dw1560（bcm94352z）无线蓝牙完美更新clover&#x2F;驱动&#x2F;优化等
+
+附上KBLFB edp&#x2F;hdmi补丁：com.apple.driver.AppleIntelKBLGraphicsFramebuffer00000800 02000000 9800000000000800 00040000 980000000-edp
+
+
+com.apple.driver.AppleIntelKBLGraphicsFramebuffer01050900 00040000 8701000001050900 00080000 870100001-hdmi
+
+10&#x2F;24更新 修复hdmi声音输出
+
+clover美化贴:https://bbs.pcbeta.com/viewthread-1725492-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1724405-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1770623-1-1.htmlhttps://bbs.pcbeta.com/viewthread-1766401-1-1.html声卡帖子：https://bbs.pcbeta.com/viewthread-1729541-1-1.html鼠标主题：https://bbs.pcbeta.com/viewthread-1766401-1-1.html
+
+PS： mac下修改键盘灯方法 https://bbs.pcbeta.com/viewthread-1780839-1-1.html
+更新10.13.4后发现不用屏蔽独显了，也不需修改或添加edid文件，睡眠完美，又省了两步，不错！
+推荐软件boom2或者boom3d
+bios设置：raid on 改为ahci secure boot 关闭 touchpad backlight改为on （可选）
+10&#x2F;18测试雷电口&#x2F;type-c可正常使用，热拔插ok，但睡醒后会挂
+Q1：cpu必须使用这个VoodooTSCSync.kext才能正常使用，否则进入系统响应超慢，请问这个问题有解吗？ Q2: hdmi声音至今未搞定（已修复） Q3: 未驱动硬件 image
+问题多多不够完美，要完善的地方还有很多，慢慢更新吧 寻找机油一起研究 QQ群: 308469644
+
+clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>AW 17 R4 DUAL-GPU MacOS</title>
     <url>/en/</url>
     <content><![CDATA[
@@ -1550,6 +1550,276 @@ Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS
 
 
 ]]></content>
+  </entry>
+  <entry>
+    <title>把家接进 Home Assistant：我自研的 18 个 HA 项目全览</title>
+    <url>/ha-repos/</url>
+    <content><![CDATA[我家的 Home Assistant 不是「装个集成、拖几张官方卡片」就完事的那种。车要能远程开空调、单元门要能在 HA 里开、小区访客按门铃要能自动开门并留张抓拍、灯带要能跟着音乐跳、地图底图不能被墙挡住、证书要能自己续……这些需求市面上要么没有、要么是国外方案水土不服，于是就有了下面这 18 个仓库。
+它们有一个共同点：都是我自己家里真实在跑的，不是写完就丢的 demo。其中 10 个已经进了 HACS 默认仓库（搜索即装），其余按自定义仓库或手动方式安装。
+一览表
+
+
+项目
+类型
+HACS
+一句话
+
+
+
+ha-map-cn
+卡片
+默认仓库
+国内底图直连的地图卡片
+
+
+ha-music
+卡片
+自定义
+七套主题的玻璃音乐播放器
+
+
+ha-car
+卡片
+自定义
+福特派&#x2F;林肯之道的爱车仪表台
+
+
+nexus-home-3d
+卡片
+自定义
+三层楼的赛博朋克 3D 家宅
+
+
+ha-theme-neon-grid
+主题
+自定义
+夜城青 &#x2F; 等离子紫双主题
+
+
+ha-neon-wallpapers
+壁纸
+无
+主题配套的 HUD 深空底纹
+
+
+ha-xiaodu
+集成
+默认仓库
+小度生态反向接入
+
+
+ha-wuyebao
+集成
+默认仓库
+物业宝门禁、访客、电梯
+
+
+ha-jiachao
+集成
+默认仓库
+家超智能灯
+
+
+ha-okp
+集成
+默认仓库
+OKP 扫地机器人
+
+
+ha-ftd-fanlight
+集成
+手动
+奋腾达风扇灯（MIoT 本地）
+
+
+ha-rgb-sync
+集成
+自定义
+全屋 RGB 同步中枢
+
+
+ha-alienware
+集成
+默认仓库
+Alienware 灯效与温度
+
+
+ha-fordpass-cn
+集成
+默认仓库
+福特派 &#x2F; 林肯之道中国区
+
+
+ha-ai
+集成
+默认仓库
+一个条目接任意 OpenAI 兼容服务
+
+
+ha-music-studio
+集成
+默认仓库
+频谱 &#x2F; 歌词 &#x2F; 队列后端
+
+
+ha-ssl
+集成
+默认仓库
+HA 内部签发与续期证书
+
+
+ha-lan-discovery-hub
+集成
+自定义
+局域网设备台账与接入建议
+
+
+
+一、卡片与前端ha-map-cn
+Home Assistant 里能直接用的国内地图。高德街道 &#x2F; 高德卫星 &#x2F; 天地图 &#x2F; 天地图卫星 &#x2F; OSM 五套底图由浏览器直连瓦片，不经过 HA 后端、不需要代理、不需要服务器能出墙；高德的 GCJ-02 偏移在卡片内部自动纠偏。
+交互是照官方 hui-map-card 一比一对齐的：点标记飞过去、再点开详情，人 &#x2F; 设备 &#x2F; 区域三个 Tab 概览，最近活动时间；移动端换成底部抽屉、双指平滑捏合，家位置和半径必须长按才允许拖，避免误触。
+
+收录于 HACS 默认仓库，搜「China Map Card」直接装
+仓库：RockJesus&#x2F;ha-map-cn
+
+ha-music
+为 HA 写的高颜值音乐播放器卡片。液态玻璃 &#x2F; 赛博霓虹 &#x2F; 极光 &#x2F; 天鹅绒 &#x2F; 黑白 &#x2F; 日落 &#x2F; 海洋七套主题，三种自适应布局，从封面取色生成动态氛围光。
+布局跟着卡片格子自适应，不做固定形态；同一页面放多张卡片时，主题、实体、迷你播放器状态通过 localStorage 实时广播同步，不会一张亮一张暗。
+
+频谱、歌词、队列由后端的 ha-music-studio 供给，卡片只负责渲染
+仓库：RockJesus&#x2F;ha-music
+
+ha-car
+
+给福特派 &#x2F; 林肯之道做的一张「仪表台级」车辆卡片。它按这辆车的实际能力渲染：汽油车不会冒出充电模块，没有俯视图的车型也不会留个空框。车况一屏读完，控车按钮长按才生效（防误触），带找车罗盘、在家&#x2F;外出状态、全可视化配置。
+从集成 v6.7.9 起，这张卡片已经随 ha-fordpass-cn 一起分发并以 /fordpass_cn/ha-car.js 自动注册，装了集成就不用再单独装卡片。
+
+仓库：RockJesus&#x2F;ha-car
+
+nexus-home-3d
+赛博朋克风的三维家宅总览：三层楼叠着放、缓慢自转，点房间里的吊灯就开灯、点窗帘就开合、点车库门就升降，右侧面板同步高亮对应实体。墙是全息玻璃，能直接看到屋里的床、沙发、灶台；灯亮时房间自发光跟着亮度走。
+单文件 js（约 500KB，three.js 已打包进去），楼层 &#x2F; 房间 &#x2F; 尺寸 &#x2F; 实体全在一份 YAML 里；不支持 WebGL 的环境自动降级成列表式控制，不会白屏。
+
+仓库：RockJesus&#x2F;nexus-home-3d
+
+ha-theme-neon-grid
+两套赛博朋克主题：Neon Grid（夜城青，驾驶舱气质）与 Neon Plasma（等离子紫，夜店氛围）。零依赖、纯 YAML 变量，不改 DOM、不注入 JS、不装额外集成，卸载即恢复默认。
+两套共用同一骨架（同一套中性阶、圆角阶梯、字体与光效规则），只换主色相，所以在「资料」页里能即时切换对比；暗色为主形态，另有亮色白昼 HUD 模式。
+
+仓库：RockJesus&#x2F;ha-theme-neon-grid
+
+ha-neon-wallpapers
+配合上面那套主题的两张 HUD 深空底纹：hud-grid.jpg（夜城青）与 hud-plasma.jpg（等离子紫），2048×1152。放进仪表盘视图的 background.image 就能用，主题换色时壁纸也跟着换，不会青配紫那种打架感。
+
+仓库：RockJesus&#x2F;ha-neon-wallpapers
+
+
+二、设备与车辆接入ha-xiaodu
+把百度小度生态里的设备反向接进 HA：小度音箱本身、小度 APP 里绑定的所有智能家居设备（包括第三方设备）都能在 HA 里统一控制。
+配置全程可视化，不用碰 YAML；同局域网的小度设备会通过 zeroconf 在「发现」里冒出来，点确认就进登录流程。登录支持百度账号密码（按真实 wappass 协议自动完成，可填 BAIDUID 提升成功率）与 BDUSS Cookie 两种。覆盖灯、开关&#x2F;插座、窗帘、空调、传感器、风扇、门锁等品类。
+
+收录于 HACS 默认仓库
+仓库：RockJesus&#x2F;ha-xiaodu
+
+ha-wuyebao
+把自己小区的物业宝接进 HA。这不是「一个门一个开关」的简化版：它会返回小区全部门（小区大门 + 各楼栋单元门，按楼栋&#x2F;单元正确命名），每个门一个锁实体走 SIP 开门，还带：
+
+每个门独立的来访自动开门开关（严格限定只对打到你自家房号的呼叫生效）
+每个门的「最近访客」抓拍相机，以及 wuyebao_visitor_call 事件，方便做精确自动化
+内置只监听 127.0.0.1 的 RTSP 服务器，小区门 &#x2F; 单元门可实时看画面，断流自动续
+呼叫电梯、户户通呼叫、扫码开门二维码，以及公告、报警、报修、访客码、呼叫记录等传感器
+
+我家实际是 27 个门、190+ 个实体在跑。隐私上做了硬约束：访客抓拍、呼叫事件、自动开门只响应绑定的本人号码，邻居的访客永远不会被记录或开门。
+
+收录于 HACS 默认仓库
+仓库：RockJesus&#x2F;ha-wuyebao
+
+ha-jiachao
+家超（JiaChao）智能灯接入：账号密码登录家超云 → 自动发现设备 → MQTT over TLS 直连控制开关 &#x2F; 亮度 &#x2F; 色温，不走云端轮询，状态回得快。
+设备是联盛德 W800 方案、双色温、dtype=LT &#x2F; product_id=25，这些坑都在集成里处理掉了，用户只需要填账号密码。
+
+收录于 HACS 默认仓库
+仓库：RockJesus&#x2F;ha-jiachao
+
+ha-okp
+用 OKP 云账号把 OKP &#x2F; 乐帆（Lefant）扫地机器人接进 HA，不需要本地密钥、不需要第三方中转。核心是一条 CoolKit WebSocket 长连接：机器上报的状态 1 秒内进 HA（清扫中尤其明显），断线自动重连，连不上退回 3 分钟轮询，功能不受影响。
+控制上该有的都有：开始&#x2F;暂停&#x2F;停止、三档吸力、清扫模式、地毯增压；回充按钮只在机型真有这条指令时才出现。另有五键手动遥控（okp_cloud.move 服务支持按住时长）、清扫地图 camera 实体。OKP 云单会话，所以令牌过期只做静默刷新、不自动重登，避免把你手机 App 顶掉。
+
+收录于 HACS 默认仓库；同时支持 mDNS 自动发现
+仓库：RockJesus&#x2F;ha-okp
+
+ha-ftd-fanlight
+奋腾达 &#x2F; 米科智想的风扇灯（ftd.light.lmpfan，V1 WiFi 版）本地接入，走 MIoT 局域网协议，不依赖云端。一个设备拆出灯（亮度 + 2700K–6500K 色温）、风扇（6 档、手动&#x2F;睡眠&#x2F;自然风、正反转）、8 个开关（凌动、生物节律、起夜灯、指数调光、通电默认开灯等）和一个灯模式下拉（温馨 &#x2F; 影院 &#x2F; 阅读 &#x2F; 会客 &#x2F; 休闲 &#x2F; 办公 &#x2F; 助眠 &#x2F; 唤醒）。
+
+没进 HACS，按 README 手动把 ftd_fan_light 放进 custom_components 即可
+仓库：RockJesus&#x2F;ha-ftd-fanlight
+
+ha-rgb-sync
+一个「中枢」把家里所有 RGB 灯控拉到同一状态：单独控制每一盏，也能一键全屋同步。接 WLED（WiFi）、任意 HTTP&#x2F;TCP&#x2F;UDP 网络灯控、蓝牙 LE、Matter 灯和 MQTT 主题。
+关键点是灯效由集成自己渲染：它算好每一帧颜色再分发下去，所以 WLED 灯带、杂牌网络灯控、蓝牙灯带看到的是同一套颜色、同一套动画，而不是各家灯效各跳各的。11 种软件灯效、场景预设、音频律动、确认提示音都在里面。
+
+仓库：RockJesus&#x2F;ha-rgb-sync
+
+ha-alienware
+把 Alienware 笔记本的灯效、温度、风扇和外设状态接进 HA。数据由 macOS 端的 AlienMAC 通过局域网 HTTP 接口提供，集成只做翻译、不碰硬件——不需要 MQTT、不需要云端，iot_class 是 local_polling。
+灯区划分以 AWCC 官方 ModelResources 的灯区表为准，所以键盘分区、顶盖 logo、尾部灯条这些位置跟原厂一致。
+
+收录于 HACS 默认仓库；需 AlienMAC 2.28.0+
+仓库：RockJesus&#x2F;ha-alienware
+
+ha-fordpass-cn
+福特派（FordPass）&#x2F; 林肯之道（Lincoln Way）中国区接入：远程控车、车况监控、定位追踪、预约充电，还能和 EVCC 联动做光伏余电充电。
+车型覆盖是它最费工的部分——福特从锐际、锐界 L、探险者、领裕、蒙迪欧、烈马、游骑侠、F-150 猛禽、途睿欧、全顺、EVOS、电马 Mach-E、福克斯，到金牛座、翼虎、领界、撼路者；林肯从冒险家、航海家、飞行家、领航员、林肯 Z 到大陆、MKZ、MKX，实体按车型能力动态生成。
+
+收录于 HACS 默认仓库
+仓库：RockJesus&#x2F;ha-fordpass-cn
+
+
+三、基础设施ha-ai
+一个条目，把任意 OpenAI 兼容服务接进 Home Assistant。填 Base URL 和 Key，按模型动态创建 ai_task、conversation、stt、tts 四类实体——只想要 AI 建议就只开 ai_task，想语音对话就再开 conversation。
+内置 24 个预设（国内、海外、本地部署都有），目录里没有的模型可以直接手填 ID（比如智谱的免费 glm-4-flash）。ai_task 能生成文本、结构化 JSON、读图片附件、生成图像、做决策评估；对话代理可以把 HA 已公开的实体变成工具函数，让模型直接控设备。出错会说人话：余额不足、Key 无效、限流、模型不存在、超时都翻成中文原因。
+
+收录于 HACS 默认仓库
+仓库：RockJesus&#x2F;ha-ai
+
+ha-music-studio
+ha-music 卡片的后端。它接上 Music Assistant 的实时 PCM 波形，压成 30fps、48 个对数频段，通过 WebSocket（ha_music_studio/subscribe）推给卡片；同时取当前曲目的歌词、解析 LRC 并推送同步行与当前行索引；还接管了 Music Assistant 的播放队列（有界队列窗口 + 播放&#x2F;移动&#x2F;删除&#x2F;清空&#x2F;洗牌&#x2F;循环&#x2F;跳转）。
+它复用 HA 里已经存着的 Music Assistant 令牌，不在仓库里写任何密钥；卡片随集成一起分发，装完集成不用再单独装卡片。
+
+收录于 HACS 默认仓库
+仓库：RockJesus&#x2F;ha-music-studio
+
+ha-ssl
+在 Home Assistant 内部完成 Let&#39;s Encrypt 证书签发、HTTPS 启用、自动续期，顺手把 DDNS 也接管了。走 dns-01 校验，所以不需要 80 端口、不需要加载项、也不要求宿主机能解析 DNS。
+支持阿里云、DNSPod、Cloudflare 三家 DNS 服务商；续期失败会重试并在 HA 里留下明确原因，而不是某天早上你发现证书过期了。
+
+收录于 HACS 默认仓库
+仓库：RockJesus&#x2F;ha-ssl
+
+ha-lan-discovery-hub
+补上官方「发现」看不见的那一块。官方发现只对「镜像里已有 manifest 的集成」生效，真正漏掉的是你还没下载过的第三方自定义集成——设备在网里，HA 却装作没看见。
+这个集成用 mDNS、SSDP、TCP&#x2F;ARP、MQTT、蓝牙、串口把局域网里的设备全扫一遍，合并成一张台账，每台设备告诉你「该用哪个集成接入」，包括你还没装的第三方集成；它自己绝不在未经确认的情况下添加任何东西。侧栏面板和通知跟随你的 HA 语言，中英双语。
+
+仓库：RockJesus&#x2F;ha-lan-discovery-hub
+
+
+怎么挑着装
+只想让 HA 好看一点：先装 ha-theme-neon-grid + ha-neon-wallpapers，再换 ha-music 或 nexus-home-3d 卡片。
+想让 HA 多干点活：地图换 ha-map-cn，灯效统一用 ha-rgb-sync，缺设备接入先让 ha-lan-discovery-hub 告诉你该装什么。
+想少踩基础设施的坑：证书交给 ha-ssl，AI 能力交给 ha-ai。
+
+HACS 默认仓库里的那些（表里标「默认仓库」的 10 个）在 HACS 里直接搜名字就能装；其余在 HACS → 自定义仓库里加一次仓库地址即可。所有仓库都欢迎提 Issue，说明你用的设备型号和 HA 版本，比「装不上」三个字有用得多。
+]]></content>
+      <categories>
+        <category>Home Assistant</category>
+      </categories>
+      <tags>
+        <tag>home-assistant</tag>
+        <tag>hacs</tag>
+        <tag>lovelace</tag>
+        <tag>智能家居</tag>
+        <tag>自研</tag>
+      </tags>
   </entry>
   <entry>
     <title>一行patch驱动NVIDIA HDMI声音</title>

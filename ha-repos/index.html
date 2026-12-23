@@ -1,0 +1,707 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>把家接进 Home Assistant：我自研的 18 个 HA 项目全览 | Alienware Hackintosh</title><meta name="author" content="RockJesus"><meta name="copyright" content="RockJesus"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#0d0d0d"><meta name="description" content="地图卡片、车辆接入、物业门禁、全屋 RGB、AI 任务、SSL 证书……把这几年为自家 HA 写的 18 个仓库按「前端卡片 &#x2F; 设备接入 &#x2F; 基础设施」三类整理，逐个配图说明它解决什么问题。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把家接进 Home Assistant：我自研的 18 个 HA 项目全览">
+<meta property="og:url" content="https://rockjesus.cn/ha-repos/index.html">
+<meta property="og:site_name" content="Alienware Hackintosh">
+<meta property="og:description" content="地图卡片、车辆接入、物业门禁、全屋 RGB、AI 任务、SSL 证书……把这几年为自家 HA 写的 18 个仓库按「前端卡片 &#x2F; 设备接入 &#x2F; 基础设施」三类整理，逐个配图说明它解决什么问题。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://rockjesus.cn/img/ha-repos/neon-theme.jpg">
+<meta property="article:published_time" content="2026-12-23T15:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T15:40:00.000Z">
+<meta property="article:author" content="RockJesus">
+<meta property="article:tag" content="home-assistant">
+<meta property="article:tag" content="hacs">
+<meta property="article:tag" content="lovelace">
+<meta property="article:tag" content="智能家居">
+<meta property="article:tag" content="自研">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://rockjesus.cn/img/ha-repos/neon-theme.jpg"><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://rockjesus.cn/ha-repos/"><link rel="preconnect" href="//hm.baidu.com"/><meta name="google-site-verification" content="wcu3_1CqmZW-eiZzYE1VkXQ83NfhxXYyUYjqofL2s98"/><meta name="baidu-site-verification" content="a9e08ec56eb07a3e283226ce7db68098"/><link rel="stylesheet" href="/css/fa-subset.css?v=9e4027bcf6" media="print" onload="this.media='all'"><link rel="stylesheet" href="/css/vendor/fancybox.min.css?v=bce20e8bdb" media="print" onload="this.media='all'"><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?a9e08ec56eb07a3e283226ce7db68098";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":50,"languages":{"author":"作者: RockJesus","link":"链接: ","source":"来源: Alienware Hackintosh","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: '/js/vendor/fjGallery.min.js',
+      css: '/css/vendor/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isAnchor: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '把家接进 Home Assistant：我自研的 18 个 HA 项目全览',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-23 23:40:00'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/bundle.min.css?v=f93fa19ec6"><link rel="stylesheet" href="//at.alicdn.com/t/font_2875562_kkb6ns0eiij.css"><script src="/js/fx-idle.js?v=bcdcd69a3b" defer></script><script src="/js/player.js?v=5f1259c31e" defer></script><script src="/js/rj-toast.js?v=7f9d80f6d7" defer></script><script src="/js/rj-sail-toc.js?v=0bb53f183c" defer></script><script src="/js/rj-enhance.js?v=e2b8d16403" defer></script><script src="/js/oc-video-bg.js?v=96bb0393b6" defer></script><script src="/js/cover-video.js?v=36f441e472" defer></script><script src="/js/liquid-glass-boot.js?v=40f9c66e41" defer></script><script src="/js/liquid-glass.js?v=dd7ce4d647" defer></script><script src="/js/alienfx-deck.js?v=e17d740931" defer></script><script src="/js/afx-quick.js?v=2faa2ab6df" defer></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-MBJRWEHZ50');(function(){var done=false;var gate=false;var go=function(){if(done)return;done=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-MBJRWEHZ50';document.head.appendChild(s);};var later=function(){if(gate)return;gate=true;window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):setTimeout(go,2000);};document.addEventListener('rj:player-ready',later);document.addEventListener('rj:hero-ready',function(){setTimeout(later,2500);});if(document.readyState==='complete'){setTimeout(later,8000);}else{addEventListener('load',function(){setTimeout(later,8000);});}setTimeout(later,20000);})();document.addEventListener('pjax:complete',function(){gtag('config','G-MBJRWEHZ50',{page_path:location.pathname});});</script><link rel="preload" as="image" href="/img/header_post.webp"><meta name="generator" content="Hexo 6.3.0"><link rel="alternate" href="/atom.xml" title="Alienware Hackintosh" type="application/atom+xml">
+</head><body><a class="skip-link" href="#content-inner">跳到主要内容</a><div id="web_bg"></div><div id="sidebar"><a class="rj-drawer-close" href="javascript:;" role="button" aria-label="关闭菜单" title="关闭菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/black.png" onerror="onerror=null;src='/img/4040.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">13</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">5</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><hr/><div class="lb-mobile-host" data-lb-island="mobile"></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 8.8V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8.8"/><path d="M9.5 21v-6h5v6"/></svg><span> 主页</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a5.8 5.8 0 0 0-3.4 10.5c.7.5 1.1 1.3 1.1 2.1v1.4h4.6v-1.4c0-.9.4-1.6 1.1-2.1A5.8 5.8 0 0 0 12 3.2z"/><path d="M9.2 19.4h5.6"/><path d="M10.2 21.4h3.6"/></svg><span> 灯控</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" href="/alienfx-deck/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z"/></svg><span> 网页版</span></a></li><li><a class="site-page child" href="/light/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M6.5 14.5h.01M9.5 14.5h5M17 14.5h.01"/></svg><span> mac 版</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.1 2.5-5.2 5.5-5.2s5.5 2.1 5.5 5.2"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 5.2"/><path d="M17.5 14.9c1.8.8 3 2.7 3 5.1"/></svg><span> 加入我们</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" href="/img/qq.png"><i class="fa-fw fab fa-qq"></i><span> QQ群</span></a></li><li><a class="site-page child" href="/img/gzh.jpg"><i class="fa-fw fab fa-weixin"></i><span> 公众号</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://github.com/rockjesus"><i class="fa-fw fab fa-github"></i><span> Github</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://gitee.com/rockjesus"><i class="fa-fw fab fa-github-alt"></i><span> Gitee</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="10.5" width="17" height="10" rx="1.5"/><path d="M12 10.5V20.5"/><path d="M3.5 15h17"/><path d="M12 10.5c-1.6-3.4-6-4.3-6-1.4 0 1.4 2.2 1.4 6 1.4z"/><path d="M12 10.5c1.6-3.4 6-4.3 6-1.4 0 1.4-2.2 1.4-6 1.4z"/></svg><span> 打赏</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" href="/img/wx.png"><i class="fa-fw fab fa-weixin"></i><span> 微信</span></a></li><li><a class="site-page child" href="/img/zfb.png"><i class="fa-fw fab fa-alipay"></i><span> 支付宝</span></a></li><li><a class="site-page child" href="/img/zsm.png"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6h-3"/></svg><span> 赞赏</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/img/az.jpg"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg><span> 安装</span></a></div><div class="menus_item"><a class="site-page" target="_blank" rel="noopener" href="https://blog.daliansky.net/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7.2 16.8 3.5 13.7 3.5 9.8 3.5 7.1 5.5 5 8 5c1.6 0 3.1.9 4 2.2C12.9 5.9 14.4 5 16 5c2.5 0 4.5 2.1 4.5 4.8 0 3.9-3.7 7-8.5 10.7z"/></svg><span> 黑果小兵</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5.2"/><ellipse cx="12" cy="12" rx="9.3" ry="3.4" transform="rotate(-18 12 12)"/></svg><span> 元宇宙</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.sandbox.game/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.2 4.2 0 0 1-.4-8.4A5.6 5.6 0 0 1 17.3 9a3.8 3.8 0 0 1-.3 9.5z"/></svg><span> Sandbox</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://decentraland.org/"><i class="fa-fw fa-brands fa-playstation"></i><span> Decentraland</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://weavesilk.com/"><i class="fa-fw fab fa-firefox"></i><span> 画板</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.yikm.net/"><i class="fa-fw fab fa-steam"></i><span> 游戏</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.autopiano.cn/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M6.5 14.5h.01M9.5 14.5h5M17 14.5h.01"/></svg><span> 钢琴</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cybermap.kaspersky.com/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg><span> 地图</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.spacex.com/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 1.8 4.5 4.8 4.5 8.5l-1.5 4h-6l-1.5-4c0-3.7 1.5-6.7 4.5-8.5z"/><circle cx="12" cy="10" r="1.6"/><path d="M8.5 16.5c-1.4.5-2.4 1.9-2.9 3.9 1.9-.3 3.4-.8 4.4-1.6"/><path d="M15.5 16.5c1.4.5 2.4 1.9 2.9 3.9-1.9-.3-3.4-.8-4.4-1.6"/></svg><span> SpaceX</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.nasa.gov/multimedia/nasatv/index.html#public"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z"/></svg><span> NASA</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.skylinewebcams.com/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg><span> 监控</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 0-3.1 6.3L21 20l-1.2-3.9A8 8 0 0 0 20 12z"/><path d="M8.5 11.8h.01M12 11.8h.01M15.5 11.8h.01"/></svg><span> 留言/社交</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" href="/messageboard/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 0-3.1 6.3L21 20l-1.2-3.9A8 8 0 0 0 20 12z"/><path d="M8.5 11.8h.01M12 11.8h.01M15.5 11.8h.01"/></svg><span> 留言板</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://gitter.im/Alienware-hackintosh/community"><i class="fa-fw fab fa-gitlab"></i><span> Chat</span></a></li><li><a class="site-page child" href="/img/dou.png"><i class="fa-fw iconfont icon-external_tiktok"></i><span> 抖音</span></a></li><li><a class="site-page child" href="/img/sph.jpg"><i class="fa-fw fas fa-video"></i><span> 视频号</span></a></li><li><a class="site-page child" href="/img/dy.jpg"><i class="fa-fw fas fa-film"></i><span> 电影</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('/img/ha-repos/neon-theme.jpg')"><nav id="nav"><span id="blog_name"><a id="site-name" href="/">Alienware Hackintosh</a></span><div id="he-plugin-simple"></div><div id="none_space"></div><div id="menus"><div id="search-button"><a class="site-page social-icon search"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 8.8V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8.8"/><path d="M9.5 21v-6h5v6"/></svg><span> 主页</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a5.8 5.8 0 0 0-3.4 10.5c.7.5 1.1 1.3 1.1 2.1v1.4h4.6v-1.4c0-.9.4-1.6 1.1-2.1A5.8 5.8 0 0 0 12 3.2z"/><path d="M9.2 19.4h5.6"/><path d="M10.2 21.4h3.6"/></svg><span> 灯控</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" href="/alienfx-deck/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z"/></svg><span> 网页版</span></a></li><li><a class="site-page child" href="/light/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M6.5 14.5h.01M9.5 14.5h5M17 14.5h.01"/></svg><span> mac 版</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.1 2.5-5.2 5.5-5.2s5.5 2.1 5.5 5.2"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 5.2"/><path d="M17.5 14.9c1.8.8 3 2.7 3 5.1"/></svg><span> 加入我们</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" href="/img/qq.png"><i class="fa-fw fab fa-qq"></i><span> QQ群</span></a></li><li><a class="site-page child" href="/img/gzh.jpg"><i class="fa-fw fab fa-weixin"></i><span> 公众号</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://github.com/rockjesus"><i class="fa-fw fab fa-github"></i><span> Github</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://gitee.com/rockjesus"><i class="fa-fw fab fa-github-alt"></i><span> Gitee</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="10.5" width="17" height="10" rx="1.5"/><path d="M12 10.5V20.5"/><path d="M3.5 15h17"/><path d="M12 10.5c-1.6-3.4-6-4.3-6-1.4 0 1.4 2.2 1.4 6 1.4z"/><path d="M12 10.5c1.6-3.4 6-4.3 6-1.4 0 1.4-2.2 1.4-6 1.4z"/></svg><span> 打赏</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" href="/img/wx.png"><i class="fa-fw fab fa-weixin"></i><span> 微信</span></a></li><li><a class="site-page child" href="/img/zfb.png"><i class="fa-fw fab fa-alipay"></i><span> 支付宝</span></a></li><li><a class="site-page child" href="/img/zsm.png"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6h-3"/></svg><span> 赞赏</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/img/az.jpg"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg><span> 安装</span></a></div><div class="menus_item"><a class="site-page" target="_blank" rel="noopener" href="https://blog.daliansky.net/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7.2 16.8 3.5 13.7 3.5 9.8 3.5 7.1 5.5 5 8 5c1.6 0 3.1.9 4 2.2C12.9 5.9 14.4 5 16 5c2.5 0 4.5 2.1 4.5 4.8 0 3.9-3.7 7-8.5 10.7z"/></svg><span> 黑果小兵</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5.2"/><ellipse cx="12" cy="12" rx="9.3" ry="3.4" transform="rotate(-18 12 12)"/></svg><span> 元宇宙</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.sandbox.game/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.2 4.2 0 0 1-.4-8.4A5.6 5.6 0 0 1 17.3 9a3.8 3.8 0 0 1-.3 9.5z"/></svg><span> Sandbox</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://decentraland.org/"><i class="fa-fw fa-brands fa-playstation"></i><span> Decentraland</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://weavesilk.com/"><i class="fa-fw fab fa-firefox"></i><span> 画板</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.yikm.net/"><i class="fa-fw fab fa-steam"></i><span> 游戏</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.autopiano.cn/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M6.5 14.5h.01M9.5 14.5h5M17 14.5h.01"/></svg><span> 钢琴</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cybermap.kaspersky.com/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg><span> 地图</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.spacex.com/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 1.8 4.5 4.8 4.5 8.5l-1.5 4h-6l-1.5-4c0-3.7 1.5-6.7 4.5-8.5z"/><circle cx="12" cy="10" r="1.6"/><path d="M8.5 16.5c-1.4.5-2.4 1.9-2.9 3.9 1.9-.3 3.4-.8 4.4-1.6"/><path d="M15.5 16.5c1.4.5 2.4 1.9 2.9 3.9-1.9-.3-3.4-.8-4.4-1.6"/></svg><span> SpaceX</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.nasa.gov/multimedia/nasatv/index.html#public"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z"/></svg><span> NASA</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.skylinewebcams.com/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg><span> 监控</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 0-3.1 6.3L21 20l-1.2-3.9A8 8 0 0 0 20 12z"/><path d="M8.5 11.8h.01M12 11.8h.01M15.5 11.8h.01"/></svg><span> 留言/社交</span><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></a><ul class="menus_item_child"><li><a class="site-page child" href="/messageboard/"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 0-3.1 6.3L21 20l-1.2-3.9A8 8 0 0 0 20 12z"/><path d="M8.5 11.8h.01M12 11.8h.01M15.5 11.8h.01"/></svg><span> 留言板</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://gitter.im/Alienware-hackintosh/community"><i class="fa-fw fab fa-gitlab"></i><span> Chat</span></a></li><li><a class="site-page child" href="/img/dou.png"><i class="fa-fw iconfont icon-external_tiktok"></i><span> 抖音</span></a></li><li><a class="site-page child" href="/img/sph.jpg"><i class="fa-fw fas fa-video"></i><span> 视频号</span></a></li><li><a class="site-page child" href="/img/dy.jpg"><i class="fa-fw fas fa-film"></i><span> 电影</span></a></li></ul></div></div><span class="lb-nav-host" data-lb-island="nav"></span><div id="toggle-menu"><a class="site-page" role="button" aria-label="展开导航菜单" title="展开导航菜单"><svg class="rj-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></a></div></div></nav><div id="post-info"><h1 class="post-title">把家接进 Home Assistant：我自研的 18 个 HA 项目全览</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-23T15:40:00.000Z" title="发表于 2026-12-23 23:40:00">2026-12-23</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-23T15:40:00.000Z" title="更新于 2026-12-23 23:40:00">2026-12-23</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Home-Assistant/">Home Assistant</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><p>我家的 Home Assistant 不是「装个集成、拖几张官方卡片」就完事的那种。车要能远程开空调、单元门要能在 HA 里开、小区访客按门铃要能自动开门并留张抓拍、灯带要能跟着音乐跳、地图底图不能被墙挡住、证书要能自己续……这些需求市面上要么没有、要么是国外方案水土不服，于是就有了下面这 18 个仓库。</p>
+<p>它们有一个共同点：<strong>都是我自己家里真实在跑的</strong>，不是写完就丢的 demo。其中 10 个已经进了 HACS 默认仓库（搜索即装），其余按自定义仓库或手动方式安装。</p>
+<h2 id="一览表"><a href="#一览表" class="headerlink" title="一览表"></a>一览表</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>类型</th>
+<th>HACS</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#ha-map-cn">ha-map-cn</a></td>
+<td>卡片</td>
+<td>默认仓库</td>
+<td>国内底图直连的地图卡片</td>
+</tr>
+<tr>
+<td><a href="#ha-music">ha-music</a></td>
+<td>卡片</td>
+<td>自定义</td>
+<td>七套主题的玻璃音乐播放器</td>
+</tr>
+<tr>
+<td><a href="#ha-car">ha-car</a></td>
+<td>卡片</td>
+<td>自定义</td>
+<td>福特派&#x2F;林肯之道的爱车仪表台</td>
+</tr>
+<tr>
+<td><a href="#nexus-home-3d">nexus-home-3d</a></td>
+<td>卡片</td>
+<td>自定义</td>
+<td>三层楼的赛博朋克 3D 家宅</td>
+</tr>
+<tr>
+<td><a href="#ha-theme-neon-grid">ha-theme-neon-grid</a></td>
+<td>主题</td>
+<td>自定义</td>
+<td>夜城青 &#x2F; 等离子紫双主题</td>
+</tr>
+<tr>
+<td><a href="#ha-neon-wallpapers">ha-neon-wallpapers</a></td>
+<td>壁纸</td>
+<td>无</td>
+<td>主题配套的 HUD 深空底纹</td>
+</tr>
+<tr>
+<td><a href="#ha-xiaodu">ha-xiaodu</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>小度生态反向接入</td>
+</tr>
+<tr>
+<td><a href="#ha-wuyebao">ha-wuyebao</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>物业宝门禁、访客、电梯</td>
+</tr>
+<tr>
+<td><a href="#ha-jiachao">ha-jiachao</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>家超智能灯</td>
+</tr>
+<tr>
+<td><a href="#ha-okp">ha-okp</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>OKP 扫地机器人</td>
+</tr>
+<tr>
+<td><a href="#ha-ftd-fanlight">ha-ftd-fanlight</a></td>
+<td>集成</td>
+<td>手动</td>
+<td>奋腾达风扇灯（MIoT 本地）</td>
+</tr>
+<tr>
+<td><a href="#ha-rgb-sync">ha-rgb-sync</a></td>
+<td>集成</td>
+<td>自定义</td>
+<td>全屋 RGB 同步中枢</td>
+</tr>
+<tr>
+<td><a href="#ha-alienware">ha-alienware</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>Alienware 灯效与温度</td>
+</tr>
+<tr>
+<td><a href="#ha-fordpass-cn">ha-fordpass-cn</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>福特派 &#x2F; 林肯之道中国区</td>
+</tr>
+<tr>
+<td><a href="#ha-ai">ha-ai</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>一个条目接任意 OpenAI 兼容服务</td>
+</tr>
+<tr>
+<td><a href="#ha-music-studio">ha-music-studio</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>频谱 &#x2F; 歌词 &#x2F; 队列后端</td>
+</tr>
+<tr>
+<td><a href="#ha-ssl">ha-ssl</a></td>
+<td>集成</td>
+<td>默认仓库</td>
+<td>HA 内部签发与续期证书</td>
+</tr>
+<tr>
+<td><a href="#ha-lan-discovery-hub">ha-lan-discovery-hub</a></td>
+<td>集成</td>
+<td>自定义</td>
+<td>局域网设备台账与接入建议</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="一、卡片与前端"><a href="#一、卡片与前端" class="headerlink" title="一、卡片与前端"></a>一、卡片与前端</h2><h3 id="ha-map-cn"><a href="#ha-map-cn" class="headerlink" title="ha-map-cn"></a>ha-map-cn</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/map-cn.jpg" alt="ha-map-cn 桌面布局"></p>
+<p>Home Assistant 里能直接用的国内地图。高德街道 &#x2F; 高德卫星 &#x2F; 天地图 &#x2F; 天地图卫星 &#x2F; OSM 五套底图由<strong>浏览器直连瓦片</strong>，不经过 HA 后端、不需要代理、不需要服务器能出墙；高德的 GCJ-02 偏移在卡片内部自动纠偏。</p>
+<p>交互是照官方 <code>hui-map-card</code> 一比一对齐的：点标记飞过去、再点开详情，人 &#x2F; 设备 &#x2F; 区域三个 Tab 概览，最近活动时间；移动端换成底部抽屉、双指平滑捏合，家位置和半径必须<strong>长按</strong>才允许拖，避免误触。</p>
+<ul>
+<li>收录于 HACS 默认仓库，搜「China Map Card」直接装</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-map-cn">RockJesus&#x2F;ha-map-cn</a></li>
+</ul>
+<h3 id="ha-music"><a href="#ha-music" class="headerlink" title="ha-music"></a>ha-music</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/music.webp" alt="ha-music 液态玻璃主题"></p>
+<p>为 HA 写的高颜值音乐播放器卡片。液态玻璃 &#x2F; 赛博霓虹 &#x2F; 极光 &#x2F; 天鹅绒 &#x2F; 黑白 &#x2F; 日落 &#x2F; 海洋<strong>七套主题</strong>，三种自适应布局，从封面取色生成动态氛围光。</p>
+<p>布局跟着卡片格子自适应，不做固定形态；同一页面放多张卡片时，主题、实体、迷你播放器状态通过 localStorage 实时广播同步，不会一张亮一张暗。</p>
+<ul>
+<li>频谱、歌词、队列由后端的 <a href="#ha-music-studio">ha-music-studio</a> 供给，卡片只负责渲染</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-music">RockJesus&#x2F;ha-music</a></li>
+</ul>
+<h3 id="ha-car"><a href="#ha-car" class="headerlink" title="ha-car"></a>ha-car</h3><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/car.png" alt="ha-car 爱车卡片" width="360">
+
+<p>给福特派 &#x2F; 林肯之道做的一张「仪表台级」车辆卡片。它按这辆车的<strong>实际能力</strong>渲染：汽油车不会冒出充电模块，没有俯视图的车型也不会留个空框。车况一屏读完，控车按钮长按才生效（防误触），带找车罗盘、在家&#x2F;外出状态、全可视化配置。</p>
+<p>从集成 v6.7.9 起，这张卡片已经<strong>随 <a href="#ha-fordpass-cn">ha-fordpass-cn</a> 一起分发</strong>并以 <code>/fordpass_cn/ha-car.js</code> 自动注册，装了集成就不用再单独装卡片。</p>
+<ul>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-car">RockJesus&#x2F;ha-car</a></li>
+</ul>
+<h3 id="nexus-home-3d"><a href="#nexus-home-3d" class="headerlink" title="nexus-home-3d"></a>nexus-home-3d</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/nexus.png" alt="NEXUS Home 3D 预览"></p>
+<p>赛博朋克风的三维家宅总览：三层楼叠着放、缓慢自转，点房间里的吊灯就开灯、点窗帘就开合、点车库门就升降，右侧面板同步高亮对应实体。墙是全息玻璃，能直接看到屋里的床、沙发、灶台；灯亮时房间自发光跟着亮度走。</p>
+<p>单文件 js（约 500KB，three.js 已打包进去），楼层 &#x2F; 房间 &#x2F; 尺寸 &#x2F; 实体全在一份 YAML 里；不支持 WebGL 的环境自动降级成列表式控制，不会白屏。</p>
+<ul>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/nexus-home-3d">RockJesus&#x2F;nexus-home-3d</a></li>
+</ul>
+<h3 id="ha-theme-neon-grid"><a href="#ha-theme-neon-grid" class="headerlink" title="ha-theme-neon-grid"></a>ha-theme-neon-grid</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/neon-theme.jpg" alt="Neon 主题 / 仪表盘气质"></p>
+<p>两套赛博朋克主题：<strong>Neon Grid</strong>（夜城青，驾驶舱气质）与 <strong>Neon Plasma</strong>（等离子紫，夜店氛围）。零依赖、纯 YAML 变量，不改 DOM、不注入 JS、不装额外集成，卸载即恢复默认。</p>
+<p>两套共用同一骨架（同一套中性阶、圆角阶梯、字体与光效规则），只换主色相，所以在「资料」页里能即时切换对比；暗色为主形态，另有亮色白昼 HUD 模式。</p>
+<ul>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-theme-neon-grid">RockJesus&#x2F;ha-theme-neon-grid</a></li>
+</ul>
+<h3 id="ha-neon-wallpapers"><a href="#ha-neon-wallpapers" class="headerlink" title="ha-neon-wallpapers"></a>ha-neon-wallpapers</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/wallpaper-grid.jpg" alt="Neon HUD 深空底纹"></p>
+<p>配合上面那套主题的两张 HUD 深空底纹：<code>hud-grid.jpg</code>（夜城青）与 <code>hud-plasma.jpg</code>（等离子紫），2048×1152。放进仪表盘视图的 <code>background.image</code> 就能用，主题换色时壁纸也跟着换，不会青配紫那种打架感。</p>
+<ul>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-neon-wallpapers">RockJesus&#x2F;ha-neon-wallpapers</a></li>
+</ul>
+<hr>
+<h2 id="二、设备与车辆接入"><a href="#二、设备与车辆接入" class="headerlink" title="二、设备与车辆接入"></a>二、设备与车辆接入</h2><h3 id="ha-xiaodu"><a href="#ha-xiaodu" class="headerlink" title="ha-xiaodu"></a>ha-xiaodu</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/xiaodu.jpg" alt="小度生态接入"></p>
+<p>把百度小度生态里的设备<strong>反向</strong>接进 HA：小度音箱本身、小度 APP 里绑定的所有智能家居设备（包括第三方设备）都能在 HA 里统一控制。</p>
+<p>配置全程可视化，不用碰 YAML；同局域网的小度设备会通过 zeroconf 在「发现」里冒出来，点确认就进登录流程。登录支持百度账号密码（按真实 wappass 协议自动完成，可填 BAIDUID 提升成功率）与 BDUSS Cookie 两种。覆盖灯、开关&#x2F;插座、窗帘、空调、传感器、风扇、门锁等品类。</p>
+<ul>
+<li>收录于 HACS 默认仓库</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-xiaodu">RockJesus&#x2F;ha-xiaodu</a></li>
+</ul>
+<h3 id="ha-wuyebao"><a href="#ha-wuyebao" class="headerlink" title="ha-wuyebao"></a>ha-wuyebao</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/wuyebao.jpg" alt="物业门禁与电梯"></p>
+<p>把自己小区的物业宝接进 HA。这不是「一个门一个开关」的简化版：它会返回小区<strong>全部门</strong>（小区大门 + 各楼栋单元门，按楼栋&#x2F;单元正确命名），每个门一个锁实体走 SIP 开门，还带：</p>
+<ul>
+<li>每个门独立的<strong>来访自动开门</strong>开关（严格限定只对打到你自家房号的呼叫生效）</li>
+<li>每个门的「最近访客」抓拍相机，以及 <code>wuyebao_visitor_call</code> 事件，方便做精确自动化</li>
+<li>内置只监听 <code>127.0.0.1</code> 的 RTSP 服务器，小区门 &#x2F; 单元门可实时看画面，断流自动续</li>
+<li>呼叫电梯、户户通呼叫、扫码开门二维码，以及公告、报警、报修、访客码、呼叫记录等传感器</li>
+</ul>
+<p>我家实际是 <strong>27 个门、190+ 个实体</strong>在跑。隐私上做了硬约束：访客抓拍、呼叫事件、自动开门只响应绑定的本人号码，邻居的访客永远不会被记录或开门。</p>
+<ul>
+<li>收录于 HACS 默认仓库</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-wuyebao">RockJesus&#x2F;ha-wuyebao</a></li>
+</ul>
+<h3 id="ha-jiachao"><a href="#ha-jiachao" class="headerlink" title="ha-jiachao"></a>ha-jiachao</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/jiachao.jpg" alt="家超智能灯"></p>
+<p>家超（JiaChao）智能灯接入：账号密码登录家超云 → 自动发现设备 → <strong>MQTT over TLS 直连</strong>控制开关 &#x2F; 亮度 &#x2F; 色温，不走云端轮询，状态回得快。</p>
+<p>设备是联盛德 W800 方案、双色温、<code>dtype=LT</code> &#x2F; <code>product_id=25</code>，这些坑都在集成里处理掉了，用户只需要填账号密码。</p>
+<ul>
+<li>收录于 HACS 默认仓库</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-jiachao">RockJesus&#x2F;ha-jiachao</a></li>
+</ul>
+<h3 id="ha-okp"><a href="#ha-okp" class="headerlink" title="ha-okp"></a>ha-okp</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/okp.jpg" alt="OKP 扫地机器人"></p>
+<p>用 OKP 云账号把 OKP &#x2F; 乐帆（Lefant）扫地机器人接进 HA，不需要本地密钥、不需要第三方中转。核心是<strong>一条 CoolKit WebSocket 长连接</strong>：机器上报的状态 1 秒内进 HA（清扫中尤其明显），断线自动重连，连不上退回 3 分钟轮询，功能不受影响。</p>
+<p>控制上该有的都有：开始&#x2F;暂停&#x2F;停止、三档吸力、清扫模式、地毯增压；回充按钮只在机型真有这条指令时才出现。另有五键手动遥控（<code>okp_cloud.move</code> 服务支持按住时长）、清扫地图 camera 实体。OKP 云单会话，所以令牌过期只做静默刷新、不自动重登，避免把你手机 App 顶掉。</p>
+<ul>
+<li>收录于 HACS 默认仓库；同时支持 mDNS 自动发现</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-okp">RockJesus&#x2F;ha-okp</a></li>
+</ul>
+<h3 id="ha-ftd-fanlight"><a href="#ha-ftd-fanlight" class="headerlink" title="ha-ftd-fanlight"></a>ha-ftd-fanlight</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/ftd-fanlight.jpg" alt="风扇灯"></p>
+<p>奋腾达 &#x2F; 米科智想的风扇灯（<code>ftd.light.lmpfan</code>，V1 WiFi 版）本地接入，走 <strong>MIoT 局域网协议</strong>，不依赖云端。一个设备拆出灯（亮度 + 2700K–6500K 色温）、风扇（6 档、手动&#x2F;睡眠&#x2F;自然风、正反转）、8 个开关（凌动、生物节律、起夜灯、指数调光、通电默认开灯等）和一个灯模式下拉（温馨 &#x2F; 影院 &#x2F; 阅读 &#x2F; 会客 &#x2F; 休闲 &#x2F; 办公 &#x2F; 助眠 &#x2F; 唤醒）。</p>
+<ul>
+<li>没进 HACS，按 README 手动把 <code>ftd_fan_light</code> 放进 <code>custom_components</code> 即可</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-ftd-fanlight">RockJesus&#x2F;ha-ftd-fanlight</a></li>
+</ul>
+<h3 id="ha-rgb-sync"><a href="#ha-rgb-sync" class="headerlink" title="ha-rgb-sync"></a>ha-rgb-sync</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/rgb-sync.jpg" alt="全屋 RGB 同步"></p>
+<p>一个「中枢」把家里所有 RGB 灯控拉到同一状态：单独控制每一盏，也能一键全屋同步。接 WLED（WiFi）、任意 HTTP&#x2F;TCP&#x2F;UDP 网络灯控、蓝牙 LE、Matter 灯和 MQTT 主题。</p>
+<p>关键点是<strong>灯效由集成自己渲染</strong>：它算好每一帧颜色再分发下去，所以 WLED 灯带、杂牌网络灯控、蓝牙灯带看到的是同一套颜色、同一套动画，而不是各家灯效各跳各的。11 种软件灯效、场景预设、音频律动、确认提示音都在里面。</p>
+<ul>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-rgb-sync">RockJesus&#x2F;ha-rgb-sync</a></li>
+</ul>
+<h3 id="ha-alienware"><a href="#ha-alienware" class="headerlink" title="ha-alienware"></a>ha-alienware</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/alienware.jpg" alt="Alienware 灯效"></p>
+<p>把 Alienware 笔记本的灯效、温度、风扇和外设状态接进 HA。数据由 macOS 端的 <a target="_blank" rel="noopener" href="https://github.com/RockJesus/AlienMAC">AlienMAC</a> 通过局域网 HTTP 接口提供，集成只做翻译、不碰硬件——不需要 MQTT、不需要云端，<code>iot_class</code> 是 <code>local_polling</code>。</p>
+<p>灯区划分以 AWCC 官方 ModelResources 的灯区表为准，所以键盘分区、顶盖 logo、尾部灯条这些位置跟原厂一致。</p>
+<ul>
+<li>收录于 HACS 默认仓库；需 AlienMAC 2.28.0+</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-alienware">RockJesus&#x2F;ha-alienware</a></li>
+</ul>
+<h3 id="ha-fordpass-cn"><a href="#ha-fordpass-cn" class="headerlink" title="ha-fordpass-cn"></a>ha-fordpass-cn</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/fordpass.jpg" alt="福特派远程控车"></p>
+<p>福特派（FordPass）&#x2F; 林肯之道（Lincoln Way）<strong>中国区</strong>接入：远程控车、车况监控、定位追踪、预约充电，还能和 EVCC 联动做光伏余电充电。</p>
+<p>车型覆盖是它最费工的部分——福特从锐际、锐界 L、探险者、领裕、蒙迪欧、烈马、游骑侠、F-150 猛禽、途睿欧、全顺、EVOS、电马 Mach-E、福克斯，到金牛座、翼虎、领界、撼路者；林肯从冒险家、航海家、飞行家、领航员、林肯 Z 到大陆、MKZ、MKX，实体按车型能力动态生成。</p>
+<ul>
+<li>收录于 HACS 默认仓库</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-fordpass-cn">RockJesus&#x2F;ha-fordpass-cn</a></li>
+</ul>
+<hr>
+<h2 id="三、基础设施"><a href="#三、基础设施" class="headerlink" title="三、基础设施"></a>三、基础设施</h2><h3 id="ha-ai"><a href="#ha-ai" class="headerlink" title="ha-ai"></a>ha-ai</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/ai.jpg" alt="AI 条目"></p>
+<p>一个条目，把任意 OpenAI 兼容服务接进 Home Assistant。填 Base URL 和 Key，按模型动态创建 <code>ai_task</code>、<code>conversation</code>、<code>stt</code>、<code>tts</code> 四类实体——只想要 AI 建议就只开 <code>ai_task</code>，想语音对话就再开 <code>conversation</code>。</p>
+<p>内置 24 个预设（国内、海外、本地部署都有），目录里没有的模型可以直接手填 ID（比如智谱的免费 <code>glm-4-flash</code>）。<code>ai_task</code> 能生成文本、结构化 JSON、读图片附件、生成图像、做决策评估；对话代理可以把 HA 已公开的实体变成工具函数，让模型直接控设备。出错会说人话：余额不足、Key 无效、限流、模型不存在、超时都翻成中文原因。</p>
+<ul>
+<li>收录于 HACS 默认仓库</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-ai">RockJesus&#x2F;ha-ai</a></li>
+</ul>
+<h3 id="ha-music-studio"><a href="#ha-music-studio" class="headerlink" title="ha-music-studio"></a>ha-music-studio</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/music-studio.jpg" alt="频谱桥"></p>
+<p><a href="#ha-music">ha-music</a> 卡片的<strong>后端</strong>。它接上 Music Assistant 的实时 PCM 波形，压成 <strong>30fps、48 个对数频段</strong>，通过 WebSocket（<code>ha_music_studio/subscribe</code>）推给卡片；同时取当前曲目的歌词、解析 LRC 并推送同步行与当前行索引；还接管了 Music Assistant 的播放队列（有界队列窗口 + 播放&#x2F;移动&#x2F;删除&#x2F;清空&#x2F;洗牌&#x2F;循环&#x2F;跳转）。</p>
+<p>它复用 HA 里已经存着的 Music Assistant 令牌，不在仓库里写任何密钥；卡片随集成一起分发，装完集成不用再单独装卡片。</p>
+<ul>
+<li>收录于 HACS 默认仓库</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-music-studio">RockJesus&#x2F;ha-music-studio</a></li>
+</ul>
+<h3 id="ha-ssl"><a href="#ha-ssl" class="headerlink" title="ha-ssl"></a>ha-ssl</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/ssl.jpg" alt="证书与自动续期"></p>
+<p>在 Home Assistant <strong>内部</strong>完成 Let&#39;s Encrypt 证书签发、HTTPS 启用、自动续期，顺手把 DDNS 也接管了。走 dns-01 校验，所以不需要 80 端口、不需要加载项、也不要求宿主机能解析 DNS。</p>
+<p>支持阿里云、DNSPod、Cloudflare 三家 DNS 服务商；续期失败会重试并在 HA 里留下明确原因，而不是某天早上你发现证书过期了。</p>
+<ul>
+<li>收录于 HACS 默认仓库</li>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-ssl">RockJesus&#x2F;ha-ssl</a></li>
+</ul>
+<h3 id="ha-lan-discovery-hub"><a href="#ha-lan-discovery-hub" class="headerlink" title="ha-lan-discovery-hub"></a>ha-lan-discovery-hub</h3><p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ha-repos/lan-discovery.jpg" alt="局域网设备台账"></p>
+<p>补上官方「发现」看不见的那一块。官方发现只对「镜像里已有 manifest 的集成」生效，真正漏掉的是<strong>你还没下载过的第三方自定义集成</strong>——设备在网里，HA 却装作没看见。</p>
+<p>这个集成用 mDNS、SSDP、TCP&#x2F;ARP、MQTT、蓝牙、串口把局域网里的设备全扫一遍，合并成一张台账，每台设备告诉你「该用哪个集成接入」，包括你还没装的第三方集成；它自己绝不在未经确认的情况下添加任何东西。侧栏面板和通知跟随你的 HA 语言，中英双语。</p>
+<ul>
+<li>仓库：<a target="_blank" rel="noopener" href="https://github.com/RockJesus/ha-lan-discovery-hub">RockJesus&#x2F;ha-lan-discovery-hub</a></li>
+</ul>
+<hr>
+<h2 id="怎么挑着装"><a href="#怎么挑着装" class="headerlink" title="怎么挑着装"></a>怎么挑着装</h2><ul>
+<li><strong>只想让 HA 好看一点</strong>：先装 <a href="#ha-theme-neon-grid">ha-theme-neon-grid</a> + <a href="#ha-neon-wallpapers">ha-neon-wallpapers</a>，再换 <a href="#ha-music">ha-music</a> 或 <a href="#nexus-home-3d">nexus-home-3d</a> 卡片。</li>
+<li><strong>想让 HA 多干点活</strong>：地图换 <a href="#ha-map-cn">ha-map-cn</a>，灯效统一用 <a href="#ha-rgb-sync">ha-rgb-sync</a>，缺设备接入先让 <a href="#ha-lan-discovery-hub">ha-lan-discovery-hub</a> 告诉你该装什么。</li>
+<li><strong>想少踩基础设施的坑</strong>：证书交给 <a href="#ha-ssl">ha-ssl</a>，AI 能力交给 <a href="#ha-ai">ha-ai</a>。</li>
+</ul>
+<p>HACS 默认仓库里的那些（表里标「默认仓库」的 10 个）在 HACS 里直接搜名字就能装；其余在 HACS → 自定义仓库里加一次仓库地址即可。所有仓库都欢迎提 Issue，说明你用的设备型号和 HA 版本，比「装不上」三个字有用得多。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">文章作者: </span><span class="post-copyright-info"><a href="https://rockjesus.cn">RockJesus</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">文章链接: </span><span class="post-copyright-info"><a href="https://rockjesus.cn/ha-repos/">https://rockjesus.cn/ha-repos/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://github.com/rockjesus" target="_blank">RockJesus</a> 许可协议。转载请注明来自 <a href="https://rockjesus.cn" target="_blank">Alienware Hackintosh</a>！</span></div></div><div class="tag_share"><div class="post_share"><div class="social-share" data-image="/img/ha-repos/neon-theme.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i> 打赏</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wx.png" target="_blank"><img class="post-qr-code-img" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/wx.png" alt="微信打赏"/></a><div class="post-qr-code-desc">微信打赏</div></li><li class="reward-item"><a href="/img/zfb.png" target="_blank"><img class="post-qr-code-img" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/zfb.png" alt="支付宝打赏"/></a><div class="post-qr-code-desc">支付宝打赏</div></li><li class="reward-item"><a href="/img/zsm.png" target="_blank"><img class="post-qr-code-img" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/zsm.png" alt="赞赏码打赏"/></a><div class="post-qr-code-desc">赞赏码打赏</div></li></ul></div></div><nav class="pagination-post" id="pagination"><div class="next-post pull-full"><a href="/alienfx-deck/"><img class="next-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/alienfx-deck-cover.webp" onerror="onerror=null;src='/img/404.gif'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">AlienFX 灯控台：用浏览器点亮整台 Alienware</div></div></a></div></nav><div class="lb-comment-host" data-lb-island="comment" data-lb-target="#post-comment"></div><hr/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="sticky_layout"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/black.png" onerror="this.onerror=null;this.src='/img/4040.gif'" alt="avatar"/></div><div class="author-info__name">RockJesus</div><div class="author-info__description">Technical  Artist 🛸 of  Alienware  👽  MacOS 🖥 外星人黑苹果系统 💻</div></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/rockjesus"><i class="iconfont icon-aliens-fill"></i><span>Follow Me</span></a><div class="card-info-social-icons is-center"><a class="social-icon" href="https://github.com/rockjesus" target="_blank" rel="noopener noreferrer" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://gitee.com/rockjesus" target="_blank" rel="noopener noreferrer" title="gitee"><i class="fab fa-github-alt"></i></a><a class="social-icon" href="/img/qq.png" target="_blank" rel="noopener noreferrer" title="外星人黑苹果QQ群"><i class="fab fa-qq"></i></a><a class="social-icon" href="/img/gzh.jpg" target="_blank" rel="noopener noreferrer" title="外星人黑苹果公众号"><i class="fab fa-weixin"></i></a><a class="social-icon" href="/img/dou.png" target="_blank" rel="noopener noreferrer" title="抖音"><i class="fab fa-tiktok"></i></a><a class="social-icon" href="/img/sph.jpg" target="_blank" rel="noopener noreferrer" title="微信视频号"><i class="fas fa-video"></i></a><a class="social-icon" href="/img/dy.jpg" target="_blank" rel="noopener noreferrer" title="电影公众号"><i class="fas fa-film"></i></a><a class="social-icon" href="/img/az.jpg" target="_blank" rel="noopener noreferrer" title="黑苹果远程安装"><i class="fab fa-apple"></i></a><a class="social-icon" href="https://blog.daliansky.net/" target="_blank" rel="noopener noreferrer" title="黑果小兵"><i class="fas fa-heartbeat"></i></a><a class="social-icon" href="/messageboard/" target="_blank" rel="noopener noreferrer" title="留言板"><i class="fas fa-sms"></i></a><a class="social-icon" href="https://gitter.im/Alienware-hackintosh/community" target="_blank" rel="noopener noreferrer" title="chat"><i class="iconfont icon-aliens-fill"></i></a><a class="social-icon" href="/atom.xml" target="_blank" rel="noopener noreferrer" title="RSS 订阅"><i class="fas fa-rss"></i></a></div><div class="author-info__quote"><span class="author-info__quote-txt">Life is all about the journey </span></div></div><div class="card-widget card-afx-quick" id="rj-afx-quick" data-state="idle" data-dev="r4"><div class="item-headline"><svg class="rj-aq-hd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 3.4 5.6 13.4h5.4l-.8 7.2 7.6-10h-5.4z"></path></svg><span class="rj-aq-t">灯控台</span><span class="rj-aq-state" id="rjAqState">未连接</span><button class="rj-aq-conn" id="rjAqConn" type="button" aria-label="连接设备" aria-pressed="false">连接设备</button><a class="rj-aq-open" id="rjAqOpen" href="/alienfx-deck/" aria-label="打开灯控台" title="12 预设色 · 8 种灯效 · 宏 / DPI"><span class="rj-aq-open-t">打开</span><span class="rj-aq-open-go"><svg class="rj-aq-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.2 15.4 12l-5.8 5.8"></path></svg></span></a></div><div class="rj-aq-devrow"><div class="rj-aq-tabs" id="rjAqTabs" role="tablist" aria-label="控制对象"><button class="rj-aq-tab is-on" type="button" data-dev="r4" role="tab" aria-selected="true">键盘</button><button class="rj-aq-tab" type="button" data-dev="mouse" role="tab" aria-selected="false">鼠标</button><button class="rj-aq-tab" type="button" data-dev="mon" role="tab" aria-selected="false" title="AW3423DWF 显示器：背面 Logo / 编号灯 / 电源键">显示器</button></div><button class="rj-aq-fxhead" id="rjAqFxHead" type="button" aria-expanded="false" aria-controls="rjAqPresets" aria-label="展开光效选择"><i class="rj-aq-dot" id="rjAqFxDot" aria-hidden="true"></i><span class="rj-aq-fxhead-v" id="rjAqFxName">常亮</span><svg class="rj-aq-fxhead-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.4 10.2 12 14.8l4.6-4.6"></path></svg></button></div><div class="rj-aq-prev" id="rjAqPrev" aria-hidden="true"></div><div class="rj-aq-presets" id="rjAqPresets" role="group" aria-label="光效预设"></div><div class="rj-aq-bri"><span class="rj-aq-bri-k">亮度</span><input class="rj-aq-range" id="rjAqBri" type="range" min="20" max="100" step="1" value="100" aria-label="亮度"/><output class="rj-aq-bri-v" id="rjAqBriVal">100%</output><button class="rj-aq-off" id="rjAqOff" type="button" aria-label="全部熄灭" title="全部熄灭：键盘 · 鼠标 · 显示器一起关">全灭</button></div></div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fa-solid fa-earth-americas"></i><span>全球访客</span></div><div class="webinfo"></div></div></div><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E8%A7%88%E8%A1%A8"><span class="toc-number">1.</span> <span class="toc-text">一览表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%8D%A1%E7%89%87%E4%B8%8E%E5%89%8D%E7%AB%AF"><span class="toc-number">2.</span> <span class="toc-text">一、卡片与前端</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-map-cn"><span class="toc-number">2.1.</span> <span class="toc-text">ha-map-cn</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-music"><span class="toc-number">2.2.</span> <span class="toc-text">ha-music</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-car"><span class="toc-number">2.3.</span> <span class="toc-text">ha-car</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#nexus-home-3d"><span class="toc-number">2.4.</span> <span class="toc-text">nexus-home-3d</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-theme-neon-grid"><span class="toc-number">2.5.</span> <span class="toc-text">ha-theme-neon-grid</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-neon-wallpapers"><span class="toc-number">2.6.</span> <span class="toc-text">ha-neon-wallpapers</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E8%AE%BE%E5%A4%87%E4%B8%8E%E8%BD%A6%E8%BE%86%E6%8E%A5%E5%85%A5"><span class="toc-number">3.</span> <span class="toc-text">二、设备与车辆接入</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-xiaodu"><span class="toc-number">3.1.</span> <span class="toc-text">ha-xiaodu</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-wuyebao"><span class="toc-number">3.2.</span> <span class="toc-text">ha-wuyebao</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-jiachao"><span class="toc-number">3.3.</span> <span class="toc-text">ha-jiachao</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-okp"><span class="toc-number">3.4.</span> <span class="toc-text">ha-okp</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-ftd-fanlight"><span class="toc-number">3.5.</span> <span class="toc-text">ha-ftd-fanlight</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-rgb-sync"><span class="toc-number">3.6.</span> <span class="toc-text">ha-rgb-sync</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-alienware"><span class="toc-number">3.7.</span> <span class="toc-text">ha-alienware</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-fordpass-cn"><span class="toc-number">3.8.</span> <span class="toc-text">ha-fordpass-cn</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD"><span class="toc-number">4.</span> <span class="toc-text">三、基础设施</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-ai"><span class="toc-number">4.1.</span> <span class="toc-text">ha-ai</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-music-studio"><span class="toc-number">4.2.</span> <span class="toc-text">ha-music-studio</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-ssl"><span class="toc-number">4.3.</span> <span class="toc-text">ha-ssl</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ha-lan-discovery-hub"><span class="toc-number">4.4.</span> <span class="toc-text">ha-lan-discovery-hub</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E6%8C%91%E7%9D%80%E8%A3%85"><span class="toc-number">5.</span> <span class="toc-text">怎么挑着装</span></a></li></ol></div></div></div></main><footer id="footer"><div id="footer-wrap"><div class="footer_custom_text"><span class="rj-brand-mark"><span class="rj-brand-mark__col"><i class="rj-brand-mark__logo rj-brand-mark__logo--aw" aria-hidden="true"></i>ALIENWARE</span><span class="rj-brand-mark__x" aria-hidden="true">×</span><span class="rj-brand-mark__col"><i class="rj-brand-mark__logo rj-brand-mark__logo--apple" aria-hidden="true"></i>APPLE</span></span><p><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://alienware.com"><img alt="Hardware Alienware" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Hardware-Alienware-silver.svg?logo=Hackaday"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://www.apple.com/macos"><img alt="platform MacOS10/13" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/platform-MacOS10/13-red.svg?logo=apple"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://www.microsoft.com/en-us/windows/"><img alt="platform Windows11" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/platform-Windows11-blue.svg?logo=windows"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://github.com/acidanthera/OpenCorePkg"><img alt="Bootloader Opencore" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Bootloader-Opencore-silver.svg?logo=OpenCollective"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://github.com/CloverHackyColor/CloverBootloader"><img alt="Bootloader Clover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Bootloader-Clover-green.svg?logo=4chan"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://github.com/acidanthera"><img alt="Credits Acidanthera" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Credits-Acidanthera-purple.svg?logo=Academia"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://tonymacx86.com"><img alt="Credits TonymacX86" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Credits-TonymacX86-green.svg?logo=Tesla"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://bbs.pcbeta.com"><img alt="Credits PCbeta" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Credits-PCbeta-red.svg?logo=PyCharm"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://blog.daliansky.net/"><img alt="Credits 黑果小兵" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Credits-黑果小兵-yellow.svg?logo=Babel"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/qq.png"><img alt="外星人黑苹果 QQ群" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/外星人黑苹果-QQ群-purple.svg?logo=TencentQQ"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/gzh.jpg"><img alt="外星人黑苹果 微信公众号" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/外星人黑苹果-微信公众号-silver.svg?logo=WeChat"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://rockjesus.cn"><img alt="外星人黑苹果 个人博客Blog" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/外星人黑苹果-个人博客Blog-silver.svg?logo=Blogger"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/dou.png"><img alt="social tiktok" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/social-tiktok-blue.svg?logo=tiktok"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/sph.jpg"><img alt="social 微信视频号" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/social-微信视频号-green.svg?logo=AirPlayVideo"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/dy.jpg"><img alt="social 电影公众号" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/social-电影公众号-red.svg?logo=Aparat"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/zfb.png"><img alt="打赏 支付宝" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/打赏-支付宝-blue.svg?logo=alipay"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/wx.png"><img alt="打赏 微信" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/打赏-微信-green.svg?logo=wechat"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/zsm.png"><img alt="打赏 赞赏码" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/打赏-赞赏码-yellow.svg?logo=wechat"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="/img/az.jpg"><img alt="黑苹果 远程安装" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/黑苹果-远程安装-purple.svg?logo=Atom"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://gitter.im/Alienware-hackintosh/community"><img alt="Chatroom Gitter" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/badge/Chatroom-Gitter-9cf.svg?logo=gitter"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://github.com/RockJesus"><img alt="GitHub Stars" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/github/stars/rockjesus.svg?logo=ApacheSpark"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://github.com/RockJesus"><img alt="GitHub Followers" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/github/followers/RockJesus.svg?logo=SouthwestAirlines&color=purple"></a><a style="margin-inline:3px" target="_blank" rel="noopener noreferrer" href="https://github.com/RockJesus/Alienware-Opencore-Theme"><img alt="GitHub Downloads RockJesus Alienware-Opencore-Theme" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://img.shields.io/github/downloads/RockJesus/Alienware-Opencore-Theme/total.svg?logo=DocuSign"></a></p></div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a><span class="footer-separator">|</span><span>Redesigned by </span><a target="_blank" rel="noopener" href="https://github.com/rockjesus">RockJesus<div class="copyright">&copy;2019 - 2026 By RockJesus</div></a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" aria-label="阅读模式"><svg class="rj-rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.3 5.3 8.3 4.7 4.8 4.7v13.1c3.5 0 5.5.6 7.2 1.9 1.7-1.3 3.7-1.9 7.2-1.9V4.7c-3.5 0-5.5.6-7.2 1.9z"/><path d="M12 6.6v13.1"/></svg></button><button id="hide-aside-btn" type="button" aria-label="单栏/双栏"><svg class="rj-rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.4"/><path d="M9.6 4.4v15.2"/></svg></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" aria-label="设置"><svg class="rj-rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9.6M18.4 8h1.6M4 16h1.6M10.4 16h9.6"/><circle cx="16" cy="8" r="2.2"/><circle cx="8" cy="16" r="2.2"/></svg></button><button class="close" id="mobile-toc-button" type="button" aria-label="目录"><svg class="rj-rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.6h11M9 12h11M9 17.4h11"/><circle cx="4.7" cy="6.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.7" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.7" cy="17.4" r="1.1" fill="currentColor" stroke="none"/></svg></button><button id="chat_btn" type="button" aria-label="和豆包聊天"><svg class="rj-rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.8a7.7 7.7 0 0 1-11.3 6.8L4.2 19.5l1-4.5A7.7 7.7 0 1 1 20 11.8z"/><path d="M8.7 11.7h.01M12 11.7h.01M15.3 11.7h.01"/></svg></button><a id="to_comment" href="#post-comment" aria-label="跳到评论"><svg class="rj-rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2a2.2 2.2 0 0 1-2.2 2.2H8.4L4 21V6.4a2.2 2.2 0 0 1 2.2-2.2h11.6A2.2 2.2 0 0 1 20 6.4z"/><path d="M8.4 9.9h7.2M8.4 13.4h4.4"/></svg></a><button id="darkmode" type="button" aria-label="切换深浅色"><svg class="rj-rs-ico rj-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 1 1 9.4 3.8a6.6 6.6 0 0 0 10.8 10.8z"/></svg><svg class="rj-rs-ico rj-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.9v2.1M12 19v2.1M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M2.9 12H5M19 12h2.1M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg></button><button id="go-up" type="button" aria-label="回到顶部"><span class="rj-rs-ring" aria-hidden="true"></span><svg class="rj-rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.2V5.2"/><path d="m6.4 10.8 5.6-5.6 5.6 5.6"/></svg></button></div></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div><script src="/js/utils.js?v=0b95daada7"></script><script src="/js/main.js?v=06f9583b20"></script><script>(function () {
+  var q = window.__fbQueue = [];
+  window.Fancybox = { bind: function (s, o) { q.push([s, o]); } };
+  var started = false, ready = false, pending = null;
+  function flush () {
+    var fn = pending; pending = null;
+    if (!fn) return;
+    // click 若已由回放的 bind 打开了一个实例，就不再补开，避免双开
+    try { if (Fancybox.getInstance && Fancybox.getInstance()) return; } catch (e) {}
+    try { fn(); } catch (e) {}
+  }
+  function go (after) {
+    if (after) pending = after;
+    if (started) return;
+    started = true;
+    var s = document.createElement('script');
+    s.src = '/js/vendor/fancybox.umd.min.js';
+    s.onload = function () {
+      q.forEach(function (a) { try { Fancybox.bind(a[0], a[1]); } catch (e) {} });
+      q.length = 0;
+      ready = true;
+      // 等这次点击自己走完，再判断要不要补开
+      setTimeout(flush, 140);
+    };
+    document.body.appendChild(s);
+  }
+  function openerOf (t) {
+    while (t && t.nodeType === 1) {
+      if (t.hasAttribute('data-fancybox')) return t;
+      t = t.parentNode;
+    }
+    return null;
+  }
+  // 手一按下就开始下（一般 1 个 RTT 就够），点击时库往往已经到位
+  document.addEventListener('pointerdown', function (e) {
+    var a = openerOf(e.target);
+    if (a) go(pending || null);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var a = openerOf(e.target);
+    if (!a) return;
+    if (ready) return;                       // 库已就绪，正常走 Fancybox.bind
+    // 库还没到：拦下这次「跳到原图」，load 完由 flush 补开这一张
+    e.preventDefault();
+    var href = a.getAttribute('href') || a.getAttribute('data-src') || '';
+    if (!href) return;
+    go(function () { try { Fancybox.show([{ src: href, type: 'image' }]); } catch (err) {} });
+  }, true);
+})();
+</script><script src="/js/vendor/lazyload.iife.min.js?v=0b539eec0a"></script><script src="/js/search/local-search.js?v=bb4a9db4b0"></script><div class="js-pjax"><script>// v4.13.0：仓库还没装 giscus App 时，iframe 里会直接抛出
+// 「giscus is not installed on this repository」。giscus 会把这条错误
+// postMessage 给父页面，这里接住它，换成本站自己的「未开通」说明，
+// 顺带把安装入口和讨论区入口摆出来——装好 App 后不用改代码，这段自然不再触发。
+(function () {
+  var wrap = document.getElementById('giscus-wrap')
+  function showFallback () {
+    if (!wrap || wrap.dataset.rjGiscusOff) return
+    wrap.dataset.rjGiscusOff = '1'
+    wrap.innerHTML =
+      '<div class="rj-giscus-off">' +
+        '<p class="rj-giscus-off-t">评论区还没开通</p>' +
+        '<p class="rj-giscus-off-d">留言走 GitHub Discussions。仓库装上 giscus App 之后，这里会自动变成完整的评论区；现在可以直接去仓库讨论区发言。</p>' +
+        '<p class="rj-giscus-off-l">' +
+          '<a href="https://github.com/RockJesus/rockjesus-blog/discussions" target="_blank" rel="noopener">去 GitHub 讨论区</a>' +
+          '<a href="https://github.com/apps/giscus/installations/new" target="_blank" rel="noopener">安装 giscus App</a>' +
+        '</p>' +
+      '</div>'
+  }
+  addEventListener('message', function (e) {
+    if (!e.origin || e.origin.indexOf('giscus.app') === -1) return
+    var err = e.data && e.data.giscus && e.data.giscus.error
+    // 只认「App 没装」这一条；「Discussion not found」是新文章还没有讨论串，
+    // 组件本身是好的（登录框、输入区都在），不能当成未开通。
+    if (err && /not installed/i.test(String(err))) showFallback()
+  })
+})()
+</script><script>function loadGiscus () {
+  let nowTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'transparent_dark' : 'light'
+
+  const config = Object.assign({
+    src: 'https://giscus.app/client.js',
+    'data-repo': 'RockJesus/rockjesus-blog',
+    'data-repo-id': 'R_kgDOVWYs-Q',
+    'data-category-id': 'DIC_kwDOVWYs-c4DOL3M',
+    'data-mapping': 'pathname',
+    'data-theme': nowTheme,
+    'data-reactions-enabled': '1',
+    crossorigin: 'anonymous',
+    async: true
+  },{"data-mapping":"pathname","data-lang":"zh-CN","data-input-position":"top","data-loading":"lazy","data-strict":"0","data-reactions-enabled":"1","data-emit-metadata":"0"})
+
+  let ele = document.createElement('script')
+  for (let key in config) {
+    ele.setAttribute(key, config[key])
+  }
+  document.getElementById('giscus-wrap').insertAdjacentElement('afterbegin',ele)
+}
+
+function changeGiscusTheme () {
+  const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'transparent_dark' : 'light'
+
+  function sendMessage(message) {
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+  }
+
+  sendMessage({
+    setConfig: {
+      theme: theme
+    }
+  });
+}
+
+if ('Giscus' === 'Giscus' || !true) {
+  if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+  else loadGiscus()
+} else {
+  function loadOtherComment () {
+    loadGiscus()
+  }
+}</script></div><div id="site-player"></div><meta name="google-site-verification" content="wcu3_1CqmZW-eiZzYE1VkXQ83NfhxXYyUYjqofL2s98" /><script src="/js/live2d-guard.js?v=673b8a583c" defer></script><link rel="stylesheet" href="/css/AA.css?v=94137b2ab3" media="print" onload="this.media='all'"><script src="/js/vendor/aplayer.min.js?v=22caa28ff6"></script><script src="/js/vendor/pjax.min.js?v=3d796e5be9"></script><script>let pjaxSelectors = ["link[rel=\"canonical\"]","meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+
+  // removeEventListener scroll 
+  window.tocScrollFn && window.removeEventListener('scroll', window.tocScrollFn)
+  window.scrollCollect && window.removeEventListener('scroll', scrollCollect)
+
+  document.getElementById('rightside').style.cssText = "opacity: ''; transform: ''"
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  //reset readmode
+  const $bodyClassList = document.body.classList
+  $bodyClassList.contains('read-mode') && $bodyClassList.remove('read-mode')
+
+  typeof disqusjs === 'object' && disqusjs.destroy()
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance && window.lazyLoadInstance.update()
+
+  typeof chatBtnFn === 'function' && chatBtnFn()
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  //- 只在页面真的存在 <meting-js> 时才重建 meting 播放器。
+  //- 原判据是「页面里存在 .aplayer」，但本站自定义播放器 #site-player 自身就带 .aplayer 类，
+  //- 于是每次 pjax 切页都会调 loadMeting() → 它 destroy 掉自定义 APlayer 实例 → 正在播的歌被打断重载。
+  //- 2026-11-13 实测：pjax:send 后栈为 loadMeting → APlayer.destroy → player.js 再 new APlayer 续播。
+  //- 注：meting.min.js 自 2.1.7 起已不再注入，loadMeting 不存在，这行现在恒不触发；
+  //- 保留它是为了将来若重新接入 meting 播放器时不需要再改这里。
+  typeof loadMeting === 'function' && document.querySelector('meting-js') && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+})
+
+document.addEventListener('pjax:error', (e) => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script></div><style>.lb-nav-host{display:inline-flex;align-items:center;margin-left:.35rem;vertical-align:middle}
+.lb-mobile-host{display:block;width:100%;margin:.6rem 0 .2rem}
+.lb-comment-host{max-width:820px;margin:1.6rem auto 0}
+/* 只有玻璃菜单真的挂上了，才收起主题原来那排菜单；组件没挂上就还是原文菜单 */
+.lb-nav-on #nav #menus .menus_items{display:none!important}
+.lb-nav-on #sidebar-menus .menus_items{display:none!important}
+@media screen and (max-width:768px){.lb-nav-host{display:none}}
+/* 灯控台面板玻璃：玻璃垫在原有结构下面（负 z 层 + isolation 隔离），
+   面板自己的底色/描边让出来，控件、层级、逻辑都不动。 */
+.afx-root .afx-gl{isolation:isolate;background:none!important;border-color:transparent!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.afx-root .afx-gl::before{display:none}
+.afx-root .lb-panel-host{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
+/* 基色 / 亮度这一整组控件：底下垫一条小胶囊玻璃，色轮、滑块、色块都还在原位 */
+.afx-root .afx-gl-pill{position:relative;isolation:isolate}
+.afx-root .lb-pill-host{position:absolute;z-index:-1;pointer-events:none;border-radius:999px}
+/* 小按钮 / 数值胶囊 / 勾选行：同一套玻璃语言。这类元素只有 20~28px 高，
+   折射本来也看不出来，所以用毛玻璃 + 顶缘高光 + 深投，和面板的观感对齐 */
+.afx-root .rowact button,
+.afx-root button.mini,
+.afx-root .val.chip{
+  background:rgba(255,255,255,.09)!important;
+  border-color:rgba(255,255,255,.19)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 10px 22px -18px #000!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.25);
+  backdrop-filter:blur(12px) saturate(1.25)}
+.afx-root .rowact button:hover,
+.afx-root button.mini:hover{
+  background:rgba(168,85,247,.16)!important;
+  border-color:rgba(168,85,247,.5)!important}
+/* 分段控件 / 灯区小格 / 灯带预设：同一套玻璃底。
+   它们原本是实心描边小方块，和面板的真玻璃放一起像贴纸，这里统一成「玻璃块 + 顶缘高光」。
+   底下没塞 canvas：这类元素 26~40px 高，折射看不出来，毛玻璃就够，也省一层绘制。 */
+.afx-root .modes button,
+.afx-root .tgts button,
+.afx-root #awEffects button,
+.afx-root .bpick button,
+.afx-root .zchip{
+  background:rgba(255,255,255,.07)!important;
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 22px -18px #000!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);
+  backdrop-filter:blur(10px) saturate(1.2)}
+.afx-root .modes button:hover:not(:disabled),
+.afx-root .tgts button:hover:not(:disabled):not([aria-pressed="true"]),
+.afx-root #awEffects button:hover:not(:disabled),
+.afx-root .bpick button:hover,
+.afx-root .zchip:hover{
+  background:rgba(255,255,255,.13)!important;
+  border-color:rgba(255,255,255,.3)!important}
+/* 选中态：紫玻璃，代替原来的实心紫渐变 */
+.afx-root .modes button[aria-pressed="true"],
+.afx-root .tgts button[aria-pressed="true"],
+.afx-root #awEffects button[aria-pressed="true"],
+.afx-root .bpick button[aria-pressed="true"]{
+  color:#fff!important;
+  background:rgba(168,85,247,.24)!important;
+  border-color:rgba(185,139,251,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),
+    0 0 20px -9px rgba(185,139,251,.95)!important}
+/* 灯区小格 11 枚排成一排，选中的若整块填紫会连成一条紫墙，也压掉里面的色点。
+   这里只给玻璃底 + 紫环，亮度仍由那枚小圆点表达。 */
+.afx-root .zchip.on{
+  color:#fff!important;
+  background:rgba(255,255,255,.1)!important;
+  border-color:rgba(185,139,251,.62)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),
+    0 0 0 1px rgba(185,139,251,.35),0 0 16px -8px rgba(185,139,251,.85)!important}
+/* 关灯档保留红色语义，但同样走玻璃 */
+.afx-root .modes button[data-mode="off"][aria-pressed="true"]{
+  color:#fecaca!important;
+  background:rgba(248,113,113,.2)!important;
+  border-color:rgba(248,113,113,.55)!important}
+.afx-root input[type=checkbox]{accent-color:#a855f7; width:13px; height:13px;
+  vertical-align:-2px; cursor:pointer}
+.afx-root .afx-gl.afx-dock-glass{border-radius:16px!important}
+/* 手机端（≤700px）不挂 canvas：十张卡各一块 WebGL 太贵，改用同一套配色的 CSS 毛玻璃 */
+.afx-root .card.afx-gl-css{
+  /* 外壳已经是半透黑，卡再压黑一档就成了「洞」；这里改成比外壳更亮的一层白雾 */
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.045))!important;
+  border-color:rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 40px -32px #000!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  backdrop-filter:blur(18px) saturate(1.2)}
+.afx-root .afx-gl-pill-css .lb-pill-host{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);
+  backdrop-filter:blur(12px) saturate(1.2)}</style><script id="lb-data" type="application/json">{"menu":[{"label":"主页","href":"/","icon":"home"},{"label":"灯控","href":"","icon":"bulb","children":[{"label":"网页版","href":"/alienfx-deck/","icon":"earth"},{"label":"mac 版","href":"/light/","icon":"keyboard"}]},{"label":"加入我们","href":"","icon":"users","children":[{"label":"QQ群","href":"/img/qq.png","icon":""},{"label":"公众号","href":"/img/gzh.jpg","icon":""},{"label":"Github","href":"https://github.com/rockjesus","icon":""},{"label":"Gitee","href":"https://gitee.com/rockjesus","icon":""}]},{"label":"打赏","href":"","icon":"gift","children":[{"label":"微信","href":"/img/wx.png","icon":""},{"label":"支付宝","href":"/img/zfb.png","icon":""},{"label":"赞赏","href":"/img/zsm.png","icon":"qrcode"}]},{"label":"安装","href":"/img/az.jpg","icon":"download"},{"label":"黑果小兵","href":"https://blog.daliansky.net/","icon":"heart"},{"label":"元宇宙","href":"","icon":"planet","children":[{"label":"Sandbox","href":"https://www.sandbox.game/","icon":"cloud"},{"label":"Decentraland","href":"https://decentraland.org/","icon":""},{"label":"画板","href":"https://weavesilk.com/","icon":""},{"label":"游戏","href":"https://www.yikm.net/","icon":""},{"label":"钢琴","href":"https://www.autopiano.cn/","icon":"keyboard"},{"label":"地图","href":"https://cybermap.kaspersky.com/","icon":"map"},{"label":"SpaceX","href":"https://www.spacex.com/","icon":"rocket"},{"label":"NASA","href":"https://www.nasa.gov/multimedia/nasatv/index.html#public","icon":"earth"},{"label":"监控","href":"https://www.skylinewebcams.com/","icon":"camera"}]},{"label":"留言/社交","href":"","icon":"sms","children":[{"label":"留言板","href":"/messageboard/","icon":"sms"},{"label":"Chat","href":"https://gitter.im/Alienware-hackintosh/community","icon":""},{"label":"抖音","href":"/img/dou.png","icon":""},{"label":"视频号","href":"/img/sph.jpg","icon":""},{"label":"电影","href":"/img/dy.jpg","icon":""}]}],"discuss":"https://github.com/RockJesus/rockjesus-blog/discussions","isPost":true}</script><script>(function () {
+  var tries = 0, MAX = 3;
+  addEventListener("error", function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== "SCRIPT" || !/islands\.js/.test(t.src || "")) return;
+    if (tries >= MAX) return;
+    tries++;
+    var s = document.createElement("script");
+    s.type = "module";
+    s.src = t.src + (t.src.indexOf("?") > -1 ? "&" : "?") + "r=" + tries + "-" + Date.now();
+    document.body.appendChild(s);
+  }, true);
+})();</script><script type="module" src="/leibox-islands/islands.js?v=846ebb2eeb"></script></body></html>

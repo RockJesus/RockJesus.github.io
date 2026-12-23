@@ -10,7 +10,24 @@
   <rights>All rights reserved 2026, RockJesus</rights>
   <subtitle>外星人黑苹果系统 👽 Apple MacOS by RockJesus</subtitle>
   <title>Alienware Hackintosh</title>
-  <updated>2026-12-02T15:40:00.000Z</updated>
+  <updated>2026-12-23T15:40:00.000Z</updated>
+  <entry>
+    <author>
+      <name>RockJesus</name>
+    </author>
+    <category term="Home Assistant" scheme="https://rockjesus.cn/categories/Home-Assistant/"/>
+    <category term="home-assistant" scheme="https://rockjesus.cn/tags/home-assistant/"/>
+    <category term="hacs" scheme="https://rockjesus.cn/tags/hacs/"/>
+    <category term="lovelace" scheme="https://rockjesus.cn/tags/lovelace/"/>
+    <category term="智能家居" scheme="https://rockjesus.cn/tags/%E6%99%BA%E8%83%BD%E5%AE%B6%E5%B1%85/"/>
+    <category term="自研" scheme="https://rockjesus.cn/tags/%E8%87%AA%E7%A0%94/"/>
+    <id>https://rockjesus.cn/ha-repos/</id>
+    <link href="https://rockjesus.cn/ha-repos/"/>
+    <published>2026-12-23T15:40:00.000Z</published>
+    <summary>地图卡片、车辆接入、物业门禁、全屋 RGB、AI 任务、SSL 证书……把这几年为自家 HA 写的 18 个仓库按「前端卡片 / 设备接入 / 基础设施」三类整理，逐个配图说明它解决什么问题。</summary>
+    <title>把家接进 Home Assistant：我自研的 18 个 HA 项目全览</title>
+    <updated>2026-12-23T15:40:00.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>RockJesus</name>
