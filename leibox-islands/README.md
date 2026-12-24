@@ -24,8 +24,9 @@
 - 每个小岛挂在自己的 shadow root 内，样式与主题 CSS 互不影响；Tailwind 产物随 bundle 内联。
   整站 CSS（含 `!important`）穿透不了阴影边界，改面板/小岛外观必须改 bundle 内联样式。
   下拉 `.lb-drop` 与顶栏长条 `.lb-navwrap` 的青绿色来自 WebGL canvas 采样背景视频；主站 CSS 改不动它，
-  需在 bundle 内给容器中性深底（面板排除 `[data-glass-host][data-glass-ready]` 强制透明规则，长条把底
-  垫在 `.lb-navwrap` 宿主层）并对各自 `canvas` 加 `filter: saturate() brightness() contrast()` 去色压暗。
+  需在 bundle 内处理。面板 `.lb-drop` 排除 `[data-glass-host][data-glass-ready]` 强制透明规则后垫中性深底；
+  长条 `.lb-navwrap` 与搜索胶囊同属 `#menus` 共享玻璃，宿主层保持透明、不另铺深色底，只对 `canvas`
+  加 `filter: saturate() brightness() contrast()` 轻度去饱和，让两层透出同一套中性玻璃。
   `dist/tw-min.css` 由 `islands/tw-min.css` 单独裁剪（`@import "tailwindcss" source(none)` +
   只 `@source` 小岛源码和 liquid-glass 目录），比整站那份小 44 KB。
 - bundle 由 `leibox-site/islands/build.mjs`（esbuild，React 19 + Tailwind v4）产出：
