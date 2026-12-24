@@ -746,8 +746,8 @@ ${Ky}
   -webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
 .lb-drop{background-color:rgba(9,11,18,.82)!important;border-color:rgba(255,255,255,.16)!important}
 .lb-drop canvas{filter:saturate(.28) brightness(.8) contrast(1.04)}
-.lb-navwrap{background-color:rgba(22,24,28,.5)!important;border-color:transparent!important}
-.lb-navwrap canvas{filter:saturate(.22) brightness(.95) contrast(1.02)}
+.lb-navwrap{background-color:transparent!important;border-color:transparent!important}
+.lb-navwrap canvas{filter:saturate(.22) brightness(1.08) contrast(1.02)}
 .lb-navwrap{position:relative;display:inline-flex;align-items:center}
 .lb-nav{display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:999px}
 .lb-card{display:block;padding:16px 18px;border-radius:24px}
