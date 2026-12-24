@@ -747,7 +747,7 @@ ${Ky}
 .lb-drop{background-color:rgba(9,11,18,.82)!important;border-color:rgba(255,255,255,.16)!important}
 .lb-drop canvas{filter:saturate(.28) brightness(.8) contrast(1.04)}
 .lb-navwrap{background-color:transparent!important;border-color:transparent!important}
-.lb-navwrap canvas{filter:saturate(.22) brightness(.96) contrast(1.02)}
+.lb-navwrap canvas{filter:saturate(.22) brightness(1.08) contrast(1.02)}
 .lb-navwrap{position:relative;display:inline-flex;align-items:center}
 .lb-nav{display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:999px}
 .lb-card{display:block;padding:16px 18px;border-radius:24px}
