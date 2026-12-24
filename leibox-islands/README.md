@@ -22,6 +22,10 @@
   组件没挂上时原菜单照旧（渐进增强）。
 - 菜单图标只有 `svg:名字` 能进玻璃（shadow DOM 里用不了 FontAwesome），其余退化成圆点。
 - 每个小岛挂在自己的 shadow root 内，样式与主题 CSS 互不影响；Tailwind 产物随 bundle 内联。
+  整站 CSS（含 `!important`）穿透不了阴影边界，改面板/小岛外观必须改 bundle 内联样式。
+  下拉 `.lb-drop` 的青绿色来自 WebGL canvas 采样背景视频；主站 CSS 改不动它，需在 bundle 内给
+  `.lb-drop` 中性深底（排除 `[data-glass-host][data-glass-ready]` 强制透明规则）并对 `.lb-drop canvas`
+  加 `filter: saturate() brightness() contrast()` 去色压暗。
   `dist/tw-min.css` 由 `islands/tw-min.css` 单独裁剪（`@import "tailwindcss" source(none)` +
   只 `@source` 小岛源码和 liquid-glass 目录），比整站那份小 44 KB。
 - bundle 由 `leibox-site/islands/build.mjs`（esbuild，React 19 + Tailwind v4）产出：
