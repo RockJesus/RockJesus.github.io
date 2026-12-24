@@ -717,7 +717,7 @@ ${Ky}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* No grey flash on a tap: the glass answers the press itself. */
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
-[data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-glass-host][data-glass-ready]:not(.lb-drop){background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
 /* Swapped labels and icons rise from a soft blur; a check draws itself in. */
@@ -742,8 +742,10 @@ ${Ky}
 :host{all:initial;display:block}
 /* \u7EC4\u4EF6\u81EA\u5E26\u7684 fallback \u5E95\u8272\u662F\u767D\u8272 tint\uFF0C\u5728\u4EAE\u80CC\u666F\u4E0A\u4F1A\u53D1\u767D\uFF1B
    \u8FD9\u91CC\u628A\u5BBF\u4E3B\u5E95\u8272\u6539\u6210\u6DF1\u8272\u534A\u900F\u660E\uFF0C\u73BB\u7483\u7684\u6298\u5C04/\u8FB9\u7F18\u4ECD\u7531\u7EC4\u4EF6\u81EA\u5DF1\u7684 canvas \u753B\u3002 */
-.lb-nav,.lb-card,.lb-drop,.lb-mobile{background-color:rgba(7,7,15,.34)!important;border-color:rgba(255,255,255,.16)!important;
+.lb-nav,.lb-card,.lb-mobile{background-color:rgba(7,7,15,.34)!important;border-color:rgba(255,255,255,.16)!important;
   -webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
+.lb-drop{background-color:rgba(9,11,18,.82)!important;border-color:rgba(255,255,255,.16)!important}
+.lb-drop canvas{filter:saturate(.28) brightness(.8) contrast(1.04)}
 .lb-navwrap{position:relative;display:inline-flex;align-items:center}
 .lb-nav{display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:999px}
 .lb-card{display:block;padding:16px 18px;border-radius:24px}
