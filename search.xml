@@ -58,6 +58,64 @@ N 卡支持范围：只支持 10x0 系列及以下，16x0 &#x2F; 20x0 系列无�
 ]]></content>
   </entry>
   <entry>
+    <title>终于驱动了笔记本ALC269VC的低音炮</title>
+    <url>/alc/</url>
+    <content><![CDATA[
+本子型号 三星NT550P7C-S65 声卡 ALC269VC 2.1声道，一个前面板左右声道扬声器，后面板一个低音炮
+
+
+之前一直在使用voodoohda，虽然可以驱动扬声器和低音炮但是耳机死活驱动不了，所以改用applealc，经过多次尝试终于成功，耳机，扬声器，低音炮，两个mic全部正常工作，但是不算完美。。
+
+
+待解决：a.开机和睡醒时有爆音b.耳机插拔时不能自动切换，需要手动切换c.扬声器和低音炮音量不能总体控制，需要单独调节（附件里包含音量软件方便调节）用到的软件和alc文件打包 
+
+
+
+12.30更新 准完美版解决自动切换和音量总体调节
+
+
+说下我的步骤：1.layout修改intspeaker下添加一项 dspfunction 如图2.platform文件由idsdt获得，把低音炮和扬声器放在一组（注意子母项位置），修改低音炮channel格式如图3.使用PinConfigurator获得pinconfigdata把codec里有用节点都add进去，点applefix，再手动修改低音炮倒数第二个数与扬声器相同（这里为4），最后一个数改为1，点get configdata，最后加上01b70c02这组数据，修改PinConfigs.kext替换对应数据4.注意layout和platform要打包成xml.zlib格式，info.plist里对应这两个文件名，编译安装Applealc.kext5.修改dsdt里layoutid为0x0E （layoutid&#x3D;14），ok重启
+
+
+还有两个小问题a。唤醒时有爆音b。唤醒后低音炮无声，但是耳机插拔后或者更改音量后又恢复正常望大神指点迷津
+
+
+12.31 已上传 https://github.com/vit9696/AppleALC layoutid&#x3D;14，改dsdt里为0x0E即可直接使用
+
+
+文件下载https://pan.baidu.com/s/1QLCznYTq523vwP-OoQCtpw
+
+
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>AlienFX 灯控台：用浏览器点亮整台 Alienware</title>
     <url>/alienfx-deck/</url>
     <content><![CDATA[
@@ -69,7 +127,7 @@ N 卡支持范围：只支持 10x0 系列及以下，16x0 &#x2F; 20x0 系列无�
     WebHID
     Chrome / Edge · 需点一次授权
     
-    v4.13.7
+    v4.13.8
   
   
 
@@ -1399,6 +1457,101 @@ clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU
 ]]></content>
   </entry>
   <entry>
+    <title>AW 17 R4 DUAL-GPU MacOS</title>
+    <url>/en/</url>
+    <content><![CDATA[
+
+https://bbs.pcbeta.com/viewthread-1797200-1-1.html
+
+
+https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
+
+
+My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
+
+
+BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
+
+
+OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
+
+
+What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
+
+
+What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
+
+
+What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
+
+
+InstallIf you can’t see install partition try to press F3 on clover boot screen
+
+
+Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
+
+
+Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
+
+
+Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
+
+
+AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
+
+
+Change log
+
+hdmi audio changed to hotpatch from dsdt patch
+usbports.kext
+cpu pm 800-3800mhz
+Add smcmotionsensor
+Fixed BT issue by droping DMAR table
+change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
+Add intel &amp; nvidia GPU PM
+alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
+smbios&#x3D;mbp15,1
+New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
+changed to virtualsmc
+
+
+
+Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
+
+
+Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>把家接进 Home Assistant：我自研的 18 个 HA 项目全览</title>
     <url>/ha-repos/</url>
     <content><![CDATA[我家的 Home Assistant 不是「装个集成、拖几张官方卡片」就完事的那种。车要能远程开空调、单元门要能在 HA 里开、小区访客按门铃要能自动开门并留张抓拍、灯带要能跟着音乐跳、地图底图不能被墙挡住、证书要能自己续……这些需求市面上要么没有、要么是国外方案水土不服，于是就有了下面这 18 个仓库。
@@ -1669,101 +1822,6 @@ HACS 默认仓库里的那些（表里标「默认仓库」的 10 个）在 HACS
       </tags>
   </entry>
   <entry>
-    <title>AW 17 R4 DUAL-GPU MacOS</title>
-    <url>/en/</url>
-    <content><![CDATA[
-
-https://bbs.pcbeta.com/viewthread-1797200-1-1.html
-
-
-https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
-
-
-My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
-
-
-BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
-
-
-OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
-
-
-What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
-
-
-What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
-
-
-What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
-
-
-InstallIf you can’t see install partition try to press F3 on clover boot screen
-
-
-Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
-
-
-Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
-
-
-Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
-
-
-AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
-
-
-Change log
-
-hdmi audio changed to hotpatch from dsdt patch
-usbports.kext
-cpu pm 800-3800mhz
-Add smcmotionsensor
-Fixed BT issue by droping DMAR table
-change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
-Add intel &amp; nvidia GPU PM
-alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
-smbios&#x3D;mbp15,1
-New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
-changed to virtualsmc
-
-
-
-Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
-
-
-Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>一行patch驱动NVIDIA HDMI声音</title>
     <url>/hdmi/</url>
     <content><![CDATA[成功测试硬件
@@ -1823,64 +1881,6 @@ hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios�
 最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
-    <title>终于驱动了笔记本ALC269VC的低音炮</title>
-    <url>/alc/</url>
-    <content><![CDATA[
-本子型号 三星NT550P7C-S65 声卡 ALC269VC 2.1声道，一个前面板左右声道扬声器，后面板一个低音炮
-
-
-之前一直在使用voodoohda，虽然可以驱动扬声器和低音炮但是耳机死活驱动不了，所以改用applealc，经过多次尝试终于成功，耳机，扬声器，低音炮，两个mic全部正常工作，但是不算完美。。
-
-
-待解决：a.开机和睡醒时有爆音b.耳机插拔时不能自动切换，需要手动切换c.扬声器和低音炮音量不能总体控制，需要单独调节（附件里包含音量软件方便调节）用到的软件和alc文件打包 
-
-
-
-12.30更新 准完美版解决自动切换和音量总体调节
-
-
-说下我的步骤：1.layout修改intspeaker下添加一项 dspfunction 如图2.platform文件由idsdt获得，把低音炮和扬声器放在一组（注意子母项位置），修改低音炮channel格式如图3.使用PinConfigurator获得pinconfigdata把codec里有用节点都add进去，点applefix，再手动修改低音炮倒数第二个数与扬声器相同（这里为4），最后一个数改为1，点get configdata，最后加上01b70c02这组数据，修改PinConfigs.kext替换对应数据4.注意layout和platform要打包成xml.zlib格式，info.plist里对应这两个文件名，编译安装Applealc.kext5.修改dsdt里layoutid为0x0E （layoutid&#x3D;14），ok重启
-
-
-还有两个小问题a。唤醒时有爆音b。唤醒后低音炮无声，但是耳机插拔后或者更改音量后又恢复正常望大神指点迷津
-
-
-12.31 已上传 https://github.com/vit9696/AppleALC layoutid&#x3D;14，改dsdt里为0x0E即可直接使用
-
-
-文件下载https://pan.baidu.com/s/1QLCznYTq523vwP-OoQCtpw
-
-
 
 
 外星人黑苹果QQ群：308469644
