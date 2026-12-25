@@ -2808,16 +2808,43 @@ a:hover { color: var(--rj-brand-2); }
 [data-theme='light'] #nav.hide-menu #menus #toggle-menu:hover .site-page i,
 [data-theme='light'] #nav.hide-menu #menus #toggle-menu:hover .site-page .rj-nav-icon { color: var(--rj-brand); }
 @media screen and (max-width: 768px) {
+  /* 窄屏 #menus 胶囊里同时排着「搜索 + 汉堡」两枚按钮：宽度按内容撑开，
+     不能压成单枚 34px 胶囊，否则两枚按钮会溢出胶囊、互相挤叠贴边。 */
   #nav.hide-menu #menus {
-    width: 34px;
+    width: auto;
     height: 34px;
+    padding: 0 5px;
+    gap: 6px;
+    justify-content: center;
     border-radius: 17px;
   }
   #nav.hide-menu #menus #toggle-menu,
   #nav.hide-menu #menus #toggle-menu .site-page { border-radius: 17px; }
+  #nav.hide-menu #menus #toggle-menu { flex: none; width: 34px; height: 34px; }
   /* 34px 圆里 20px 宽的三道杠太满，收一档留出呼吸 */
   #nav.hide-menu #menus #toggle-menu i { font-size: 15px; }
   #nav.hide-menu #menus #toggle-menu .rj-nav-icon { width: 15px; height: 15px; }
+  /* 搜索按钮与汉堡并排：同 34px 圆、图标居中，去掉主题留给文字的左内边距。
+     flex:none 必须留 —— 否则 flex 子项按内容收缩，width:34 会被压成图标宽。 */
+  #nav.hide-menu #search-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+  #nav.hide-menu #search-button .site-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    line-height: 1;
+  }
+  #nav.hide-menu #search-button .rj-nav-icon { width: 15px; height: 15px; }
 }
 
 /* —— 右上角导航下拉：通透毛玻璃（低底色 + 高饱和模糊，背景内容能透出来） —— */
@@ -7550,6 +7577,11 @@ html #rightside-config-show #mobile-toc-button{
   height: 44px !important;
   margin: 0 auto 0 !important;
   border-radius: 14px !important;
+  /* 主题钉的 display:block 让 align/justify 对 svg 不生效、图标贴左；
+     高权重 + !important 拉成 flex 居中，与其它浮标按钮一致 */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 /* ============================================================
