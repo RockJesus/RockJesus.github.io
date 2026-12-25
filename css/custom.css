@@ -1759,32 +1759,29 @@ img {
    处理原则：让「宽」留在组件内部消化（自己滚），不要把整页撑破。
    —— 表格外层包一层滚动、单元格内的 pre 自己滚、长字符串允许断行。 */
 @media screen and (max-width: 768px) {
-  /* ③ 表格：整表可横向滚动，而不是顶破页面。
-     注意用 block 后 thead/tbody 仍是表格盒，单元格里的超长 <pre>
-     依然会把 tbody 计算宽度撑到 2000px+（overflow 只在 table 这一层生效，
-     但 tbody 的宽度是由内容算出来的，滚动区能跟着走）。
-     为稳妥起见，tbody 也允许独立横向滚动。 */
+  /* 正文表格：窄屏用 fixed 等宽分配保底列宽，长文本允许换行，
+     第三列不再把整表顶出容器。横滑兜底仍由外层 .table-wrap
+     （overflow-x:auto）承担，这里不把 table 自己改成 block，避免横滑容器错位。 */
   #article-container table {
-    display: block;
+    display: table;
     width: 100%;
     max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    table-layout: fixed;
+    overflow: hidden;
   }
   #article-container table thead,
   #article-container table tbody {
     display: table;
     width: 100%;
-    table-layout: auto;
-  }
-  #article-container table tbody {
-    overflow-x: auto;
-    max-width: 100%;
+    table-layout: fixed;
   }
   #article-container table thead th,
   #article-container table tbody td {
     padding: 9px 11px;
     font-size: 13px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   /* ① 单元格里的 <pre>：限制成「父级可见宽度」，不参与撑开列宽 */
   #article-container table td pre {
