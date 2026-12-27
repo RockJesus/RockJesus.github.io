@@ -1552,245 +1552,6 @@ Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS
 ]]></content>
   </entry>
   <entry>
-    <title>一行patch驱动NVIDIA HDMI声音</title>
-    <url>/hdmi/</url>
-    <content><![CDATA[成功测试硬件
-Alienware 17 R4alc298 英特尔HD 630和Nvidia GeForce GT 1060
-
-
-测试环境10.13.6 ，9系10系n卡可做参考，当webdriver更新10.14后应该同理
-
-
-
-
-原帖地址：WhateverGreen&#x2F;FAQ.GeForce.en.md at master · acidanthera&#x2F;WhateverGreen · GitHub按照这里的操作确实可行，但是只讲到修改dsdt来显示被隐藏的hdmi声音HDAU设备，下面讲到如何通过hotpatch显示设备和驱动设备
-
-#hotpatch驱动方法：
-
-
-win下到设备管理器-声音-nvidia hdmi-记录硬件id和bios硬件位置例如我的硬件id为：厂商id&#x3D;0x10de  设备id&#x3D;0x10f1 （这里注意是硬件id不要记录成codecid）bios硬件位置为：_SB&#x2F;PCI0&#x2F;PEG0&#x2F;PEGP
-
-
-
-
-
-mac下需要安装对应版本webdriver来驱动独显，外接显示器视频正常输出，但系统检测不到hdmi声音hdau硬件设备
-
-
-
-
-
-hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios硬件位置，和我一样的就不用改了，直接放到clover-acpi-patched里面*我没有做原帖里面的第二步，因为在我的ssdt里搜索到了相同代码，无需操作，你的如果不行的话参考原帖尝试第二步修改
-
-
-
-
-
-
-改名使ssdt生效打开config.plist-acpi-patches添加改名补丁：Comment：_PRT to XPRT in Device peg0Find:5F505254Replace:58505254tgtbridge:50454730如果和我的硬件位置不一样，参考下图修改,这步完成之后如果重启应该就可以看到hdmi声音设备了
-
-
-
-
-
-
-
-终于可以看到硬件了，那下一步就是驱动了，我的alc298 使用applealc驱动，但是驱动不了hdmi声音，这里给出临时解决方案：利用voodoohda驱动hdmi声音，并且和applealc互不影响。打开voodoohda模版的info.plist  注意这里修改为你的硬件ID&#x3D;0x设备id+厂商id和我一样的就不用改了，直接放到clover-kext-other里面完工！重启进入mac测试你的hdmi声音吧
-
-
-
-
-
-待完善使用applealc来驱动hdmi声音，持续测试中。。。
-
-
-模版下载：n卡hdmi声音模版   （最新方法看下面）
-
-
-
-最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
-    <title>macOS 下修改外星人键盘背光：AlienMAC 原生灯控（17 R4）</title>
-    <url>/light/</url>
-    <content><![CDATA[
-以前键盘背光只能进 Win 用 AWCC 改，Mac 下一直没有对应软件。现在有了原生 macOS 工具 AlienMAC：纯用户态走 IOKit HID 通信，不需要装 kext、不用关闭 SIP、也不用再开 Win 虚拟机，在菜单栏直接控制 17 R4 的键盘四区和整机灯效。
-仓库：https://github.com/RockJesus/AlienMAC
-
-
-适用机型与协议按 USB 产品名和 HID 输出报文长度自动识别机型与 AlienFX 协议，不看 PID 硬编码。当前直接驱动 APIv3 机型，其他世代会被正确识别并给出明确提示。
-
-
-
-协议
-报文
-覆盖机型
-本 App
-
-
-
-APIv2
-9 字节 &#x2F; 4-bit 色
-13 R2、15 R2、M11x 等
-识别，暂不控制
-
-
-APIv3
-12 字节 &#x2F; 8-bit 色
-17 R4、17 R5、15 R3&#x2F;R4 等
-可控制
-
-
-APIv4
-34 字节（AW-ELC）
-m15&#x2F;m17、x15&#x2F;x17、Area-51m、Aurora R10+、G5&#x2F;G7
-识别，暂不控制
-
-
-APIv5
-64 字节 Feature
-逐键 RGB 键盘机型
-识别，暂不控制
-
-
-17 R4 实测硬件参数：
-
-
-
-项目
-值
-
-
-
-设备
-Alienware 17 R4 (2016)
-
-
-控制器
-AlienFX USB HID
-
-
-VID &#x2F; PID
-0x187C &#x2F; 0x0530
-
-
-协议
-APIv3（12 字节 HID Report）
-
-
-Report ID
-0x02
-
-
-颜色深度
-8-bit per channel
-
-
-灯区
-13 个灯区（顶盖头像、屏幕 Logo、电源按钮、宏键、键盘四区、触摸板、左右侧灯带、屏下左右灯条）
-
-
-安装DMG（推荐）下载 Releases 里的 AlienMAC-x.y.z.dmg，拖进「应用程序」即可。首次打开若被 Gatekeeper 拦截，右键 → 打开，或在终端解除隔离：
-xattr -dr com.apple.quarantine /Applications/AlienMAC.app
-
-从源码编译brew install xcodegengit clone https://github.com/RockJesus/AlienMAC.gitcd AlienMAC./build.sh          # 编译 Release./create_dmg.sh     # 编译并打包 DMG
-
-产物在 build/Build/Products/Release/AlienMAC.app。签名用 Ad-hoc（Sign to Run Locally），无需 Apple 开发者账号。请把 AlienMAC.app 放进 /Applications：登录自启只在已签名、且位于应用程序目录时才会登记系统登录项；从 build/ 目录直接运行未签名产物时，会退回 LaunchAgent 方式。
-黑苹果前置检查AlienFX 控制器挂在主板内部 USB 总线上，黑苹果需要先确认端口已正确驱动：
-system_profiler SPUSBDataType | grep -A 5 -i alienioreg -p IOUSB -l | grep -i 187c
-
-看不到设备时，用 USBMap 或 USBToolBox 重新定制 USB 端口，确保 AlienFX 所在的内部 USB 2.0 端口（通常是 HSxx）已启用。
-怎么改键盘背光
-打开 AlienMAC，菜单栏出现常驻图标。
-在 3D 机身模型上点键盘区域（左 &#x2F; 中 &#x2F; 右 &#x2F; 小键盘四区），也可以点底部 13 个灯区胶囊多选；不选用任何灯区时，调色作用于全部灯区。
-选主颜色，再选效果：常亮、脉冲、渐变、呼吸，外加光谱、光波、扫描三种逐帧灯效，速度与亮度可调；渐变、呼吸会出现次色与速度。改动即时下发并自动保存，不用再点应用。
-键盘硬件只有四区背光：单键逐键上色只在本机预览，真正下发时取该键所在分区的主色；想让硬件接近预览效果，就把同区的键刷成同一种颜色。
-全局快捷键：⌥⌘L 开关灯，⌥⌘↑ &#x2F; ⌥⌘↓ 亮度 +10% &#x2F; −10%，任何界面都能用，不需要辅助功能权限。
-调好的配色 + 效果 + 范围可存成自定义预设，一键切换，重启不丢；内置 23 套现成主题（10 套常用配色 + 13 套 AWCC 官方预置）。
-
-整机 13 个灯区：顶盖头像、屏幕 Logo、电源按钮、宏键、键盘四区、触摸板（整面背光与四边光可分开细调）、左右侧灯带、屏下左右灯条，都在同一个面板里控制。
-
-
-其他能力
-拆解视图：把屏幕盖、键盘四区、宏键、触摸板、电源键、前后灯带分层抬起，看清每个发光部件的装配位置。
-手机网页控制：同一 Wi-Fi 下扫码打开网页，机身建模与 app 实时同步，不用另装 App。
-定时任务：按时间 + 星期自动执行开关灯。
-接入 Home Assistant：MQTT Discovery 自动生成带 RGB &#x2F; 亮度 &#x2F; 灯效的灯实体，双向同步；也支持语音口令与 Siri 快捷指令。
-
-常见问题
-未检测到控制器 — 先做上面的 USB 检查，点「重新扫描」，确认系统报告里存在 VID 0x187C 的设备。
-连上了但灯没反应 — 点「重置控制器」，再看调试日志里是否有 TX 行。APIv3 控制器短时间接收过多请求会假死，完全断电（关机拔电源 10 秒）可恢复。
-某个灯区控制了错误的灯 — 用逐灯测试记录实际 bit，再调整灯区的位定义。
-登录自启点不动 &#x2F; 打开后自动弹回 — 确认 app 已放进 /Applications 且为签名构建；仍失败时设置页会显示原因，可点「打开登录项设置」手动添加。
-MQTT 一直连不上 — 应用会给出具体原因（端口拒绝、认证失败等）并在 6 秒后重试；先确认 broker 端口对外开放、账号密码正确。
-
-备选：旧的虚拟机方式在没有原生工具之前，只能借助虚拟机里的官方 AWCC 改灯，外接键盘鼠标同理可试：
-
-下载 Parallels Desktop 安装，支持 BootCamp，无需再单独装 Win，直接开启硬盘上的 Win 虚拟机。
-进入 Win 虚拟机后，点右上角 USB，挂载 aw1517 键盘 LED 设备到虚拟机里（这里查找你的键盘 LED 灯设备，我的是 aw1517）。
-打开 AWCC 等修改软件即可开始调整背景灯。
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>把家接进 Home Assistant：我自研的 18 个 HA 项目全览</title>
     <url>/ha-repos/</url>
     <content><![CDATA[我家的 Home Assistant 不是「装个集成、拖几张官方卡片」就完事的那种。车要能远程开空调、单元门要能在 HA 里开、小区访客按门铃要能自动开门并留张抓拍、灯带要能跟着音乐跳、地图底图不能被墙挡住、证书要能自己续……这些需求市面上要么没有、要么是国外方案水土不服，于是就有了下面这 18 个仓库。
@@ -2059,6 +1820,245 @@ HACS 默认仓库里的那些（表里标「默认仓库」的 10 个）在 HACS
         <tag>智能家居</tag>
         <tag>自研</tag>
       </tags>
+  </entry>
+  <entry>
+    <title>一行patch驱动NVIDIA HDMI声音</title>
+    <url>/hdmi/</url>
+    <content><![CDATA[成功测试硬件
+Alienware 17 R4alc298 英特尔HD 630和Nvidia GeForce GT 1060
+
+
+测试环境10.13.6 ，9系10系n卡可做参考，当webdriver更新10.14后应该同理
+
+
+
+
+原帖地址：WhateverGreen&#x2F;FAQ.GeForce.en.md at master · acidanthera&#x2F;WhateverGreen · GitHub按照这里的操作确实可行，但是只讲到修改dsdt来显示被隐藏的hdmi声音HDAU设备，下面讲到如何通过hotpatch显示设备和驱动设备
+
+#hotpatch驱动方法：
+
+
+win下到设备管理器-声音-nvidia hdmi-记录硬件id和bios硬件位置例如我的硬件id为：厂商id&#x3D;0x10de  设备id&#x3D;0x10f1 （这里注意是硬件id不要记录成codecid）bios硬件位置为：_SB&#x2F;PCI0&#x2F;PEG0&#x2F;PEGP
+
+
+
+
+
+mac下需要安装对应版本webdriver来驱动独显，外接显示器视频正常输出，但系统检测不到hdmi声音hdau硬件设备
+
+
+
+
+
+hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios硬件位置，和我一样的就不用改了，直接放到clover-acpi-patched里面*我没有做原帖里面的第二步，因为在我的ssdt里搜索到了相同代码，无需操作，你的如果不行的话参考原帖尝试第二步修改
+
+
+
+
+
+
+改名使ssdt生效打开config.plist-acpi-patches添加改名补丁：Comment：_PRT to XPRT in Device peg0Find:5F505254Replace:58505254tgtbridge:50454730如果和我的硬件位置不一样，参考下图修改,这步完成之后如果重启应该就可以看到hdmi声音设备了
+
+
+
+
+
+
+
+终于可以看到硬件了，那下一步就是驱动了，我的alc298 使用applealc驱动，但是驱动不了hdmi声音，这里给出临时解决方案：利用voodoohda驱动hdmi声音，并且和applealc互不影响。打开voodoohda模版的info.plist  注意这里修改为你的硬件ID&#x3D;0x设备id+厂商id和我一样的就不用改了，直接放到clover-kext-other里面完工！重启进入mac测试你的hdmi声音吧
+
+
+
+
+
+待完善使用applealc来驱动hdmi声音，持续测试中。。。
+
+
+模版下载：n卡hdmi声音模版   （最新方法看下面）
+
+
+
+最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
+    <title>macOS 下修改外星人键盘背光：AlienMAC 原生灯控（17 R4）</title>
+    <url>/light/</url>
+    <content><![CDATA[
+以前键盘背光只能进 Win 用 AWCC 改，Mac 下一直没有对应软件。现在有了原生 macOS 工具 AlienMAC：纯用户态走 IOKit HID 通信，不需要装 kext、不用关闭 SIP、也不用再开 Win 虚拟机，在菜单栏直接控制 17 R4 的键盘四区和整机灯效。
+仓库：https://github.com/RockJesus/AlienMAC
+
+
+适用机型与协议按 USB 产品名和 HID 输出报文长度自动识别机型与 AlienFX 协议，不看 PID 硬编码。当前直接驱动 APIv3 机型，其他世代会被正确识别并给出明确提示。
+
+
+
+协议
+报文
+覆盖机型
+本 App
+
+
+
+APIv2
+9 字节 &#x2F; 4-bit 色
+13 R2、15 R2、M11x 等
+识别，暂不控制
+
+
+APIv3
+12 字节 &#x2F; 8-bit 色
+17 R4、17 R5、15 R3&#x2F;R4 等
+可控制
+
+
+APIv4
+34 字节（AW-ELC）
+m15&#x2F;m17、x15&#x2F;x17、Area-51m、Aurora R10+、G5&#x2F;G7
+识别，暂不控制
+
+
+APIv5
+64 字节 Feature
+逐键 RGB 键盘机型
+识别，暂不控制
+
+
+17 R4 实测硬件参数：
+
+
+
+项目
+值
+
+
+
+设备
+Alienware 17 R4 (2016)
+
+
+控制器
+AlienFX USB HID
+
+
+VID &#x2F; PID
+0x187C &#x2F; 0x0530
+
+
+协议
+APIv3（12 字节 HID Report）
+
+
+Report ID
+0x02
+
+
+颜色深度
+8-bit per channel
+
+
+灯区
+13 个灯区（顶盖头像、屏幕 Logo、电源按钮、宏键、键盘四区、触摸板、左右侧灯带、屏下左右灯条）
+
+
+安装DMG（推荐）下载 Releases 里的 AlienMAC-x.y.z.dmg，拖进「应用程序」即可。首次打开若被 Gatekeeper 拦截，右键 → 打开，或在终端解除隔离：
+xattr -dr com.apple.quarantine /Applications/AlienMAC.app
+
+从源码编译brew install xcodegengit clone https://github.com/RockJesus/AlienMAC.gitcd AlienMAC./build.sh          # 编译 Release./create_dmg.sh     # 编译并打包 DMG
+
+产物在 build/Build/Products/Release/AlienMAC.app。签名用 Ad-hoc（Sign to Run Locally），无需 Apple 开发者账号。请把 AlienMAC.app 放进 /Applications：登录自启只在已签名、且位于应用程序目录时才会登记系统登录项；从 build/ 目录直接运行未签名产物时，会退回 LaunchAgent 方式。
+黑苹果前置检查AlienFX 控制器挂在主板内部 USB 总线上，黑苹果需要先确认端口已正确驱动：
+system_profiler SPUSBDataType | grep -A 5 -i alienioreg -p IOUSB -l | grep -i 187c
+
+看不到设备时，用 USBMap 或 USBToolBox 重新定制 USB 端口，确保 AlienFX 所在的内部 USB 2.0 端口（通常是 HSxx）已启用。
+怎么改键盘背光
+打开 AlienMAC，菜单栏出现常驻图标。
+在 3D 机身模型上点键盘区域（左 &#x2F; 中 &#x2F; 右 &#x2F; 小键盘四区），也可以点底部 13 个灯区胶囊多选；不选用任何灯区时，调色作用于全部灯区。
+选主颜色，再选效果：常亮、脉冲、渐变、呼吸，外加光谱、光波、扫描三种逐帧灯效，速度与亮度可调；渐变、呼吸会出现次色与速度。改动即时下发并自动保存，不用再点应用。
+键盘硬件只有四区背光：单键逐键上色只在本机预览，真正下发时取该键所在分区的主色；想让硬件接近预览效果，就把同区的键刷成同一种颜色。
+全局快捷键：⌥⌘L 开关灯，⌥⌘↑ &#x2F; ⌥⌘↓ 亮度 +10% &#x2F; −10%，任何界面都能用，不需要辅助功能权限。
+调好的配色 + 效果 + 范围可存成自定义预设，一键切换，重启不丢；内置 23 套现成主题（10 套常用配色 + 13 套 AWCC 官方预置）。
+
+整机 13 个灯区：顶盖头像、屏幕 Logo、电源按钮、宏键、键盘四区、触摸板（整面背光与四边光可分开细调）、左右侧灯带、屏下左右灯条，都在同一个面板里控制。
+
+
+其他能力
+拆解视图：把屏幕盖、键盘四区、宏键、触摸板、电源键、前后灯带分层抬起，看清每个发光部件的装配位置。
+手机网页控制：同一 Wi-Fi 下扫码打开网页，机身建模与 app 实时同步，不用另装 App。
+定时任务：按时间 + 星期自动执行开关灯。
+接入 Home Assistant：MQTT Discovery 自动生成带 RGB &#x2F; 亮度 &#x2F; 灯效的灯实体，双向同步；也支持语音口令与 Siri 快捷指令。
+
+常见问题
+未检测到控制器 — 先做上面的 USB 检查，点「重新扫描」，确认系统报告里存在 VID 0x187C 的设备。
+连上了但灯没反应 — 点「重置控制器」，再看调试日志里是否有 TX 行。APIv3 控制器短时间接收过多请求会假死，完全断电（关机拔电源 10 秒）可恢复。
+某个灯区控制了错误的灯 — 用逐灯测试记录实际 bit，再调整灯区的位定义。
+登录自启点不动 &#x2F; 打开后自动弹回 — 确认 app 已放进 /Applications 且为签名构建；仍失败时设置页会显示原因，可点「打开登录项设置」手动添加。
+MQTT 一直连不上 — 应用会给出具体原因（端口拒绝、认证失败等）并在 6 秒后重试；先确认 broker 端口对外开放、账号密码正确。
+
+备选：旧的虚拟机方式在没有原生工具之前，只能借助虚拟机里的官方 AWCC 改灯，外接键盘鼠标同理可试：
+
+下载 Parallels Desktop 安装，支持 BootCamp，无需再单独装 Win，直接开启硬盘上的 Win 虚拟机。
+进入 Win 虚拟机后，点右上角 USB，挂载 aw1517 键盘 LED 设备到虚拟机里（这里查找你的键盘 LED 灯设备，我的是 aw1517）。
+打开 AWCC 等修改软件即可开始调整背景灯。
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
   </entry>
   <entry>
     <title>【Alienware】MAC动 态 鼠 标 主 题</title>
