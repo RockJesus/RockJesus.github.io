@@ -1333,101 +1333,6 @@ KEY 05
     var min = (!wide || wide.matches) && (top  nh / 2 && r.bottom ]]></content>
   </entry>
   <entry>
-    <title>AW 17 R4 DUAL-GPU MacOS</title>
-    <url>/en/</url>
-    <content><![CDATA[
-
-https://bbs.pcbeta.com/viewthread-1797200-1-1.html
-
-
-https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
-
-
-My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
-
-
-BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
-
-
-OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
-
-
-What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
-
-
-What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
-
-
-What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
-
-
-InstallIf you can’t see install partition try to press F3 on clover boot screen
-
-
-Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
-
-
-Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
-
-
-Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
-
-
-AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
-
-
-Change log
-
-hdmi audio changed to hotpatch from dsdt patch
-usbports.kext
-cpu pm 800-3800mhz
-Add smcmotionsensor
-Fixed BT issue by droping DMAR table
-change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
-Add intel &amp; nvidia GPU PM
-alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
-smbios&#x3D;mbp15,1
-New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
-changed to virtualsmc
-
-
-
-Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
-
-
-Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>AW 17 R4 笔记本双显卡 MacOS</title>
     <url>/cn/</url>
     <content><![CDATA[
@@ -1552,6 +1457,101 @@ clover引导文件下载：https://github.com/RockJesus/Alienware-17-R4-Dual-GPU
 ]]></content>
   </entry>
   <entry>
+    <title>AW 17 R4 DUAL-GPU MacOS</title>
+    <url>/en/</url>
+    <content><![CDATA[
+
+https://bbs.pcbeta.com/viewthread-1797200-1-1.html
+
+
+https://www.tonymacx86.com/threads/guide-alienware-17-r4-dual-gpu-macos-mojave.263577/
+
+
+My hardwareAlienware 17 R41080pi7-7700HQIntel HD 630 &amp; Nvidia GeForce GT 106016G RAMSM961 Samsung NVME 256REALTEK ALC298KILLER E2500Dell DW1560 (Broadcom BCM94352Z)BIOS version 1.5.0
+
+
+BIOS ConfigurationSATA MODE AHCISECURE BOOT NOBOOT UEFI
+
+
+OverviewI’ve got dual-gpu working good on 10.13.6,Now just waiting for the webdriver for 10.14.*In windows OS press FN+F7 to change graphic mode:1.dual gpu mode:Indisplay connects to hd630,Exdisplay connects to nvidia 10602.nvidia gpu only mode:Indisplay &amp; Exdisplay both connects to nvidia 1060
+
+
+What WorksCPU Power ManagementBattery SupportIntel HD 630 &amp; Nvidia GeForce GT 1060(when webdriver has installed)HDMI out (with hotplug) &amp; Audio out(when webdriver has installed)Audio ALC298 (2.1ch with subwoofer)HeadphoneBrightness &amp; volume KeysKeyboardAlienFX keyboard &amp; logo LED lights (follow the settings on windows os but using vmware boot to windows and load the aw1517 usb device could change Alienfx light on macos)Trackpad with GesturesWebcamWiFi and BluetoothEthernetiCloud ServicesContinuity and Hand-offUSB 3.0 &amp; TYPE-CThunderbolt devices with hotplug before sleepSleep &amp; Wake (only power button could wakeup system)
+
+
+What Doesn’t WorkKeyboard &amp; mouse wakeup sysytemThunderbolt devices with hotplug after wakeALIENFX light control on MacosWebcam IR functionTrackpad light (Bios touchpad backlight&#x3D;auto with no light ,but Bios touchpad backlight&#x3D;on with light always on)
+
+
+What Needs ImprovementBacklight auto adjust (ALS0 device)HWsensor for more infoLPCB,SBUS,Thermal subsystem controllers seems not working normallyThings under “What Doesn’t Work”
+
+
+InstallIf you can’t see install partition try to press F3 on clover boot screen
+
+
+Post InstallHIDPIRun script in Terminal:Code:sh -c “$(curl -fsSL https://raw.githubusercontent.com/xzhih/one-key-hidpi/master/hidpi.sh)&quot;
+
+
+Change ur own productid &amp; vendorid in kext’s info.plist ()AppleMouseKeyboard.kextApplesmcmotion.kext (KIOX device)UVC2FaceTimeHD.kext (cam)VoodooHDA.kext (nvidia hdmi controller id)
+
+
+Nvidia webdrivercopy and paste the following in a terminal:Code:bash &lt;(curl -s https://raw.githubusercontent.com/Benjamin-Dobell/nvidia-update/master/nvidia-update.sh)
+
+
+AudioALC298: layout-id&#x3D;11 https://github.com/acidanthera/AppleALCHeadphone&#x2F;Headset volume ALCplugfix(deprecated):Code:cd alc_fixchmod +x install.sh.&#x2F;install.shHeadphone&#x2F;Headset volume fix Combojack(newway):Code:cd ComboJackchmod +x install.sh.&#x2F;install.shInstall Boom 3D APP to get better audio output
+
+
+Change log
+
+hdmi audio changed to hotpatch from dsdt patch
+usbports.kext
+cpu pm 800-3800mhz
+Add smcmotionsensor
+Fixed BT issue by droping DMAR table
+change virtualsmc to fakesmc for getting more sensors (Fan &amp; nvidia temp)
+Add intel &amp; nvidia GPU PM
+alcplugfix seems not working on 10.14, changed to verstub(combojack) for headset fix
+smbios&#x3D;mbp15,1
+New released lilu &amp; whatevergeen etc, No need to hotpatch hdmi audio any more, but still need voodoohda to make hdmi audio work
+changed to virtualsmc
+
+
+
+Dump requestI really need a dump of real Macbookpro 14,3’s full acpi dsdt&#x2F;ssdt &amp; IOREG &amp; system report.spx , Any help will be appreciated!
+
+
+Updates on my github:https://github.com/RockJesus/Alienware-17-R4-Dual-GPU-MacOS-Mojave-10.14-Hackintosh
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>一行patch驱动NVIDIA HDMI声音</title>
     <url>/hdmi/</url>
     <content><![CDATA[成功测试硬件
@@ -1609,6 +1609,156 @@ hotpatch 模版 这里等同原帖第一步操作，打开ssdt修改对应bios�
 
 
 最新更新lilu，applealc，whatevergreen后自带显示默认隐藏的hdmi声音代码，所以现在只需更改voodoohda里的n卡id即可驱动hdmi声音！！！最新clover下载：AW17R4Mojave
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
+    <title>macOS 下修改外星人键盘背光：AlienMAC 原生灯控（17 R4）</title>
+    <url>/light/</url>
+    <content><![CDATA[
+以前键盘背光只能进 Win 用 AWCC 改，Mac 下一直没有对应软件。现在有了原生 macOS 工具 AlienMAC：纯用户态走 IOKit HID 通信，不需要装 kext、不用关闭 SIP、也不用再开 Win 虚拟机，在菜单栏直接控制 17 R4 的键盘四区和整机灯效。
+仓库：https://github.com/RockJesus/AlienMAC
+
+
+适用机型与协议按 USB 产品名和 HID 输出报文长度自动识别机型与 AlienFX 协议，不看 PID 硬编码。当前直接驱动 APIv3 机型，其他世代会被正确识别并给出明确提示。
+
+
+
+协议
+报文
+覆盖机型
+本 App
+
+
+
+APIv2
+9 字节 &#x2F; 4-bit 色
+13 R2、15 R2、M11x 等
+识别，暂不控制
+
+
+APIv3
+12 字节 &#x2F; 8-bit 色
+17 R4、17 R5、15 R3&#x2F;R4 等
+可控制
+
+
+APIv4
+34 字节（AW-ELC）
+m15&#x2F;m17、x15&#x2F;x17、Area-51m、Aurora R10+、G5&#x2F;G7
+识别，暂不控制
+
+
+APIv5
+64 字节 Feature
+逐键 RGB 键盘机型
+识别，暂不控制
+
+
+17 R4 实测硬件参数：
+
+
+
+项目
+值
+
+
+
+设备
+Alienware 17 R4 (2016)
+
+
+控制器
+AlienFX USB HID
+
+
+VID &#x2F; PID
+0x187C &#x2F; 0x0530
+
+
+协议
+APIv3（12 字节 HID Report）
+
+
+Report ID
+0x02
+
+
+颜色深度
+8-bit per channel
+
+
+灯区
+13 个灯区（顶盖头像、屏幕 Logo、电源按钮、宏键、键盘四区、触摸板、左右侧灯带、屏下左右灯条）
+
+
+安装DMG（推荐）下载 Releases 里的 AlienMAC-x.y.z.dmg，拖进「应用程序」即可。首次打开若被 Gatekeeper 拦截，右键 → 打开，或在终端解除隔离：
+xattr -dr com.apple.quarantine /Applications/AlienMAC.app
+
+从源码编译brew install xcodegengit clone https://github.com/RockJesus/AlienMAC.gitcd AlienMAC./build.sh          # 编译 Release./create_dmg.sh     # 编译并打包 DMG
+
+产物在 build/Build/Products/Release/AlienMAC.app。签名用 Ad-hoc（Sign to Run Locally），无需 Apple 开发者账号。请把 AlienMAC.app 放进 /Applications：登录自启只在已签名、且位于应用程序目录时才会登记系统登录项；从 build/ 目录直接运行未签名产物时，会退回 LaunchAgent 方式。
+黑苹果前置检查AlienFX 控制器挂在主板内部 USB 总线上，黑苹果需要先确认端口已正确驱动：
+system_profiler SPUSBDataType | grep -A 5 -i alienioreg -p IOUSB -l | grep -i 187c
+
+看不到设备时，用 USBMap 或 USBToolBox 重新定制 USB 端口，确保 AlienFX 所在的内部 USB 2.0 端口（通常是 HSxx）已启用。
+怎么改键盘背光
+打开 AlienMAC，菜单栏出现常驻图标。
+在 3D 机身模型上点键盘区域（左 &#x2F; 中 &#x2F; 右 &#x2F; 小键盘四区），也可以点底部 13 个灯区胶囊多选；不选用任何灯区时，调色作用于全部灯区。
+选主颜色，再选效果：常亮、脉冲、渐变、呼吸，外加光谱、光波、扫描三种逐帧灯效，速度与亮度可调；渐变、呼吸会出现次色与速度。改动即时下发并自动保存，不用再点应用。
+键盘硬件只有四区背光：单键逐键上色只在本机预览，真正下发时取该键所在分区的主色；想让硬件接近预览效果，就把同区的键刷成同一种颜色。
+全局快捷键：⌥⌘L 开关灯，⌥⌘↑ &#x2F; ⌥⌘↓ 亮度 +10% &#x2F; −10%，任何界面都能用，不需要辅助功能权限。
+调好的配色 + 效果 + 范围可存成自定义预设，一键切换，重启不丢；内置 23 套现成主题（10 套常用配色 + 13 套 AWCC 官方预置）。
+
+整机 13 个灯区：顶盖头像、屏幕 Logo、电源按钮、宏键、键盘四区、触摸板（整面背光与四边光可分开细调）、左右侧灯带、屏下左右灯条，都在同一个面板里控制。
+
+
+其他能力
+拆解视图：把屏幕盖、键盘四区、宏键、触摸板、电源键、前后灯带分层抬起，看清每个发光部件的装配位置。
+手机网页控制：同一 Wi-Fi 下扫码打开网页，机身建模与 app 实时同步，不用另装 App。
+定时任务：按时间 + 星期自动执行开关灯。
+接入 Home Assistant：MQTT Discovery 自动生成带 RGB &#x2F; 亮度 &#x2F; 灯效的灯实体，双向同步；也支持语音口令与 Siri 快捷指令。
+
+常见问题
+未检测到控制器 — 先做上面的 USB 检查，点「重新扫描」，确认系统报告里存在 VID 0x187C 的设备。
+连上了但灯没反应 — 点「重置控制器」，再看调试日志里是否有 TX 行。APIv3 控制器短时间接收过多请求会假死，完全断电（关机拔电源 10 秒）可恢复。
+某个灯区控制了错误的灯 — 用逐灯测试记录实际 bit，再调整灯区的位定义。
+登录自启点不动 &#x2F; 打开后自动弹回 — 确认 app 已放进 /Applications 且为签名构建；仍失败时设置页会显示原因，可点「打开登录项设置」手动添加。
+MQTT 一直连不上 — 应用会给出具体原因（端口拒绝、认证失败等）并在 6 秒后重试；先确认 broker 端口对外开放、账号密码正确。
+
+备选：旧的虚拟机方式在没有原生工具之前，只能借助虚拟机里的官方 AWCC 改灯，外接键盘鼠标同理可试：
+
+下载 Parallels Desktop 安装，支持 BootCamp，无需再单独装 Win，直接开启硬盘上的 Win 虚拟机。
+进入 Win 虚拟机后，点右上角 USB，挂载 aw1517 键盘 LED 设备到虚拟机里（这里查找你的键盘 LED 灯设备，我的是 aw1517）。
+打开 AWCC 等修改软件即可开始调整背景灯。
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
@@ -1911,156 +2061,6 @@ HACS 默认仓库里的那些（表里标「默认仓库」的 10 个）在 HACS
       </tags>
   </entry>
   <entry>
-    <title>macOS 下修改外星人键盘背光：AlienMAC 原生灯控（17 R4）</title>
-    <url>/light/</url>
-    <content><![CDATA[
-以前键盘背光只能进 Win 用 AWCC 改，Mac 下一直没有对应软件。现在有了原生 macOS 工具 AlienMAC：纯用户态走 IOKit HID 通信，不需要装 kext、不用关闭 SIP、也不用再开 Win 虚拟机，在菜单栏直接控制 17 R4 的键盘四区和整机灯效。
-仓库：https://github.com/RockJesus/AlienMAC
-
-
-适用机型与协议按 USB 产品名和 HID 输出报文长度自动识别机型与 AlienFX 协议，不看 PID 硬编码。当前直接驱动 APIv3 机型，其他世代会被正确识别并给出明确提示。
-
-
-
-协议
-报文
-覆盖机型
-本 App
-
-
-
-APIv2
-9 字节 &#x2F; 4-bit 色
-13 R2、15 R2、M11x 等
-识别，暂不控制
-
-
-APIv3
-12 字节 &#x2F; 8-bit 色
-17 R4、17 R5、15 R3&#x2F;R4 等
-可控制
-
-
-APIv4
-34 字节（AW-ELC）
-m15&#x2F;m17、x15&#x2F;x17、Area-51m、Aurora R10+、G5&#x2F;G7
-识别，暂不控制
-
-
-APIv5
-64 字节 Feature
-逐键 RGB 键盘机型
-识别，暂不控制
-
-
-17 R4 实测硬件参数：
-
-
-
-项目
-值
-
-
-
-设备
-Alienware 17 R4 (2016)
-
-
-控制器
-AlienFX USB HID
-
-
-VID &#x2F; PID
-0x187C &#x2F; 0x0530
-
-
-协议
-APIv3（12 字节 HID Report）
-
-
-Report ID
-0x02
-
-
-颜色深度
-8-bit per channel
-
-
-灯区
-13 个灯区（顶盖头像、屏幕 Logo、电源按钮、宏键、键盘四区、触摸板、左右侧灯带、屏下左右灯条）
-
-
-安装DMG（推荐）下载 Releases 里的 AlienMAC-x.y.z.dmg，拖进「应用程序」即可。首次打开若被 Gatekeeper 拦截，右键 → 打开，或在终端解除隔离：
-xattr -dr com.apple.quarantine /Applications/AlienMAC.app
-
-从源码编译brew install xcodegengit clone https://github.com/RockJesus/AlienMAC.gitcd AlienMAC./build.sh          # 编译 Release./create_dmg.sh     # 编译并打包 DMG
-
-产物在 build/Build/Products/Release/AlienMAC.app。签名用 Ad-hoc（Sign to Run Locally），无需 Apple 开发者账号。请把 AlienMAC.app 放进 /Applications：登录自启只在已签名、且位于应用程序目录时才会登记系统登录项；从 build/ 目录直接运行未签名产物时，会退回 LaunchAgent 方式。
-黑苹果前置检查AlienFX 控制器挂在主板内部 USB 总线上，黑苹果需要先确认端口已正确驱动：
-system_profiler SPUSBDataType | grep -A 5 -i alienioreg -p IOUSB -l | grep -i 187c
-
-看不到设备时，用 USBMap 或 USBToolBox 重新定制 USB 端口，确保 AlienFX 所在的内部 USB 2.0 端口（通常是 HSxx）已启用。
-怎么改键盘背光
-打开 AlienMAC，菜单栏出现常驻图标。
-在 3D 机身模型上点键盘区域（左 &#x2F; 中 &#x2F; 右 &#x2F; 小键盘四区），也可以点底部 13 个灯区胶囊多选；不选用任何灯区时，调色作用于全部灯区。
-选主颜色，再选效果：常亮、脉冲、渐变、呼吸，外加光谱、光波、扫描三种逐帧灯效，速度与亮度可调；渐变、呼吸会出现次色与速度。改动即时下发并自动保存，不用再点应用。
-键盘硬件只有四区背光：单键逐键上色只在本机预览，真正下发时取该键所在分区的主色；想让硬件接近预览效果，就把同区的键刷成同一种颜色。
-全局快捷键：⌥⌘L 开关灯，⌥⌘↑ &#x2F; ⌥⌘↓ 亮度 +10% &#x2F; −10%，任何界面都能用，不需要辅助功能权限。
-调好的配色 + 效果 + 范围可存成自定义预设，一键切换，重启不丢；内置 23 套现成主题（10 套常用配色 + 13 套 AWCC 官方预置）。
-
-整机 13 个灯区：顶盖头像、屏幕 Logo、电源按钮、宏键、键盘四区、触摸板（整面背光与四边光可分开细调）、左右侧灯带、屏下左右灯条，都在同一个面板里控制。
-
-
-其他能力
-拆解视图：把屏幕盖、键盘四区、宏键、触摸板、电源键、前后灯带分层抬起，看清每个发光部件的装配位置。
-手机网页控制：同一 Wi-Fi 下扫码打开网页，机身建模与 app 实时同步，不用另装 App。
-定时任务：按时间 + 星期自动执行开关灯。
-接入 Home Assistant：MQTT Discovery 自动生成带 RGB &#x2F; 亮度 &#x2F; 灯效的灯实体，双向同步；也支持语音口令与 Siri 快捷指令。
-
-常见问题
-未检测到控制器 — 先做上面的 USB 检查，点「重新扫描」，确认系统报告里存在 VID 0x187C 的设备。
-连上了但灯没反应 — 点「重置控制器」，再看调试日志里是否有 TX 行。APIv3 控制器短时间接收过多请求会假死，完全断电（关机拔电源 10 秒）可恢复。
-某个灯区控制了错误的灯 — 用逐灯测试记录实际 bit，再调整灯区的位定义。
-登录自启点不动 &#x2F; 打开后自动弹回 — 确认 app 已放进 /Applications 且为签名构建；仍失败时设置页会显示原因，可点「打开登录项设置」手动添加。
-MQTT 一直连不上 — 应用会给出具体原因（端口拒绝、认证失败等）并在 6 秒后重试；先确认 broker 端口对外开放、账号密码正确。
-
-备选：旧的虚拟机方式在没有原生工具之前，只能借助虚拟机里的官方 AWCC 改灯，外接键盘鼠标同理可试：
-
-下载 Parallels Desktop 安装，支持 BootCamp，无需再单独装 Win，直接开启硬盘上的 Win 虚拟机。
-进入 Win 虚拟机后，点右上角 USB，挂载 aw1517 键盘 LED 设备到虚拟机里（这里查找你的键盘 LED 灯设备，我的是 aw1517）。
-打开 AWCC 等修改软件即可开始调整背景灯。
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
     <title>【Alienware】MAC动 态 鼠 标 主 题</title>
     <url>/mouse/</url>
     <content><![CDATA[
@@ -2261,6 +2261,61 @@ legacy option oprom&#x3D;enable
 ]]></content>
   </entry>
   <entry>
+    <title>Mac雷电3 type-c 热拔插支持</title>
+    <url>/tb/</url>
+    <content><![CDATA[
+配置Alienware 17 r4雷电3:8086, 15DA,Intel JHL6340 Thunderbolt 3 Bridge (C step) [Alpine Ridge 2C 2016]
+
+
+原先没有任何修改时，开机前插着雷电启动，可以使用雷电设备，但是不能热拔插，睡醒回来也会挂。。。后来发现@the-darkvoid写了macOS-IOElectrify这个KEXT，拿来试试终于可以热拔插了，感谢作者！！！
+
+
+
+貌似把雷电仿冒成了express card所以thunderbolt下无显示。。同机型可直接使用前往https://github.com/RockJesus/macOS-IOElectrify
+
+
+待解决问题：开机必须插着雷电启动才能使用，睡醒后雷电口依旧会挂，重新拔插也不行
+
+[backcolor=rgba(27, 31, 35, 0.05)]UB31@00200000: AppleUSBXHCIPort::powerOn: deadline passed (PORTSC 0x00000000) UB21@00100000: AppleUSBXHCIPort::powerOn: deadline passed (PORTSC 0x00000000) TBTU@00000000: AppleUSBHostController::setPowerStateGated: going to state 1 returned 0xe00002e9 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: attempting recovery TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: 0x00000004 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: attempting recovery TBTU@00000000: AppleUSBHostController::setPowerStateGated: going to state 2 failed with 0xe00002e9 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: 0x00000008[backcolor=rgba(27, 31, 35, 0.05)]
+
+日志里一直循环这些，求大神帮助解决！!
+
+xps或者其他机型参考作者的https://github.com/the-darkvoid/macOS-IOElectrify1.自行修改ssdt内雷电路径举例:Scope (_SB.PCI0.PEG2.PEGP)Scope (_SB.PCI0.RP05.PXSX)2.（可选不确定作用）IOElectrify.kext&#x2F;info.plist里添加你的雷电bridge id ， 删除所有#举例：IOPCIPrimaryMatch       0x76158086空格0x15da8086空格你的id
+
+
+附上参考文章：https://www.tonymacx86.com/threads/usb-c-hotplug-not-working.223534/https://www.tonymacx86.com/threads/usb-c-hotplug-questions.211313/https://github.com/gunslinger23/XPS15-9560-High-Sierra/tree/master/CLOVER/ACPI/patchedhttps://github.com/wmchris/DellXPS15-9550-OSX/tree/10.13/10.13/Advanced/DSDT-HotPatches/Patches
+
+如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
+
+
+外星人黑苹果QQ群：308469644
+外星人黑苹果微信公众号
+外星人黑苹果微信小程序
+
+
+
+
+
+
+
+
+如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
+
+
+支付宝打赏
+微信打赏
+微信赞赏
+
+
+
+
+
+
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>CLOVER高清开机动画主题</title>
     <url>/theme/</url>
     <content><![CDATA[
@@ -2334,61 +2389,6 @@ alienwarevertical
 
 
 使用方法：1.解压文件夹到efi&#x2F;clover&#x2F;themes2.修改efi&#x2F;clover&#x2F;config.plistTheme xxxxxx&#x3D;下载的文件夹名 （例awmanhd ）
-
-如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
-
-
-外星人黑苹果QQ群：308469644
-外星人黑苹果微信公众号
-外星人黑苹果微信小程序
-
-
-
-
-
-
-
-
-如果文章对你有帮助，欢迎打赏作者. If u like, Buy me a coffee  :)
-
-
-支付宝打赏
-微信打赏
-微信赞赏
-
-
-
-
-
-
-
-
-]]></content>
-  </entry>
-  <entry>
-    <title>Mac雷电3 type-c 热拔插支持</title>
-    <url>/tb/</url>
-    <content><![CDATA[
-配置Alienware 17 r4雷电3:8086, 15DA,Intel JHL6340 Thunderbolt 3 Bridge (C step) [Alpine Ridge 2C 2016]
-
-
-原先没有任何修改时，开机前插着雷电启动，可以使用雷电设备，但是不能热拔插，睡醒回来也会挂。。。后来发现@the-darkvoid写了macOS-IOElectrify这个KEXT，拿来试试终于可以热拔插了，感谢作者！！！
-
-
-
-貌似把雷电仿冒成了express card所以thunderbolt下无显示。。同机型可直接使用前往https://github.com/RockJesus/macOS-IOElectrify
-
-
-待解决问题：开机必须插着雷电启动才能使用，睡醒后雷电口依旧会挂，重新拔插也不行
-
-[backcolor=rgba(27, 31, 35, 0.05)]UB31@00200000: AppleUSBXHCIPort::powerOn: deadline passed (PORTSC 0x00000000) UB21@00100000: AppleUSBXHCIPort::powerOn: deadline passed (PORTSC 0x00000000) TBTU@00000000: AppleUSBHostController::setPowerStateGated: going to state 1 returned 0xe00002e9 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: attempting recovery TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: 0x00000004 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: attempting recovery TBTU@00000000: AppleUSBHostController::setPowerStateGated: going to state 2 failed with 0xe00002e9 TBTU@00000000: AppleUSBHostController::hardwareExceptionThreadCallGated: 0x00000008[backcolor=rgba(27, 31, 35, 0.05)]
-
-日志里一直循环这些，求大神帮助解决！!
-
-xps或者其他机型参考作者的https://github.com/the-darkvoid/macOS-IOElectrify1.自行修改ssdt内雷电路径举例:Scope (_SB.PCI0.PEG2.PEGP)Scope (_SB.PCI0.RP05.PXSX)2.（可选不确定作用）IOElectrify.kext&#x2F;info.plist里添加你的雷电bridge id ， 删除所有#举例：IOPCIPrimaryMatch       0x76158086空格0x15da8086空格你的id
-
-
-附上参考文章：https://www.tonymacx86.com/threads/usb-c-hotplug-not-working.223534/https://www.tonymacx86.com/threads/usb-c-hotplug-questions.211313/https://github.com/gunslinger23/XPS15-9560-High-Sierra/tree/master/CLOVER/ACPI/patchedhttps://github.com/wmchris/DellXPS15-9550-OSX/tree/10.13/10.13/Advanced/DSDT-HotPatches/Patches
 
 如有疑问请进QQ群 If u need help &gt;&gt; https://gitter.im/Alienware-hackintosh/community
 
